@@ -1,0 +1,38 @@
+import {getUser,verifyRequestOrigin} from '@netlify/identity'
+import {getStore} from '@netlify/blobs'
+import {createService,razorpay} from '../../lib/access.mjs'
+import {render} from '../../generated/render.mjs'
+import editor from '../../generated/editor.mjs'
+
+const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'}
+const json=(body,status=200)=>Response.json(body,{status,headers})
+export default async function studio(req){
+ try {
+   if(req.method==='POST'){
+     try{await verifyRequestOrigin(req)}catch{return json({error:'Invalid origin.'},403)}
+     if(!req.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'Expected JSON.'},415)
+   }else if(req.method!=='GET')return json({},405)
+   const user=await getUser()
+   if(!user?.id||!user.email)return req.method==='GET'?Response.redirect(new URL('/',req.url),303):json({error:'Please log in again.'},401)
+   if(req.method==='GET'){
+     const nonce=crypto.randomUUID()
+     return new Response(editor.replace('<script>','<script nonce="'+nonce+'">').replace('__IDENTITY__',encodeURIComponent(user.id)),{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; img-src data: blob:; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})
+   }
+   const raw=await req.text()
+   if(raw.length>160000)return json({error:'Project too large.'},413)
+   const body=JSON.parse(raw),id=user.id
+   const service=createService(getStore({name:'studio-accounts-v1',consistency:'strong'}),razorpay(process.env))
+   switch(body.action){
+    case 'info':return json({...await service.info(id),email:user.email})
+    case 'subscribe':return json(await service.subscribe(id,body.currency))
+    case 'cancel':return json(await service.cancel(id))
+    case 'export':return json(await service.exportFile(id,body.requestId,body.project,p=>{
+      try{return render(p,Array.isArray(body.widths)?body.widths:[])}catch{throw Object.assign(Error('Invalid map data.'),{status:400})}
+    }))
+    default:return json({error:'Unknown action.'},400)
+   }
+ }catch(e){
+   if(e instanceof Response)return e
+   return [400,402,403,409,503].includes(e.status)?json({error:e.message},e.status):json({error:'Service unavailable. Please retry.'},503)
+ }
+}
