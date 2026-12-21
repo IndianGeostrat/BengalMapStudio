@@ -1,6 +1,7 @@
 import {login,signup,logout,getUser,handleAuthCallback} from '@netlify/identity'
 const $=id=>document.getElementById(id),enter=()=>location.replace('/.netlify/functions/studio')
 const currencies=typeof __STUDIO_CURRENCIES__==='undefined'?[]:__STUDIO_CURRENCIES__
+const monthly=typeof __STUDIO_PRICES__==='undefined'?{}:__STUDIO_PRICES__
 let join=false,bn=false
 const t=(e,b)=>bn?b:e
 function change(){
@@ -8,16 +9,17 @@ function change(){
  $('lang').textContent=t('বাংলা','English')
  $('login').setAttribute('aria-selected',String(!join));$('signup').setAttribute('aria-selected',String(join))
  $('pass').autocomplete=join?'new-password':'current-password'
+ const pricesFor=list=>list.map(code=>bn?monthly[code].replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[d]):monthly[code]).join(' · ')
+ const pending=Object.keys(monthly).filter(code=>!currencies.includes(code))
  for(const [k,v] of Object.entries({
  welcome:join?t('Create your account','অ্যাকাউন্ট খুলুন'):t('Welcome back','স্বাগতম'),
  intro:join?t('Start with ten free map exports.','বিনামূল্যে দশটি মানচিত্র ডাউনলোড করুন।'):t('Log in to create and export district maps.','মানচিত্র তৈরি ও ডাউনলোড করতে লগ ইন করুন।'),
  mailLabel:t('Email address','ইমেল ঠিকানা'),passLabel:t('Password','পাসওয়ার্ড')+(join?t(' · 8+ characters',' · অন্তত ৮ অক্ষর'):''),
  login:t('Log in','লগ ইন'),signup:t('Sign up','নিবন্ধন'),submit:join?t('Create account','অ্যাকাউন্ট খুলুন'):t('Log in','লগ ইন'),
  terms:t('10 free exports per account. No card required. No automatic charge after the trial.','প্রতি অ্যাকাউন্টে ১০টি বিনামূল্যে রপ্তানি। কার্ড লাগবে না। ট্রায়াল শেষে স্বয়ংক্রিয়ভাবে টাকা কাটা হবে না।'),
- prices:currencies.includes('BDT')?t('Unlimited · ₹20 or ৳40 per month','সীমাহীন · প্রতি মাসে ₹২০ অথবা ৳৪০'):
-   currencies.includes('INR')?t('Unlimited · ₹20 per month','সীমাহীন · প্রতি মাসে ₹২০'):t('10 free exports','বিনামূল্যে ১০টি রপ্তানি'),
+ prices:currencies.length?t('Unlimited exports per month','প্রতি মাসে সীমাহীন রপ্তানি')+' · '+pricesFor(currencies):t('10 free exports','বিনামূল্যে ১০টি রপ্তানি'),
  notice:!currencies.length?t('Subscriptions are currently unavailable.','সদস্যতা আপাতত চালু নেই।'):
-   t('Monthly renewal requires your approval.','আপনার অনুমতি ছাড়া সদস্যতা চালু হবে না।')+(currencies.includes('BDT')?'':t(' ৳40 plan unavailable.',' ৳৪০-এর প্ল্যানটি আপাতত চালু নেই।')),tag:t('39 districts, one canvas','এক মানচিত্রে ৩৯টি জেলা'),features:t('English and বাংলা · Print-ready PNG and SVG','বাংলা ও ইংরেজি · PNG ও SVG')}))$(k).textContent=v
+   t('Monthly billing starts only with your approval.','আপনার অনুমতি ছাড়া মাসিক সদস্যতা চালু হবে না।')+(pending.length?t(' Unavailable for now — ',' আপাতত চালু নেই — ')+pricesFor(pending):''),tag:t('39 districts, one canvas','এক মানচিত্রে ৩৯টি জেলা'),features:t('English and বাংলা · Print-ready PNG and SVG','বাংলা ও ইংরেজি · PNG ও SVG')}))$(k).textContent=v
  $('msg').textContent=''
 }
 $('login').onclick=()=>{join=false;change()};$('signup').onclick=()=>{join=true;change()};$('lang').onclick=()=>{bn=!bn;change()}

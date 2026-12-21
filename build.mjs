@@ -1,5 +1,8 @@
 // Build the map renderer from the same drawing routines as the preview.
 import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
+import {PRICE} from './lib/access.mjs'
+const symbols={INR:'₹',BDT:'৳',USD:'US$',EUR:'€',GBP:'£'}
+const monthlyPrices=Object.fromEntries(Object.entries(PRICE).map(([code,amount])=>[code,symbols[code]+(amount/100)]))
 const source=readFileSync('member/studio.html','utf8').replace('__BRAND__','data:image/webp;base64,'+readFileSync('emblem.webp').toString('base64'))
 const block=(from,to)=>{const a=source.indexOf(from),b=source.indexOf(to,a+1);if(a<0||b<0)throw Error('Map template changed: '+from);return source.slice(a,b)}
 let renderer=block('const D=[','function themeUI()')+'\n'+block('const $=id=>','let s=initial()').replace('id=>document.getElementById(id)','()=>null')+'\n'+block('const T=(en,bn)','function notify(')+block('function validate(x)','try{let old=')+block('const rgb=c=>','const ctx=document')+block('function txt(','art+=\'</svg>\';svg=art;')+"return art+'</svg>'}\n"
@@ -7,7 +10,7 @@ renderer='export function render(input,widths=[]){let s;const font="Segoe UI, Ni
 mkdirSync('generated',{recursive:true})
 mkdirSync('public',{recursive:true})
 writeFileSync('generated/render.mjs',renderer)
-const client=source.replace('<script>', '<script>\n'+readFileSync('member/account.js','utf8')+'\n').replace('/*ACCOUNT_CSS*/',readFileSync('member/account.css','utf8'))
+const client=source.replace('<script>', ()=>'<script>\n'+readFileSync('member/account.js','utf8').replaceAll('__STUDIO_PRICES__',()=>JSON.stringify(monthlyPrices))+'\n').replace('/*ACCOUNT_CSS*/',readFileSync('member/account.css','utf8'))
 writeFileSync('generated/editor.mjs','export default '+JSON.stringify(client))
 copyFileSync('emblem.webp','public/emblem.webp')
 copyFileSync('member/login.html','public/index.html')
@@ -15,7 +18,7 @@ const verifiedCurrencies=[]
 
 // Check advertised pricing without creating a subscription or initiating a debit.
 if(process.env.CONTEXT==='production' && process.env.BILLING_ENABLED==='true' && !process.argv.includes('--test')){
- const {razorpay,PRICE}=await import('./lib/access.mjs')
+ const {razorpay}=await import('./lib/access.mjs')
  const provider=razorpay(process.env)
  if(!process.env.RAZORPAY_KEY_ID?.startsWith('rzp_live_') || !provider.enabled.includes('INR')){
    throw Error('Missing production payment configuration.')
@@ -34,5 +37,5 @@ if(process.env.CONTEXT==='production' && process.env.BILLING_ENABLED==='true' &&
 
 if(!process.argv.includes('--test')){
  const {build}=await import('esbuild')
- await build({entryPoints:['member/login.js'],define:{__STUDIO_CURRENCIES__:JSON.stringify(verifiedCurrencies)},bundle:true,platform:'browser',format:'esm',outfile:'public/login.js'})
+ await build({entryPoints:['member/login.js'],define:{__STUDIO_PRICES__:JSON.stringify(monthlyPrices),__STUDIO_CURRENCIES__:JSON.stringify(verifiedCurrencies)},bundle:true,platform:'browser',format:'esm',outfile:'public/login.js'})
 }

@@ -36,14 +36,19 @@ test('invalid maps do not consume credits',async()=>{
  assert.equal((await s.info('a')).remaining,10)
 })
 test('amount, currency, paid period, ownership, duplicate starts, cancellation',async()=>{
- for(const currency of ['INR','BDT']){
+ for(const [currency,expected] of Object.entries({INR:2000,BDT:4000,USD:100,EUR:100,GBP:100})){
  let calls=0,amount=0,cancel=false
  let sub={id:'sub_123',plan_id:'plan_123',quantity:1,status:'created',short_url:'https://rzp.io/abc',paid_count:0,current_end:null}
  const provider={enabled:[currency],plan:async()=>({id:'plan_123',period:'monthly',interval:1,item:{amount,currency}}),
  create:async()=>{calls++;return sub},checkout:v=>v,get:async()=>sub,cancel:async(id,end)=>{cancel=end;return sub}}
  const s=createService(memory(),provider)
  await assert.rejects(s.subscribe('a',currency),{status:503})
- amount=currency==='BDT'?4000:2000
+ amount=expected
+ const plan=provider.plan
+ provider.plan=async()=>({...await plan(),item:{currency:currency==='EUR'?'USD':'EUR',amount}})
+ await assert.rejects(s.subscribe('a',currency),{status:503})
+ assert.equal(calls,0)
+ provider.plan=plan
  await Promise.allSettled([s.subscribe('a',currency),s.subscribe('a',currency)])
  assert.equal(calls,1)
  assert.equal((await s.info('a')).paid,false)
@@ -62,4 +67,18 @@ test('amount, currency, paid period, ownership, duplicate starts, cancellation',
 test('studio bundle parses with embedded emblem',()=>{
  new Function(editor.split('<script>')[1].split('</script>')[0])
  assert.match(editor,/data:image\/webp;base64,Ukl/)
+})
+
+test('no checkout for unconfigured currencies, even when INR is live',async()=>{
+ let calls=0
+ const env={BILLING_ENABLED:'true',RAZORPAY_KEY_ID:'test',RAZORPAY_KEY_SECRET:'test',RAZORPAY_PLAN_INR:'plan_inr'}
+ const service=createService(memory(),razorpay(env,async()=>{calls++}))
+ assert.deepEqual((await service.info('a')).enabled,['INR'])
+ for(const code of ['BDT','USD','EUR','GBP','CAD'])await assert.rejects(service.subscribe('a',code),{status:503})
+ assert.equal(calls,0)
+ for(const code of ['BDT','USD','EUR','GBP']){
+   assert.deepEqual(razorpay({...env,['RAZORPAY_PLAN_'+code]:'plan_test'}).enabled,['INR',code])
+ }
+ assert.doesNotMatch(editor,/__STUDIO_PRICES__/)
+ for(const label of ['₹20','৳40','US$1','€1','£1'])assert.ok(editor.includes(label))
 })

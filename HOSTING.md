@@ -11,9 +11,17 @@ This branch targets Netlify. The GitHub Pages workflows on the main branch publi
 
 ## Monthly subscriptions
 
-India costs INR 20. Bangladesh costs BDT 40. A personal UPI address cannot activate recurring merchant billing. Activate a Razorpay merchant account and Subscriptions. Confirm INR UPI AutoPay eligibility and international recurring card approval for BDT separately. If unsupported, keep that currency disabled.
+Use one Razorpay subscription plan per currency. Each plan must have a monthly period and an interval of 1. Set each plan ID only after the merchant is approved for that currency and recurring payment method.
 
-Use Netlify environment variables restricted to Functions. Never commit keys or paste them in chat. Configure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET. Create monthly plans with interval 1, one priced at 2000 paise and the other at 4000 poisha. Configure RAZORPAY_PLAN_INR and, only if approved, RAZORPAY_PLAN_BDT. Leaving a plan ID unset disables that checkout. BILLING_ENABLED must equal true to start any checkout.
+| Currency | Monthly price | Minor units | Production setting |
+| --- | ---: | ---: | --- |
+| INR | ₹20 | 2000 | RAZORPAY_PLAN_INR |
+| BDT | ৳40 | 4000 | RAZORPAY_PLAN_BDT |
+| USD | US$1 | 100 | RAZORPAY_PLAN_USD |
+| EUR | €1 | 100 | RAZORPAY_PLAN_EUR |
+| GBP | £1 | 100 | RAZORPAY_PLAN_GBP |
+
+Store RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET as production secrets in Netlify, accessible to the plan check during the build and to Functions. Never commit them. BILLING_ENABLED must equal true. Leave unapproved plan IDs unset. Redeploy after changes. The production build checks each configured plan with Razorpay before publishing. The server checks the amount and currency again before creating a subscription.
 
 Test first with test keys and test plans in an isolated test deployment. Confirm billing, cancellation, failed payment, expiry and recovery. Switch to live keys and live plans only after verifying the receiving merchant and both displayed prices. Use a separate site and store for tests. Do not enable billing in untrusted previews.
 
