@@ -19,7 +19,7 @@ function change(){
  terms:t('10 free exports per account. No card required. No automatic charge after the trial.','প্রতি অ্যাকাউন্টে ১০টি বিনামূল্যে রপ্তানি। কার্ড লাগবে না। ট্রায়াল শেষে স্বয়ংক্রিয়ভাবে টাকা কাটা হবে না।'),
  prices:currencies.length?t('Unlimited exports per month','প্রতি মাসে সীমাহীন রপ্তানি')+' · '+pricesFor(currencies):t('10 free exports','বিনামূল্যে ১০টি রপ্তানি'),
  notice:!currencies.length?t('Subscriptions are currently unavailable.','সদস্যতা আপাতত চালু নেই।'):
-   t('Monthly billing starts only with your approval.','আপনার অনুমতি ছাড়া মাসিক সদস্যতা চালু হবে না।')+(pending.length?t(' Unavailable for now — ',' আপাতত চালু নেই — ')+pricesFor(pending):''),tag:t('39 districts, one canvas','এক মানচিত্রে ৩৯টি জেলা'),features:t('English and বাংলা · Print-ready PNG and SVG','বাংলা ও ইংরেজি · PNG ও SVG')}))$(k).textContent=v
+   t('Monthly billing starts only with your approval.','আপনার অনুমতি ছাড়া মাসিক সদস্যতা চালু হবে না।')+(pending.length?t(' See other currencies and availability in My account.',' অন্যান্য মুদ্রায় পেমেন্টের অবস্থা জানতে আমার অ্যাকাউন্ট দেখুন।'):''),tag:t('39 districts, one canvas','এক মানচিত্রে ৩৯টি জেলা'),features:t('English and বাংলা · Print-ready PNG and SVG','বাংলা ও ইংরেজি · PNG ও SVG')}))$(k).textContent=v
  $('msg').textContent=''
 }
 $('login').onclick=()=>{join=false;change()};$('signup').onclick=()=>{join=true;change()};$('lang').onclick=()=>{bn=!bn;change()}

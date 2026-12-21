@@ -1,8 +1,13 @@
 // Build the map renderer from the same drawing routines as the preview.
 import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
 import {PRICE} from './lib/access.mjs'
-const symbols={INR:'₹',BDT:'৳',USD:'US$',EUR:'€',GBP:'£'}
-const monthlyPrices=Object.fromEntries(Object.entries(PRICE).map(([code,amount])=>[code,symbols[code]+(amount/100)]))
+const symbols={INR:'₹',BDT:'৳',USD:'US$',EUR:'€',GBP:'£',CAD:'CA$',AUD:'A$',AED:'AED ',SGD:'S$',SAR:'SAR ',JPY:'¥'}
+const monthlyPrices=Object.fromEntries(Object.entries(PRICE).map(([code,amount])=>{
+ if(!symbols[code]||!Number.isSafeInteger(amount)||amount<=0)throw Error('Invalid price for '+code)
+ const unit=code==='JPY'?1:100
+ const value=(amount/unit).toFixed(amount%unit?2:0)
+ return [code,symbols[code]+value]
+}))
 const source=readFileSync('member/studio.html','utf8').replace('__BRAND__','data:image/webp;base64,'+readFileSync('emblem.webp').toString('base64'))
 const block=(from,to)=>{const a=source.indexOf(from),b=source.indexOf(to,a+1);if(a<0||b<0)throw Error('Map template changed: '+from);return source.slice(a,b)}
 let renderer=block('const D=[','function themeUI()')+'\n'+block('const $=id=>','let s=initial()').replace('id=>document.getElementById(id)','()=>null')+'\n'+block('const T=(en,bn)','function notify(')+block('function validate(x)','try{let old=')+block('const rgb=c=>','const ctx=document')+block('function txt(','art+=\'</svg>\';svg=art;')+"return art+'</svg>'}\n"
@@ -31,7 +36,7 @@ if(process.env.CONTEXT==='production' && process.env.BILLING_ENABLED==='true' &&
      throw Error('Unexpected monthly price or currency for '+currency)
    }
    verifiedCurrencies.push(currency)
-   console.log('Verified live Razorpay plan: '+currency+' '+PRICE[currency]/100+' per month.')
+   console.log('Verified live Razorpay plan: '+currency+' '+monthlyPrices[currency]+' per month.')
  }
 }
 

@@ -1,1 +1,8 @@
 #paper{position:relative}#paper:after{content:"Indian Geostrat   /   Preview";position:absolute;inset:0;display:grid;place-items:center;transform:rotate(-29deg);font-size:clamp(14px,2vw,32px);font-weight:700;color:#15373240;text-shadow:0 0 3px #fff6;pointer-events:none}#account.member{background:white;border:1px solid #cedcd7;color:#00674f;padding:4px 12px;border-radius:18px;font-weight:650}.plans{background:#f4f8f6;padding:15px;border-radius:12px;margin:14px 0}.plans strong{display:block;font-size:18px}.plans p{font-size:13px}.plans button{margin-top:8px}.plans #pay{width:100%}#dialog{overflow-wrap:anywhere}.plans a{color:var(--green);display:block;margin:12px 0;font-weight:650}@media(max-width:930px){.toolbar{flex-wrap:wrap}.toolbar .btitle{display:none}#account.member{padding:3px 6px;font-size:12px}}
+.plans #price{width:100%;max-width:100%;min-width:0}
+.monthlyRates{margin-top:16px;font-size:13px}
+.monthlyRates summary{color:var(--green);cursor:pointer;font-weight:650;padding:6px 0}
+.monthlyRates ul{padding:0;margin:5px 0 0;list-style:none;font-variant-numeric:tabular-nums}
+.monthlyRates li{display:grid;grid-template-columns:3em 1fr auto;gap:6px;padding:7px 0;border-top:1px solid #dce9e3;align-items:baseline}
+.monthlyRates li span:last-child{font-size:12px;color:#566760}
+.monthlyRates li span.liveRate{color:#00674f;font-weight:700}

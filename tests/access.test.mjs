@@ -36,7 +36,7 @@ test('invalid maps do not consume credits',async()=>{
  assert.equal((await s.info('a')).remaining,10)
 })
 test('amount, currency, paid period, ownership, duplicate starts, cancellation',async()=>{
- for(const [currency,expected] of Object.entries({INR:2000,BDT:4000,USD:100,EUR:100,GBP:100})){
+ for(const [currency,expected] of Object.entries({INR:2000,BDT:4000,USD:100,EUR:100,GBP:100,CAD:150,AUD:150,AED:400,SGD:150,SAR:400,JPY:150})){
  let calls=0,amount=0,cancel=false
  let sub={id:'sub_123',plan_id:'plan_123',quantity:1,status:'created',short_url:'https://rzp.io/abc',paid_count:0,current_end:null}
  const provider={enabled:[currency],plan:async()=>({id:'plan_123',period:'monthly',interval:1,item:{amount,currency}}),
@@ -74,11 +74,16 @@ test('no checkout for unconfigured currencies, even when INR is live',async()=>{
  const env={BILLING_ENABLED:'true',RAZORPAY_KEY_ID:'test',RAZORPAY_KEY_SECRET:'test',RAZORPAY_PLAN_INR:'plan_inr'}
  const service=createService(memory(),razorpay(env,async()=>{calls++}))
  assert.deepEqual((await service.info('a')).enabled,['INR'])
- for(const code of ['BDT','USD','EUR','GBP','CAD'])await assert.rejects(service.subscribe('a',code),{status:503})
+ for(const code of ['BDT','USD','EUR','GBP','CAD','AUD','AED','SGD','SAR','JPY','XXX'])await assert.rejects(service.subscribe('a',code),{status:503})
  assert.equal(calls,0)
- for(const code of ['BDT','USD','EUR','GBP']){
+ for(const code of ['BDT','USD','EUR','GBP','CAD','AUD','AED','SGD','SAR','JPY']){
    assert.deepEqual(razorpay({...env,['RAZORPAY_PLAN_'+code]:'plan_test'}).enabled,['INR',code])
  }
  assert.doesNotMatch(editor,/__STUDIO_PRICES__/)
- for(const label of ['₹20','৳40','US$1','€1','£1'])assert.ok(editor.includes(label))
+ for(const label of ['₹20','৳40','US$1','€1','£1','CA$1.50','A$1.50','AED 4','S$1.50','SAR 4','¥150'])assert.ok(editor.includes(label))
+})
+
+test('yen uses whole units, fractional dollar plans use cents',async()=>{
+ const labels=JSON.parse(editor.match(/const prices=(\{[^\n]+\})/)[1])
+ assert.deepEqual(labels,{INR:'₹20',BDT:'৳40',USD:'US$1',EUR:'€1',GBP:'£1',CAD:'CA$1.50',AUD:'A$1.50',AED:'AED 4',SGD:'S$1.50',SAR:'SAR 4',JPY:'¥150'})
 })

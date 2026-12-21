@@ -20,6 +20,14 @@ Use one Razorpay subscription plan per currency. Each plan must have a monthly p
 | USD | US$1 | 100 | RAZORPAY_PLAN_USD |
 | EUR | €1 | 100 | RAZORPAY_PLAN_EUR |
 | GBP | £1 | 100 | RAZORPAY_PLAN_GBP |
+| CAD | CA$1.50 | 150 | RAZORPAY_PLAN_CAD |
+| AUD | A$1.50 | 150 | RAZORPAY_PLAN_AUD |
+| AED | AED 4 | 400 | RAZORPAY_PLAN_AED |
+| SGD | S$1.50 | 150 | RAZORPAY_PLAN_SGD |
+| SAR | SAR 4 | 400 | RAZORPAY_PLAN_SAR |
+| JPY | ¥150 | 150 | RAZORPAY_PLAN_JPY |
+
+JPY uses whole yen. All other plans above use hundredths of the displayed monetary unit.
 
 Store RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET as production secrets in Netlify, accessible to the plan check during the build and to Functions. Never commit them. BILLING_ENABLED must equal true. Leave unapproved plan IDs unset. Redeploy after changes. The production build checks each configured plan with Razorpay before publishing. The server checks the amount and currency again before creating a subscription.
 
