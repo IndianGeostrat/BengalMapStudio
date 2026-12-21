@@ -1,5 +1,6 @@
 import {login,signup,logout,getUser,handleAuthCallback} from '@netlify/identity'
 const $=id=>document.getElementById(id),enter=()=>location.replace('/.netlify/functions/studio')
+const currencies=typeof __STUDIO_CURRENCIES__==='undefined'?[]:__STUDIO_CURRENCIES__
 let join=false,bn=false
 const t=(e,b)=>bn?b:e
 function change(){
@@ -13,8 +14,10 @@ function change(){
  mailLabel:t('Email address','ইমেল ঠিকানা'),passLabel:t('Password','পাসওয়ার্ড')+(join?t(' · 8+ characters',' · অন্তত ৮ অক্ষর'):''),
  login:t('Log in','লগ ইন'),signup:t('Sign up','নিবন্ধন'),submit:join?t('Create account','অ্যাকাউন্ট খুলুন'):t('Log in','লগ ইন'),
  terms:t('10 free exports per account. No card required. No automatic charge after the trial.','প্রতি অ্যাকাউন্টে ১০টি বিনামূল্যে রপ্তানি। কার্ড লাগবে না। ট্রায়াল শেষে স্বয়ংক্রিয়ভাবে টাকা কাটা হবে না।'),
- prices:t('Unlimited · ₹20 or ৳40 per month','সীমাহীন · প্রতি মাসে ₹২০ অথবা ৳৪০'),
- notice:t('Subscriptions are optional and require your approval.','আপনার অনুমতি ছাড়া সদস্যতা চালু হবে না।'),tag:t('39 districts, one canvas','এক মানচিত্রে ৩৯টি জেলা'),features:t('English and বাংলা · Print-ready PNG and SVG','বাংলা ও ইংরেজি · PNG ও SVG')}))$(k).textContent=v
+ prices:currencies.includes('BDT')?t('Unlimited · ₹20 or ৳40 per month','সীমাহীন · প্রতি মাসে ₹২০ অথবা ৳৪০'):
+   currencies.includes('INR')?t('Unlimited · ₹20 per month','সীমাহীন · প্রতি মাসে ₹২০'):t('10 free exports','বিনামূল্যে ১০টি রপ্তানি'),
+ notice:!currencies.length?t('Subscriptions are currently unavailable.','সদস্যতা আপাতত চালু নেই।'):
+   t('Monthly renewal requires your approval.','আপনার অনুমতি ছাড়া সদস্যতা চালু হবে না।')+(currencies.includes('BDT')?'':t(' ৳40 plan unavailable.',' ৳৪০-এর প্ল্যানটি আপাতত চালু নেই।')),tag:t('39 districts, one canvas','এক মানচিত্রে ৩৯টি জেলা'),features:t('English and বাংলা · Print-ready PNG and SVG','বাংলা ও ইংরেজি · PNG ও SVG')}))$(k).textContent=v
  $('msg').textContent=''
 }
 $('login').onclick=()=>{join=false;change()};$('signup').onclick=()=>{join=true;change()};$('lang').onclick=()=>{bn=!bn;change()}

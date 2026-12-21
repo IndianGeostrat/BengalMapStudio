@@ -11,7 +11,28 @@ const client=source.replace('<script>', '<script>\n'+readFileSync('member/accoun
 writeFileSync('generated/editor.mjs','export default '+JSON.stringify(client))
 copyFileSync('emblem.webp','public/emblem.webp')
 copyFileSync('member/login.html','public/index.html')
+const verifiedCurrencies=[]
+
+// Check advertised pricing without creating a subscription or initiating a debit.
+if(process.env.CONTEXT==='production' && process.env.BILLING_ENABLED==='true' && !process.argv.includes('--test')){
+ const {razorpay,PRICE}=await import('./lib/access.mjs')
+ const provider=razorpay(process.env)
+ if(!process.env.RAZORPAY_KEY_ID?.startsWith('rzp_live_') || !provider.enabled.includes('INR')){
+   throw Error('Missing production payment configuration.')
+ }
+ for(const currency of provider.enabled){
+   let plan
+   try{plan=await provider.plan(currency)}catch{throw Error('Razorpay plan lookup failed for '+currency)}
+   if(!plan || plan.id!==process.env['RAZORPAY_PLAN_'+currency] || plan.period!=='monthly' || plan.interval!==1 ||
+      plan.item?.currency!==currency || plan.item?.amount!==PRICE[currency]){
+     throw Error('Unexpected monthly price or currency for '+currency)
+   }
+   verifiedCurrencies.push(currency)
+   console.log('Verified live Razorpay plan: '+currency+' '+PRICE[currency]/100+' per month.')
+ }
+}
+
 if(!process.argv.includes('--test')){
  const {build}=await import('esbuild')
- await build({entryPoints:['member/login.js'],bundle:true,platform:'browser',format:'esm',outfile:'public/login.js'})
+ await build({entryPoints:['member/login.js'],define:{__STUDIO_CURRENCIES__:JSON.stringify(verifiedCurrencies)},bundle:true,platform:'browser',format:'esm',outfile:'public/login.js'})
 }
