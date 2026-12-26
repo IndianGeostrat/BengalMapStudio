@@ -344,7 +344,7 @@ function atlasUI(){
  const title=T('Map','মানচিত্র');
  $('atlasBox').innerHTML='<div class="maptabs" role="group" aria-label="'+title+'">'+
   ['bengal','india'].map((id,i)=>'<button type="button" id="geo-'+id+'" aria-pressed="'+(s.geo===id)+'">'+(i?T('United India','অখণ্ড ভারত'):T('United Bengal','অখণ্ড বাংলা'))+'</button>').join('')+'</div>'+
-  '<a href="districts.html" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;padding:8px 1px 3px;font-size:13px;color:#086d60;text-decoration:none;font-weight:650">'+T('United India · District editor','অখণ্ড ভারত · জেলা সম্পাদনা')+'<span>↗</span></a>'+
+  '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 1px 3px;font-size:13px;font-weight:650"><a href="districts.html?v=9040ec6" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('District editor','জেলা সম্পাদনা')+' ↗</a><a href="districts.html?preset=linguistic&amp;v=9040ec6" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Linguistic states','ভাষাভিত্তিক রাজ্য')+' ↗</a></div>'+
   (united?'<div class="kview"><label for="kashmir">'+T('Kashmir','কাশ্মীর')+'</label><select id="kashmir"><option value="one">'+T('One region','একটি অঞ্চল')+'</option><option value="parts">'+T('Show 7 parts','৭টি অংশ দেখান')+'</option></select></div><div class="ubRow"><label><input type="checkbox" id="ubMode" '+(s.unitedBengal?'checked':'')+'>'+T('Use United Bengal','অখণ্ড বাংলা দেখান')+'</label>'+(s.unitedBengal?button('ubBounds',T('Boundary','সীমানা')+(s.extent?' +'+digits(s.extent.toString(2).split('1').length-1):'')):'')+'</div>':'');
  for(const id of ['bengal','india'])bind('geo-'+id,()=>switchAtlas(id));
  if(united){
