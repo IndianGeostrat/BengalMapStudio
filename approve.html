@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Approve monthly access · Bengal Map Studio</title>
+<style>*{box-sizing:border-box}body{background:#edf4f1;color:#173631;font:16px/1.5 system-ui;margin:0}main{margin:4vh auto;background:white;max-width:600px;padding:clamp(16px,5vw,34px);border-radius:22px;box-shadow:0 14px 34px #1f534410}h1{font-size:28px;line-height:1.14;letter-spacing:-.7px;margin:18px 0 10px}b{color:#036855}p,ol{font-size:14px}label{display:block;font-size:14px;font-weight:600;margin-top:15px}input[type=text],textarea{display:block;width:100%;border:1px solid #8ea9a0;border-radius:8px;padding:12px;font-size:14px;margin:6px 0}button,a{display:inline-block;font:600 14px system-ui;cursor:pointer;border:1px solid #b0c9c1;background:#f3f9f5;color:#095647;margin:8px 4px 0 0;padding:10px 14px;border-radius:9px;text-decoration:none}.primary{color:white;background:#066658}#msg{color:#854619;font-weight:600}section{border-top:1px solid #ccdcd6}li{margin-bottom:6px}button:disabled{opacity:.6}small{display:block;color:#476760}textarea{font:12px/1.4 monospace}</style>
+<main><b>Bengal Map Studio · Owner tools</b><h1>Approve one month of exports</h1>
+<p>Use the access ID from the customer's private message. Only a GitHub contributor with write access to IndianGeostrat/BengalMapStudio can publish an approval.</p>
+<label for="id">Customer access ID</label><input id="id" type="text" maxlength="60" placeholder="BMS-…" autocomplete="off" spellcheck="false">
+<small>Never enter a transaction reference, name, phone number or bank details here.</small>
+<label><input id="paid" type="checkbox"> I matched the reference to a credit of ₹50 or more in my bank account and confirmed I have not used this payment before.</label>
+<button class="primary" id="prepare">Prepare approval</button><button id="check">Check approval</button>
+<p role="status" id="msg"></p>
+<section id="output" hidden><p id="period"></p>
+<ol><li>Copy the record below. Only the hashed ID and validity dates go into the public file.</li><li>Open GitHub and paste the record in the file if the editor is blank. Leave the filename unchanged.</li><li>Choose <strong>Commit changes</strong> directly to <strong>bms-passes</strong>. Do not put personal information in the commit message.</li><li>Return here and choose <strong>Check approval</strong>. Once verified, ask the customer to click <strong>Check access</strong>.</li></ol>
+<textarea id="record" rows="4" readonly aria-label="Approval record"></textarea>
+<button id="copy">Copy record</button><a class="primary" id="commit" target="_blank" rel="noopener noreferrer">Open GitHub ↗</a>
+</section></main><script>
+function nextMonth(ts){
+ const date=new Date(ts),day=date.getUTCDate();
+ date.setUTCDate(1);date.setUTCMonth(date.getUTCMonth()+1);
+ const end=new Date(date);end.setUTCMonth(end.getUTCMonth()+1);end.setUTCDate(0);
+ date.setUTCDate(Math.min(day,end.getUTCDate()));return date.getTime()
+}
+function passCode(input){
+ const id=String(input||'').trim().toLowerCase().replace(/^bms-/,'').replace(/[-\s]/g,'');
+ if(!/^[a-f0-9]{32}$/.test(id))throw Error('Check the full BMS access ID.');
+ return id
+}
+async function passHash(input){
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('BMS-QR-v1:'+passCode(input)));
+ return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
+}
+async function readGrant(code){
+ const id=await passHash(code);
+ const u='https://raw.githubusercontent.com/IndianGeostrat/BengalMapStudio/bms-passes/approved/'+id+'.json';
+ const r=await fetch(u+'?check='+Math.floor(Date.now()/30000),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(10000)});
+ if(r.status===404)return null;
+ if(!r.ok)throw Error('Approval lookup is unavailable. Try again shortly.');
+ const item=await r.json();
+ if(item.id!==id||item.version!==1||!Number.isSafeInteger(item.start)||item.start>Date.now()+60000||item.start<1||item.end!==nextMonth(item.start))throw Error('Invalid approval record.');
+ return item
+}
+const $=id=>document.getElementById(id);
+function clearForm(){$('output').hidden=true;$('msg').textContent='';$('commit').removeAttribute('href')}
+$('id').oninput=()=>{clearForm();$('paid').checked=false};$('paid').onchange=clearForm;
+async function check(prepare){
+ clearForm();let start=Date.now(),end=nextMonth(start),input=$('id').value;
+ try{
+  const id=await passHash(input);
+  if(prepare&&!$('paid').checked)throw Error('Verify the payment first.');
+  $('msg').textContent='Checking the approvals branch…';
+  const item=await readGrant(input);
+  if(input!==$('id').value)return;
+  if(item){$('msg').textContent=item.end>Date.now()?'Already approved until '+new Date(item.end).toLocaleString()+'.':'Expired. Request a fresh access ID for renewal.';return}
+  if(!prepare||!$('paid').checked){$('msg').textContent='No approval found. If you just committed, wait a minute and retry.';return}
+  let content=JSON.stringify({version:1,id,start,end});
+  $('period').textContent='One month from '+new Date(start).toLocaleString()+' to '+new Date(end).toLocaleString()+'.';
+  $('record').value=content;
+  $('commit').href='https://github.com/IndianGeostrat/BengalMapStudio/new/bms-passes?filename=approved/'+id+'.json&value='+encodeURIComponent(content);
+  $('output').hidden=false;$('msg').textContent='Ready to commit. Access is still pending.'
+ }catch(e){$('msg').textContent=e.message}
+}
+$('prepare').onclick=()=>check(true);$('check').onclick=()=>check(false);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('record').value);$('msg').textContent='Record copied.'}catch{$('record').select();$('msg').textContent='Copy the selected text.'}};
+</script></html>
