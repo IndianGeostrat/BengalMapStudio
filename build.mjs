@@ -44,3 +44,10 @@ if(!process.argv.includes('--test')){
  const {build}=await import('esbuild')
  await build({entryPoints:['member/login.js'],define:{__STUDIO_PRICES__:JSON.stringify(monthlyPrices),__STUDIO_CURRENCIES__:JSON.stringify(verifiedCurrencies)},bundle:true,platform:'browser',format:'esm',outfile:'public/login.js'})
 }
+
+writeFileSync('generated/districts.mjs','export default '+JSON.stringify(readFileSync('member/districts.html','utf8')))
+mkdirSync('public/detail',{recursive:true})
+for(const layer of ['subdistricts','blocks'])for(let i=0;i<3;i++){
+ const p='detail/'+layer+'-'+i+'.json'
+ copyFileSync(p,'public/'+p)
+}

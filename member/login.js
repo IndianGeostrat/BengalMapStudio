@@ -1,5 +1,13 @@
 import {login,signup,logout,getUser,handleAuthCallback} from '@netlify/identity'
-const $=id=>document.getElementById(id),enter=()=>location.replace('/.netlify/functions/studio')
+const $=id=>document.getElementById(id),enter=()=>{
+ const q=new URLSearchParams(location.search)
+ let path='/.netlify/functions/studio'
+ if(q.get('districts')==='1'){
+  path+='?districts=1&preset='+(q.get('preset')==='standard'?'standard':'linguistic')
+  if(['1','category'].includes(q.get('data')))path+='&data='+q.get('data')
+ }
+ location.replace(path)
+}
 const currencies=typeof __STUDIO_CURRENCIES__==='undefined'?[]:__STUDIO_CURRENCIES__
 const monthly=typeof __STUDIO_PRICES__==='undefined'?{}:__STUDIO_PRICES__
 let join=false,bn=false
