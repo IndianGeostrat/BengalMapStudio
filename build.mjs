@@ -52,4 +52,4 @@ for(const layer of ['subdistricts','blocks'])for(let i=0;i<3;i++){
  copyFileSync(p,'public/'+p)
 }
 
-copyFileSync('upi-50.webp','public/upi-50.webp')
+for (const ext of ['webp','png','svg']) copyFileSync(`upi-50.${ext}`,`public/upi-50.${ext}`)

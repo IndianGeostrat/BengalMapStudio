@@ -248,22 +248,23 @@ SOFTWARE.
 #payPanel button,#payPanel a{cursor:pointer;font:inherit;font-size:13px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1.25;min-height:35px;border-radius:8px;color:#075d52;padding:7px 11px;border:1px solid #b6d6ce;background:#fff;text-decoration:none}
 #payPanel h2{font-size:21px;letter-spacing:-.6px;margin:0;line-height:1.25}#payPanel p{font-size:14px;margin:8px 0}#payPanel .pay-primary{background:#07695b;color:#fff;border-color:#07695b}#payPanel button:disabled{opacity:.6;cursor:wait}
 #payPanel .pay-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#payPanel #payState{color:#075a4c;background:#e9f6ef;border-radius:9px;padding:10px 12px;font-size:14px;font-weight:650;margin-top:12px}
-#payPanel .pay-image{display:block;width:min(100%,236px);height:auto;aspect-ratio:1;margin:0 auto;border:6px solid #fff;box-sizing:content-box}
+#payPanel .pay-image{display:block;width:min(100%,228px);height:auto;aspect-ratio:1;margin:0 auto;border:6px solid #fff;box-sizing:content-box}
 #payPanel .pay-center{text-align:center}#payPanel small{display:block;color:#445f5b;font-size:12.5px;line-height:1.45;margin:7px 0}
 #payPanel code{font-size:13px;overflow-wrap:anywhere;display:block;font-weight:650;color:#123d35;padding:10px;background:#f0f5f4;border-radius:8px;user-select:all}
 #payPanel details{margin:12px 0 0}#payPanel summary{font-size:13px;cursor:pointer;font-weight:600;color:#05635a}
 #payPanel input{width:100%;padding:8px;border:1px solid #a1bfba;border-radius:7px;margin:6px 0;box-sizing:border-box}
 #payPanel #payMsg{font-size:13px;font-weight:600;overflow-wrap:anywhere;color:#804417}
 #payLaunch{font-size:13px;font-weight:650;background:#e7f5ed;color:#066154;border:1px solid #acd1c5;white-space:nowrap;padding:7px 10px;border-radius:9px;cursor:pointer}
-@media(max-width:780px){#payPanel{padding:14px}#payPanel .pay-image{width:189px}#payLaunch{font-size:12px;padding:6px 7px}header:has(#payLaunch){flex-wrap:wrap;height:auto}header:has(#payLaunch) .row{flex-wrap:wrap}}
+@media(max-width:780px){#payPanel{padding:14px}#payLaunch{font-size:12px;padding:6px 7px}header:has(#payLaunch){flex-wrap:wrap;height:auto}header:has(#payLaunch) .row{flex-wrap:wrap}}
 </style>
 <dialog id="payPanel" aria-labelledby="payTitle">
 <div class="pay-row"><h2 id="payTitle" style="flex:1">Monthly access</h2><button id="payLang" type="button">বাংলা</button><button type="button" id="payClose" aria-label="Close payment window">✕</button></div>
 <div id="payState" role="status"></div><p id="payMsg" role="status"></p>
 <div id="payOrder">
 <p id="payIntro"></p>
-<div class="pay-center"><img class="pay-image" alt="UPI QR for Bengal Map Studio" src="/upi-50.webp">
-<a id="paySave" download="Bengal-Map-Studio-UPI.webp" href="/upi-50.webp">Save QR</a></div>
+<div class="pay-center"><img class="pay-image" alt="UPI QR for Bengal Map Studio · ₹50" src="/upi-50.png">
+<a id="paySave" download="Bengal-Map-Studio-UPI-50.png" href="/upi-50.png">Save PNG</a>
+<a id="payVector" download="Bengal-Map-Studio-UPI-50.svg" href="/upi-50.svg">SVG</a></div>
 <p id="paySteps"></p><code id="payID"></code><small id="payTip"></small>
 <div class="pay-row"><button id="payCopy">Copy ID</button><a href="https://x.com/IndianGeostrat" target="_blank" rel="noopener noreferrer">@IndianGeostrat ↗</a><button class="pay-primary" id="payCheck">Check access</button></div>
 </div>
@@ -329,8 +330,9 @@ const membership=(()=>{
   const expiry=a.until?new Date(a.until*1000).toLocaleDateString(bn?'bn-IN':'en-IN',{day:'numeric',month:'long',year:'numeric'}):'';
   const remaining=bn?String(a.remaining).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):a.remaining;
   print('payState',a.unavailable?say('Status unavailable. Check your account before paying.','সদস্যতা দেখা যাচ্ছে না। টাকা দেওয়ার আগে অ্যাকাউন্ট দেখুন।'):a.paid?say('Unlimited exports through ','সীমাহীন ডাউনলোডের শেষ দিন ')+expiry:a.locked?say('A subscription is in progress. Open My account before paying.','সদস্যতা প্রক্রিয়াধীন। টাকা দেওয়ার আগে অ্যাকাউন্ট দেখুন।'):say(remaining+' of 10 free exports left · ₹50 / month','১০টির মধ্যে '+remaining+'টি ফ্রি ডাউনলোড বাকি · মাসে ₹৫০'));
-  print('payIntro',say('Scan in a UPI app and enter ₹50. The minimum is ₹50 for one month. A larger payment does not extend the term.','ইউপিআই অ্যাপে স্ক্যান করে ₹৫০ লিখুন। এক মাসের জন্য ন্যূনতম ₹৫০। বেশি টাকা দিলে মেয়াদ বাড়বে না।'));
-  print('paySave',say('Save QR','কিউআর সংরক্ষণ'));
+  print('payIntro',say('Scan with a UPI app. Check the recipient and ₹50 amount before paying for one month. If the amount is blank, enter ₹50.','ইউপিআই অ্যাপে স্ক্যান করুন। এক মাসের জন্য পেমেন্ট করার আগে প্রাপকের নাম ও টাকার অঙ্ক (₹৫০) যাচাই করুন। টাকার ঘর খালি থাকলে ₹৫০ লিখুন।'));
+  print('paySave',say('Save PNG','PNG সংরক্ষণ'));
+  print('payVector',say('Save SVG','SVG সংরক্ষণ'));
   print('paySteps',say('Send the UPI transaction reference and this access ID to @IndianGeostrat in a private X message.','এক্সে @IndianGeostrat-কে ব্যক্তিগত বার্তায় ইউপিআই লেনদেনের রেফারেন্স ও নিচের আইডি পাঠান।'));
   print('payID',id?display(id):'');
   print('payTip',say('Keep your ID private. Save it to restore access. After we verify receipt, select Check access. Please do not pay twice.','আইডি সংরক্ষণ করুন ও গোপন রাখুন। টাকা পাওয়া যাচাই হলে সদস্যতা দেখুন। দুবার টাকা দেবেন না।'));
