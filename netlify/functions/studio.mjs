@@ -34,7 +34,10 @@ export default async function studio(req){
      return json({account})
     }
     case 'info':return json({...await service.info(id),email:user.email})
-    case 'subscribe':return json(await service.subscribe(id,body.currency))
+    case 'manualInfo':return json(await service.manualInfo(id))
+    case 'manualRedeem':return json(await service.manualRedeem(id,body.code))
+    case 'subscribe':if(body.currency==='INR')return json({error:'Use the ₹50 monthly UPI pass for new INR memberships.'},400)
+    return json(await service.subscribe(id,body.currency))
     case 'cancel':return json(await service.cancel(id))
     case 'export':return json(await service.exportFile(id,body.requestId,body.project,p=>{
       try{return render(p,Array.isArray(body.widths)?body.widths:[])}catch{throw Object.assign(Error('Invalid map data.'),{status:400})}

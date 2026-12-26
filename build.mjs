@@ -51,3 +51,5 @@ for(const layer of ['subdistricts','blocks'])for(let i=0;i<3;i++){
  const p='detail/'+layer+'-'+i+'.json'
  copyFileSync(p,'public/'+p)
 }
+
+copyFileSync('upi-50.webp','public/upi-50.webp')

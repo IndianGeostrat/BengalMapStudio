@@ -25,9 +25,8 @@ function change(){
  mailLabel:t('Email address','ইমেল ঠিকানা'),passLabel:t('Password','পাসওয়ার্ড')+(join?t(' · 8+ characters',' · অন্তত ৮ অক্ষর'):''),
  login:t('Log in','লগ ইন'),signup:t('Sign up','নিবন্ধন'),submit:join?t('Create account','অ্যাকাউন্ট খুলুন'):t('Log in','লগ ইন'),
  terms:t('10 free exports per account. No card required. No automatic charge after the trial.','প্রতি অ্যাকাউন্টে ১০টি বিনামূল্যে রপ্তানি। কার্ড লাগবে না। ট্রায়াল শেষে স্বয়ংক্রিয়ভাবে টাকা কাটা হবে না।'),
- prices:currencies.length?t('Unlimited exports per month','প্রতি মাসে সীমাহীন রপ্তানি')+' · '+pricesFor(currencies):t('10 free exports','বিনামূল্যে ১০টি রপ্তানি'),
- notice:!currencies.length?t('Subscriptions are currently unavailable.','সদস্যতা আপাতত চালু নেই।'):
-   t('Monthly billing starts only with your approval.','আপনার অনুমতি ছাড়া মাসিক সদস্যতা চালু হবে না।')+(pending.length?t(' See other currencies and availability in My account.',' অন্যান্য মুদ্রায় পেমেন্টের অবস্থা জানতে আমার অ্যাকাউন্ট দেখুন।'):''),tag:t('39 districts, one canvas','এক মানচিত্রে ৩৯টি জেলা'),features:t('English and বাংলা · Print-ready PNG and SVG','বাংলা ও ইংরেজি · PNG ও SVG')}))$(k).textContent=v
+ prices:t('₹50 per month · Unlimited exports','মাসে ₹৫০ · সীমাহীন ডাউনলোড'),
+ notice:t('Pay by UPI QR in My account. Manual verification via @IndianGeostrat on X. No automatic renewal.','আমার অ্যাকাউন্ট থেকে ইউপিআই কিউআরে পেমেন্ট করুন। এক্সে @IndianGeostrat যাচাই করবেন। স্বয়ংক্রিয় নবীকরণ নেই।'),tag:t('Bengal and United India','বাংলা ও অখণ্ড ভারত'),features:t('English and বাংলা · Print-ready PNG and SVG','বাংলা ও ইংরেজি · PNG ও SVG')}))$(k).textContent=v
  $('msg').textContent=''
 }
 $('login').onclick=()=>{join=false;change()};$('signup').onclick=()=>{join=true;change()};$('lang').onclick=()=>{bn=!bn;change()}

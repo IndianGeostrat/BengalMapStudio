@@ -22,19 +22,21 @@ async function accountDialog(){
  if(!$('dialog').open||!$('signout'))return
  const m=member,active=m.paid,canStart=!m.status||['expired','cancelled','completed'].includes(m.status)
  const prices=__STUDIO_PRICES__
- const rateList=Object.entries(prices).map(([code,price])=>{
+ const rateList=Object.entries(prices).filter(([c])=>c!=="INR").map(([code,price])=>{
    const available=m.enabled.includes(code)
    return '<li><b>'+code+'</b><span>'+digits(price)+'</span><span class="'+(available?'liveRate':'')+'">'+(available?T('Available','চালু'):T('Unavailable','চালু নেই'))+'</span></li>'
  }).join('')
  let body='<p>'+esc(m.email)+'</p><div class="plans"><strong>'+esc(active?T('Unlimited exports','সীমাহীন রপ্তানি'):digits(m.remaining)+T(' of 10 free exports left','টি অবশিষ্ট • মোট ১০টি'))+'</strong>'
  if(m.unavailable)body+='<p>Subscription status temporarily unavailable. Refresh before exporting.</p>'
+ else if(m.manual)body+='<p>'+T('UPI pass valid until ','ইউপিআই পাসের মেয়াদ ')+new Date(m.until*1000).toLocaleString()+'</p>'
  else if(!active&&canStart){
-   const options=Object.entries(prices).map(([code,price])=>{
+   body+='<p>'+T('After 10 free exports, scan and pay ₹50 for one month. Manual approval, no automatic renewal.','১০টি ফ্রি ডাউনলোডের পর এক মাসের জন্য ₹৫০ দিন। যাচাইয়ের পর চালু হবে। স্বয়ংক্রিয় নবীকরণ নেই।')+'</p><button id="payLaunch">'+T('Pay ₹50 by UPI','ইউপিআইতে ₹৫০ দিন')+'</button>'
+   const options=Object.entries(prices).filter(([c])=>c!=="INR").map(([code,price])=>{
      const status=m.enabled.includes(code)?'':T(' · Unavailable',' · চালু নেই')
      const label=price.startsWith(code+' ')?'':code+' · '
      return '<option value="'+code+'">'+label+digits(price)+' / '+T('month','মাস')+status+'</option>'
    }).join('')
-   body+='<p>'+T('Editing is free. No automatic charge after the trial.','সম্পাদনা বিনামূল্যে। ট্রায়াল শেষে নিজে থেকে টাকা কাটা হবে না।')+'</p><select id="price" aria-label="'+T('Currency','মুদ্রা')+'">'+options+'</select><p id="terms" aria-live="polite"></p>'+button('pay',T('Continue to Razorpay','Razorpay খুলুন'),'','primary')
+   if(m.enabled.some(c=>c!=='INR'))body+='<p>'+T('Editing is free. No automatic charge after the trial.','সম্পাদনা বিনামূল্যে। ট্রায়াল শেষে নিজে থেকে টাকা কাটা হবে না।')+'</p><select id="price" aria-label="'+T('Currency','মুদ্রা')+'">'+options+'</select><p id="terms" aria-live="polite"></p>'+button('pay',T('Continue to Razorpay','Razorpay খুলুন'),'','primary')
  }else{
    const price=prices[m.currency]
    body+='<p>'+(price?digits(price)+T(' per month',' প্রতি মাসে')+' · ':'')+esc(m.currency)+' · '+esc(m.status)+(m.until?' · '+new Date(m.until*1000).toLocaleDateString():'')+'</p>'
