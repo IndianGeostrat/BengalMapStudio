@@ -1,17 +1,19 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Approve monthly access · Bengal Map Studio</title>
-<style>*{box-sizing:border-box}body{background:#edf4f1;color:#173631;font:16px/1.5 system-ui;margin:0}main{margin:4vh auto;background:white;max-width:600px;padding:clamp(16px,5vw,34px);border-radius:22px;box-shadow:0 14px 34px #1f534410}h1{font-size:28px;line-height:1.14;letter-spacing:-.7px;margin:18px 0 10px}b{color:#036855}p,ol{font-size:14px}label{display:block;font-size:14px;font-weight:600;margin-top:15px}input[type=text],textarea{display:block;width:100%;border:1px solid #8ea9a0;border-radius:8px;padding:12px;font-size:14px;margin:6px 0}button,a{display:inline-block;font:600 14px system-ui;cursor:pointer;border:1px solid #b0c9c1;background:#f3f9f5;color:#095647;margin:8px 4px 0 0;padding:10px 14px;border-radius:9px;text-decoration:none}.primary{color:white;background:#066658}#msg{color:#854619;font-weight:600}section{border-top:1px solid #ccdcd6}li{margin-bottom:6px}button:disabled{opacity:.6}small{display:block;color:#476760}textarea{font:12px/1.4 monospace}</style>
+<style>[hidden]{display:none!important}*{box-sizing:border-box}body{background:#edf4f1;color:#173631;font:16px/1.5 system-ui;margin:0}main{margin:4vh auto;background:white;max-width:600px;padding:clamp(16px,5vw,34px);border-radius:22px;box-shadow:0 14px 34px #1f534410}h1{font-size:28px;line-height:1.14;letter-spacing:-.7px;margin:18px 0 10px}b{color:#036855}p,ol{font-size:14px}label{display:block;font-size:14px;font-weight:600;margin-top:15px}input[type=text],textarea{display:block;width:100%;border:1px solid #8ea9a0;border-radius:8px;padding:12px;font-size:14px;margin:6px 0}button,a{display:inline-block;font:600 14px system-ui;cursor:pointer;border:1px solid #b0c9c1;background:#f3f9f5;color:#095647;margin:8px 4px 0 0;padding:10px 14px;border-radius:9px;text-decoration:none}.primary{color:white;background:#066658}#msg{color:#854619;font-weight:600}section{border-top:1px solid #ccdcd6}li{margin-bottom:6px}button:disabled{opacity:.6}small{display:block;color:#476760}textarea{font:12px/1.4 monospace}</style>
 <main><b>Bengal Map Studio · Owner tools</b><h1>Approve one month of exports</h1>
-<p>Use the access ID from the customer's private message. Only a GitHub contributor with write access to IndianGeostrat/BengalMapStudio can publish an approval.</p>
+<p>For a ₹50 monthly pass, paste the buyer’s access ID and one unused code from your private list. The month starts at the approval time shown below. Only a repository contributor can publish the record.</p>
 <label for="id">Customer access ID</label><input id="id" type="text" maxlength="60" placeholder="BMS-…" autocomplete="off" spellcheck="false">
 <small>Never enter a transaction reference, name, phone number or bank details here.</small>
+<label for="voucher">Monthly code</label><input type="text" maxlength="55" id="voucher" placeholder="BMS1-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" autocapitalize="characters" autocomplete="off" spellcheck="false">
+<small id="batch">Choose an unused code. Leave this field blank only for the original ID-only approval.</small>
 <label><input id="paid" type="checkbox"> I matched the reference to a credit of ₹50 or more in my bank account and confirmed I have not used this payment before.</label>
 <button class="primary" id="prepare">Prepare approval</button><button id="check">Check approval</button>
 <p role="status" id="msg"></p>
 <section id="output" hidden><p id="period"></p>
-<ol><li>Copy the record below. Only the hashed ID and validity dates go into the public file.</li><li>Open GitHub and paste the record in the file if the editor is blank. Leave the filename unchanged.</li><li>Choose <strong>Commit changes</strong> directly to <strong>bms-passes</strong>. Do not put personal information in the commit message.</li><li>Return here and choose <strong>Check approval</strong>. Once verified, ask the customer to click <strong>Check access</strong>.</li></ol>
+<ol><li>Copy the record below. Only anonymous hashes and validity dates go into the public file.</li><li>Open GitHub and paste the record in the file if the editor is blank. Leave the filename unchanged.</li><li>Choose <strong>Commit changes</strong> directly to <strong>bms-passes</strong>. Do not put personal information in the commit message.</li><li>Return here and choose <strong>Check approval</strong>. Once verified, mark the row as issued and privately send the monthly code to the buyer. For an ID-only approval, tell them to select <strong>Check access</strong>.</li></ol>
 <textarea id="record" rows="4" readonly aria-label="Approval record"></textarea>
 <button id="copy">Copy record</button><a class="primary" id="commit" target="_blank" rel="noopener noreferrer">Open GitHub ↗</a>
-</section></main><script>
+</section><button id="sendCode" hidden>Copy customer message</button></main><script>
 function nextMonth(ts){
  const date=new Date(ts),day=date.getUTCDate();
  date.setUTCDate(1);date.setUTCMonth(date.getUTCMonth()+1);
@@ -37,26 +39,73 @@ async function readGrant(code){
  if(item.id!==id||item.version!==1||!Number.isSafeInteger(item.start)||item.start>Date.now()+60000||item.start<1||item.end!==nextMonth(item.start))throw Error('Invalid approval record.');
  return item
 }
+function voucherCode(input){
+ const v=String(input||'').toUpperCase().replace(/[\s-]/g,'').replace(/^BMS1/,'');
+ if(!/^[2-9A-HJ-NP-Z]{25}$/.test(v))throw Error('Enter a complete BMS1 monthly code.');
+ return v
+}
+async function voucherDigest(value){
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+ return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
+}
+async function voucherKey(voucher){return voucherDigest('BMS-voucher-v1:'+voucherCode(voucher))}
+async function voucherHolder(id,customer){return voucherDigest('BMS-holder-v1:'+id+':'+passCode(customer))}
+async function readVoucher(voucher,customer){
+ const id=await voucherKey(voucher);
+ const url='https://raw.githubusercontent.com/IndianGeostrat/BengalMapStudio/bms-passes/vouchers/'+id+'.json';
+ const r=await fetch(url+'?check='+Math.floor(Date.now()/15000),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(10000)});
+ if(r.status===404)return null;
+ if(!r.ok)throw Error('Unable to check the code. Please try again.');
+ const item=await r.json();
+ if(item.version!==2||item.id!==id||!Number.isSafeInteger(item.start)||item.start<=0||item.start>Date.now()+60000||item.end!==nextMonth(item.start))throw Error('Invalid monthly approval.');
+ if(item.holder!==await voucherHolder(id,customer))throw Error('Code assigned to a different access ID.');
+ return item
+}
+const inventory=["06d82aaa2eeede0e2c193b1c3876318a459601db529a68dc3a11542cd0b56c70","d19aea7433d924e444330df908ddd27181400f2762fd4b4f45fb41f28777ff61","ed2d6ee779abe5121cd14788b515dc583b79af1fcc68e3614d0eeca45ed231c2","6fc10989fce74375599aca457738f4c2c368e3d35cf7f808b58bb850c68b2612","9407348572305e73eaed7769b3f4c2d3bddf9ab7f840e1381eeeee37dca2643d","034acc22f543488f1fdd1f3379c8f6409573874a2e74fa0f0597e883b39c057d","4086203d4e1e76f4229e6c759d9dbeab98f1b29deb4976d2404127756125348c","e536e0a0ecb6926ac0c486db738387e38f901d9c4d7f4c18360d57d25bd6731b","8b345750be5425d2d9674659cb3cb252af0f4a1b7fae856c3996bc7e79711cd4","f11d244f40558a4aaa22078c89fd4d7b28ad7e0fb7e33b6e4ceb1a325aeddc39","23eaab021948b61014e2148adac462e3d50e149ebee3fab8f07e80e952bf2067","dacacfe80dd3884dd95e4caa56e29ce82ceb56ca33e749775f146bf193fcb6e5","d6f212b04d54b29cce4fbd0dc0e47c1f9258a86cfe31485071114ea1be48416e","58176f150f1cbb16e486f2cae64fd77bc69bbbfad06fb107ccd9602994506431","07d8941fc0f39f44f51f9111df656a1beba6395967911b24dc06eb5ac54d766a","ffd2f2f027e434c28f368f2b4834716d243e0a28e1c5951ee6162941dad03ea6","c62a28bab93fcf3454891737ae559dbd42ff6b736c882ffe2f39f94a6cbba307","71b4f5ace1b2b31fb4a92de586324f662b46ae725ccd81dbb710f1e2cd15510a","6a1c6ee8e9ab1aa729a463ed8b26b5c4f9dc1b76973eb4246b4b25ff713e419c","f8cb6771aa5a5c7fa7d86961631c6f4682fc2e4104e8ff0399ea6010894b9697","bc10c8825717dc2e5c0b5b204e1c8555864f81aa8f58666944da6292eb9af482","e4dd3744f7c5bc580c15ae97965a9470130022e1e42c981be4cd2fd79d0daa2d","0fc0b5283e8983836170978d5c1d7df6e1dd8bcb5297eea847004f07fdbc9ea7","37f1b6e34e515a460e827dd39b928f037448689aa8ed825108a13a87b0d7baac","1a1429967e53d598a6192de02d72050e7d4d207b72d92caa7d9cf74e76b0d684","b7aac0a910593866ae74e645e9dcc831c7150942fe791ea615c46c23ca602d51","b65803ede173f691185c693c0efa155f6684bad4e8f00e824063ad249060ea35","2b285be9e1b854519746605ef818bea0380b0983eeb4a366f2446948f9678f84","f30bfd4744473474f6aeae40afc1ae90cab392d13c276ec8319249a33081385b","b6a9c78d8c059a49b32505cbabde791c15993b25a0527c36bc0039f06ddd3f01","42dc8637b4c7a4d2ce01d713dd800f0bb7b3031d4b46b322d635d59b5fd385fa","361d92f2bac1ddfce36e408536a36de11f04cf3caa4760e1f53bc402dd642ad4","132f049bc327a594e312ec023d96e4f41d5ecbb67796ec85580c715e4c9b3a59","13e75e3a1ec389c34e53a3dd33d923cc9edd06f8a3a48bad258b5c39ea6f8206","5ad6149ceda48e07cabc998cafbd9705bd7fe8a562c1ab6aef1935d723a9737e","14d595c0952bb5593a8867870ec95382a0519ec44bfa804e2ea7e500866c2dcc","23220eae3bad7517912ba990140e319cfce25ce64daf146a433a425c3045e9ba","d85a9daf02c44899d4f4cef0dd8cfc3be778f186862576f28cb3ce99c87a5d0a","1b86a3699d174dfec088ab2bf8ec2431311725e3d16d26f28cb117877ae34993","28712470633d7f5f47722c88446f39a16ac98cf8eb783485afc4291f5e5efdac","0ab4a3e31ada9e3ed6be5056df1e8dcf0ed31c27e7e570d970a8ed5e992aa34a","d9d089264552dac2efde9d0e6972db6999b37ac52287ef0d652a89468c1d9869","1ef78fac36ab59f62db648a8220720b3e0b9752a79a3b9fd88eb44fbcf2e1d9d","b76061eca001b404860074de9a435c02c25462b92dd914336b524fceb70913b2","9fd635ce7a2bbf2d6b0379d46a415e5222b441aea1e400acebb311f242ee9fa0","1c35dbe16d1e4157d2cbc843b0f0b0c379a5e7bc0c01b07578672a41944ba65d","e76a69ed107d29bccc2da4592b3f5a2c23ced5cad7c35019585d663504d5489b","2695c6fab426f67a66a84924870e68069abc3f8fa7874e9eb480ada5ea8c657a","aa83a4400a8cf61c035a4d02207009dd6e380e6aee6b54d8bccf95a3c18e11ae","5d33818ddafc8e44320b2b7d83f6295a14983625a2a5aef8fcb5ae7e4f91d5be","0362d2987f6d1d8fef9fa7609756c702a2b571b4c4da04eeda323134f15f5051","1cb8136642376655f93eb8e73ca8684005a5fbd07d1c18697e0fe6477df9e6a8","ae46b5849e28e3677178a1a3864dfe6dc16667d24fb09f3a9c18119bedb12b72","a710a1aa49fb4f12d9d994b6735f2f2804dd6ff9dd3cbffc6eb30ba430ba6015","d17fd75380473842bab239e8b55430d38192ab8946401c4062c655ce6b02cd8a","280f51f1e7610f7ff8e79851c7159f81682b99c8dfeb6c83670c956758e73af4","0e2b88093cc36e0b05f109d5f3eb7634914f26e2ff0c610b5492656b695a0f56","104879a3dfa84125ea467ed6088cc5a0afcaf0b976670519b6f4a4bfc37f2f06","10d716188be5dafd83d51189af5de0fa6d3b2ec64940335ce971191e94d9905d","a44e919e47f823d25ceb25e1501df6d47917d4406b5d45da9e1ba9354d9eb45b","a29e5fb72d0a9829a2a4a6ca0f110caa1b8dd0292fa5d43fbec2058b4f14d6e7","a7e2060f4775f7c4d2f4b56129eef49f54a895ebe61b236740b88622a9e581af","c8dc8e6322e3a30d2b328abc0d6b898f0b7d26ea053bf4e24db04a257a372f6e","0db054dd54f98e2fec5c1a34957d1320cb71a294c181b7f39fba8e2b67455a87","f34a33937819f10ef6b281890bacd21e3067427263ccad0378dc992f09ef5dd4","14f7ba973ae9b958ef2ee46fafc354d015b8610443f9dae1e429dfcb4da972ed","59a199621d149bae1642b9a94be55876af81b516655ce4285141385c5660a174","35700d4dbdef0c5b6f134dff5cb44216393f7a8bdb36bad2aa4ddbbcd8da18ef","4940f66ac8eb7942f3a6a27a5bffbd1f5821723c2118733a738af20878cf3645","a1935aef3f5b7e4baeb51084c6b027e20b94c85056bf238962525c9cbf88d909","388c60de1a483779f3515b8d681e65aca0e465151b792b365bf281950af2a5ec","2ace7591c443cc448e021f09440211b9740ba44f14a3b6f3337299784be51f85","82616de39a6ca54ae23cb7dd7f685baed60b8aa1f3aa9cf761993bdc5ef5eef3","5140e8cfb118ee3a6f89cbdd2bd3afe8b35ac671260180310bf0db456ce31f94","ea46e0d28418f081bdbc17d44899dbafe5679ff06d1f62219bd01dc54eaa8d91","87231891345ab2a563185ca50145d580a2bba05bfa98f43d42e19ee9bb063896","3e377c908846fd1d4d977f10ad401aab6f1f2984c1c3dcb91a5e71826acf8465","6284c7facffa75a28986f14af4684226d29f67dcc80779a4ab2ca9e4510a78a5","f7a580d7f23a054dc25f9d1f9d1e1c9c22883212b6d11f6496ba145171c84065","a2a93d575a8716044b9a82b7eec5f7a03aea0d27ba536b8c910f5a24f23bfe16","80d4b60b5f43ac4d52c8ee58488ef34b184b09e34a9ea9a7ac1c7f94a22715d4","0d040635545a745d0cfaf9206fef9c51c29e1f5d6af58f1df89c054cee4c548e","aa67f18dce818a529822b3c367d0bb1c42f485e26aa4e912a7439c672360d0af","f5f9a2812b878f6637ead6a0fa15d7670664b6764f3d0262b073103923a779e2","dcd23ed39863d4b5c76048666832edbc2d6a2a602672348075ea83aad4da30b2","aea4b93774bca229be8d242d8deee78e1805eaa09d2df4d82c4ae2c5d6dbd1cc","b2d5581b15141d9a6d4a9f3ca9381af46011d30854c4c0fbb4b991f062335399","3180ffed5d34a06f49f3ada1f25391bb6c921a2740ffd219742be1c03c37403d","a4db17cc81f5a9d9c31eb836214b8379cc3e52c354a243af8b9ef831d816802a","273c952787f55feac646a99a3717eaebd898b2dae9311a9a60deb3337900d1d4","21e31d0c3484986f18bee1f2f36cd9d7f2cc9ba02cfdc712d9cfb08a79a8a448","11e7b0aae03c53866654946ea1a33a91e0b3a9bd21df9f5cc34f4f74f0d87ac1","86cd0cf5c055adba5add95c537752dc2b711dd7061598e2e2138f87c6f687f8c","7edd8e0bc770b80cc962b89d57f6c5b343ba03c39eee8df3ab7f2a541828330f","e40677025ab2d630a59d5167163af6061f2e1af3df1a7c9fb46016980c85ee8a","3a24bf341f94cc27770f0ff9688b80b1d54890ff46ba4fff10666f6fd8b5938c","ae743d36ee386fc065733239124fa629389d6dd945cd0a80555cd54bbc20bb3f","0468e6d29cd1707047ebd8a951232bd3d1f28af5c9175ae42663ba040e3d5259","5d3bc65bd0d47ccaab2bdb4f2c8a02aa9498a06cb6bf4dc650a28386e990b599","b819d8abb5c0d4e7ba752eff2d936b137a5719228b82e25dec6d87b13e695459"];
 const $=id=>document.getElementById(id);
-function clearForm(){$('output').hidden=true;$('msg').textContent='';$('commit').removeAttribute('href')}
-$('id').oninput=()=>{clearForm();$('paid').checked=false};$('paid').onchange=clearForm;
+let generation=0,customerText='';
+function clearForm(){
+ generation++;customerText='';$('sendCode').hidden=true;$('output').hidden=true;$('msg').textContent='';
+ $('commit').hidden=false;$('copy').hidden=false;$('record').value='';$('commit').removeAttribute('href')
+}
+for(const field of ['id','voucher'])$(field).oninput=()=>{clearForm();$('paid').checked=false};
+$('paid').onchange=clearForm;
 async function check(prepare){
- clearForm();let start=Date.now(),end=nextMonth(start),input=$('id').value;
+ clearForm();
+ const g=generation,input=$('id').value,voucher=$('voucher').value.trim();
  try{
-  const id=await passHash(input);
+  const customer=passCode(input);
   if(prepare&&!$('paid').checked)throw Error('Verify the payment first.');
+  const id=voucher?await voucherKey(voucher):await passHash(customer);
+  if(g!==generation)return;
+  const row=inventory.indexOf(id)+1;
+  if(voucher&&!row)throw Error('Code not found in your 100-pass list. Check the whole code.');
   $('msg').textContent='Checking the approvals branch…';
-  const item=await readGrant(input);
-  if(input!==$('id').value)return;
-  if(item){$('msg').textContent=item.end>Date.now()?'Already approved until '+new Date(item.end).toLocaleString()+'.':'Expired. Request a fresh access ID for renewal.';return}
-  if(!prepare||!$('paid').checked){$('msg').textContent='No approval found. If you just committed, wait a minute and retry.';return}
-  let content=JSON.stringify({version:1,id,start,end});
-  $('period').textContent='One month from '+new Date(start).toLocaleString()+' to '+new Date(end).toLocaleString()+'.';
+  const item=voucher?await readVoucher(voucher,customer):await readGrant(customer);
+  if(g!==generation)return;
+  const number=voucher?'Pass '+String(row).padStart(3,'0')+' · ':'';
+  if(item){
+   if(item.end<=Date.now()){ $('msg').textContent=number+'Expired. Use a new code and current access ID for renewal.';return }
+   $('msg').textContent=number+'Already approved until '+new Date(item.end).toLocaleString()+'.';
+   if(voucher){
+    const formatted='BMS1-'+voucherCode(voucher).match(/.{5}/g).join('-');
+    customerText='Bengal Map Studio • Your monthly code is '+formatted+'. Open https://indiangeostrat.github.io/BengalMapStudio/ in the same browser you used to send your access ID. Select ₹50 / month, paste the code and select Redeem code. Keep your code and access ID private.';
+    $('sendCode').hidden=false;
+   }
+   return
+  }
+  if(!prepare||!$('paid').checked){$('msg').textContent=number+'No approval found. If you just committed, wait a minute and retry.';return}
+  const start=Date.now(),end=nextMonth(start);
+  const record=voucher?{version:2,id,holder:await voucherHolder(id,customer),start,end}:{version:1,id,start,end};
+  if(g!==generation)return;
+  const content=JSON.stringify(record);
+  $('period').textContent=number+'One month from '+new Date(start).toLocaleString()+' to '+new Date(end).toLocaleString()+'.';
   $('record').value=content;
-  $('commit').href='https://github.com/IndianGeostrat/BengalMapStudio/new/bms-passes?filename=approved/'+id+'.json&value='+encodeURIComponent(content);
-  $('output').hidden=false;$('msg').textContent='Ready to commit. Access is still pending.'
- }catch(e){$('msg').textContent=e.message}
+  $('commit').href='https://github.com/IndianGeostrat/BengalMapStudio/new/bms-passes?filename='+(voucher?'vouchers/':'approved/')+id+'.json&value='+encodeURIComponent(content);
+  $('output').hidden=false;$('msg').textContent='Ready to commit. Access is still pending. Never overwrite an existing record.'
+ }catch(e){if(g===generation)$('msg').textContent=e.message}
 }
 $('prepare').onclick=()=>check(true);$('check').onclick=()=>check(false);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('record').value);$('msg').textContent='Record copied.'}catch{$('record').select();$('msg').textContent='Copy the selected text.'}};
+$('sendCode').onclick=async()=>{try{await navigator.clipboard.writeText(customerText);$('msg').textContent='Copied. Send only to this buyer in private.'}catch{$('msg').textContent='Copy the monthly code above and send it privately.'}};
 </script></html>
