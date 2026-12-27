@@ -260,6 +260,11 @@ SOFTWARE.
 <dialog id="payPanel" aria-labelledby="payTitle">
 <div class="pay-row"><h2 id="payTitle" style="flex:1">Monthly access</h2><button id="payLang" type="button">বাংলা</button><button type="button" id="payClose" aria-label="Close payment window">✕</button></div>
 <div id="payState" role="status"></div><p id="payMsg" role="status"></p>
+<div id="payVoucher" hidden>
+<label for="payTicket" id="payLabel" style="font-weight:650;font-size:14px">Monthly code</label>
+<input id="payTicket" type="text" placeholder="BMS1-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" maxlength="55" autocomplete="off" spellcheck="false" autocapitalize="characters">
+<div class="pay-row"><button type="button" class="pay-primary" id="payActivate">Redeem code</button></div>
+<small id="payHelp"></small></div>
 <div id="payOrder">
 <p id="payIntro"></p>
 <div class="pay-center"><img class="pay-image" alt="UPI QR for Bengal Map Studio · ₹50" src="/upi-50.png">
@@ -299,6 +304,28 @@ async function readGrant(code){
  if(item.id!==id||item.version!==1||!Number.isSafeInteger(item.start)||item.start>Date.now()+60000||item.start<1||item.end!==nextMonth(item.start))throw Error('Invalid approval record.');
  return item
 }
+function voucherCode(input){
+ const v=String(input||'').toUpperCase().replace(/[\s-]/g,'').replace(/^BMS1/,'');
+ if(!/^[2-9A-HJ-NP-Z]{25}$/.test(v))throw Error('Enter a complete BMS1 monthly code.');
+ return v
+}
+async function voucherDigest(value){
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+ return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
+}
+async function voucherKey(voucher){return voucherDigest('BMS-voucher-v1:'+voucherCode(voucher))}
+async function voucherHolder(id,customer){return voucherDigest('BMS-holder-v1:'+id+':'+passCode(customer))}
+async function readVoucher(voucher,customer){
+ const id=await voucherKey(voucher);
+ const url='https://raw.githubusercontent.com/IndianGeostrat/BengalMapStudio/bms-passes/vouchers/'+id+'.json';
+ const r=await fetch(url+'?check='+Math.floor(Date.now()/15000),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(10000)});
+ if(r.status===404)return null;
+ if(!r.ok)throw Error('Unable to check the code. Please try again.');
+ const item=await r.json();
+ if(item.version!==2||item.id!==id||!Number.isSafeInteger(item.start)||item.start<=0||item.start>Date.now()+60000||item.end!==nextMonth(item.start))throw Error('Invalid monthly approval.');
+ if(item.holder!==await voucherHolder(id,customer))throw Error('Code assigned to a different access ID.');
+ return item
+}
 const membership=(()=>{
  const hosted=true,el=id=>document.getElementById(id),panel=el('payPanel');
  const key='bms.trial.shared.v1',limit=10;
@@ -324,6 +351,10 @@ const membership=(()=>{
   const a=account;
   print('payLang',bn?'EN':'বাংলা');print('payTitle',say('Unlimited map exports','সীমাহীন মানচিত্র ডাউনলোড'));
   el('payOrder').hidden=!a||a.paid||a.unavailable||!!a.locked;
+  el('payVoucher').hidden=el('payOrder').hidden;
+  print('payLabel',say('Have a monthly code?','মাসিক কোড পেয়েছেন?'));
+  print('payActivate',say('Redeem code','কোড চালু করুন'));
+  print('payHelp',say(hosted?'Use the account you paid for.':'Use the browser that generated your access ID. On a new device, also enter your original ID below under Restore access.',hosted?'যে অ্যাকাউন্টের জন্য পেমেন্ট করেছেন সেটি ব্যবহার করুন।':'যে ব্রাউজার থেকে আইডি পাঠিয়েছেন সেটি ব্যবহার করুন। নতুন ডিভাইসে নিচে সদস্যতা ফেরান অংশে পুরনো আইডিও দিন।'));
   el('payRestore').hidden=!a||a.paid||a.unavailable||!!a.locked;
   print('payTerms',say('Editing and project files stay free. One month starts on approval. Renew manually. Never send a PIN, OTP or bank statement.','সম্পাদনা ও প্রজেক্ট ফাইল বিনামূল্যে। অনুমোদনের দিন থেকে এক মাস। নিজে নবীকরণ করুন। পিন, ওটিপি বা ব্যাঙ্ক স্টেটমেন্ট পাঠাবেন না।'));
   if(!a){print('payState',say('Checking access…','সদস্যতা দেখা হচ্ছে…'));return}
@@ -335,36 +366,40 @@ const membership=(()=>{
   print('payVector',say('Save SVG','SVG সংরক্ষণ'));
   print('paySteps',say('Send the UPI transaction reference and this access ID to @IndianGeostrat in a private X message.','এক্সে @IndianGeostrat-কে ব্যক্তিগত বার্তায় ইউপিআই লেনদেনের রেফারেন্স ও নিচের আইডি পাঠান।'));
   print('payID',id?display(id):'');
-  print('payTip',say('Keep your ID private. Save it to restore access. After we verify receipt, select Check access. Please do not pay twice.','আইডি সংরক্ষণ করুন ও গোপন রাখুন। টাকা পাওয়া যাচাই হলে সদস্যতা দেখুন। দুবার টাকা দেবেন না।'));
+  print('payTip',say('Save your ID privately. After verification, enter your monthly code above. For ID-only approvals select Check access. Do not pay twice.','আইডি গোপন রাখুন। টাকা পাওয়া যাচাই হলে উপরে মাসিক কোড দিন। শুধু আইডি অনুমোদিত হলে সদস্যতা দেখুন। দুবার টাকা দেবেন না।'));
   print('payCopy',say('Copy ID','আইডি কপি'));print('payCheck',say('Check access','সদস্যতা দেখুন'));
-  print('payRestoreTitle',say('Already approved? Use a saved ID','অনুমোদিত আইডি ব্যবহার করুন'));
+  print('payRestoreTitle',say('Restore access with a saved ID','সদস্যতা ফেরান · পুরনো আইডি ব্যবহার করুন'));
   print('payRedeem',say('Restore access','সদস্যতা ফেরান'))
  }
  function showState(s){id=s.code;account={paid:s.end>Date.now(),remaining:limit-s.used,until:s.end/1000};paint()}
  async function open(){
   if(panel.open)return;
-  bn=document.documentElement.lang==='bn';account=null;id='';announce('');el('payRestore').open=false;el('payExisting').value='';paint();panel.showModal();panel.scrollTop=0;
+  bn=document.documentElement.lang==='bn';account=null;id='';announce('');el('payRestore').open=false;el('payExisting').value='';el('payTicket').value='';paint();panel.showModal();panel.scrollTop=0;
   try{
    if(hosted){account=await api('manualInfo');id=account.code;paint()}
    else showState(read())
   }catch{print('payState',say('Access check failed. Enable storage or sign in again.','সদস্যতা দেখা যাচ্ছে না। স্টোরেজ চালু করুন বা আবার লগ ইন করুন।'))}
  }
- async function check(code){
-  if(busy)return;busy=true;el('payCheck').disabled=el('payRedeem').disabled=true;announce(say('Checking approval…','অনুমোদন দেখা হচ্ছে…'));
+ async function check(code,ticket=''){
+  if(!account||account.paid)return;
+  if(busy)return;busy=true;el('payActivate').disabled=el('payCheck').disabled=el('payRedeem').disabled=true;announce(say('Checking approval…','অনুমোদন দেখা হচ্ছে…'));
   try{
    code=passCode(code);
+   if(ticket)ticket=voucherCode(ticket);
    if(hosted){
-    account=await api('manualRedeem',{code});id=account.code||id;paint();
+    account=await api('manualRedeem',{code,ticket});id=account.code||id;paint();
     if(account.paid&&typeof setAccount==='function')setAccount(account)
    }else{
-    const grant=await readGrant(code);
+    const grant=ticket?await readVoucher(ticket,code):await readGrant(code);
     if(grant&&grant.end>Date.now()){
      let s=read();s.code=code;s.end=grant.end;localStorage.setItem(key,JSON.stringify(s));showState(s)
     }else if(grant){announce(say('This pass has expired. Reopen to renew.','মেয়াদ শেষ। নবীকরণের জন্য আবার খুলুন।'));return}
    }
+   if(account.paid){el('payTicket').value='';el('payExisting').value=''}
+   else if(ticket){announce(say('No matching approval yet. Check the code or contact @IndianGeostrat. Do not pay again.','অনুমোদন পাওয়া যায়নি। কোড যাচাই করুন বা @IndianGeostrat-এর সঙ্গে যোগাযোগ করুন। আবার টাকা দেবেন না।'));return}
    announce(account.paid?say('Access verified. You can export now.','অনুমোদিত। এখন ডাউনলোড করুন।'):say('No approval yet. If you paid, wait for confirmation and check again.','এখনও অনুমোদন হয়নি। টাকা দিয়ে থাকলে নিশ্চিতকরণের পর আবার দেখুন।'))
   }catch(e){announce(e.message||'Could not check access. Please retry.')}
-  finally{busy=false;el('payCheck').disabled=el('payRedeem').disabled=false}
+  finally{busy=false;el('payActivate').disabled=el('payCheck').disabled=el('payRedeem').disabled=false}
  }
  async function deliver(fn){
   const once=async()=>{
@@ -380,7 +415,13 @@ const membership=(()=>{
  el('payLang').onclick=()=>{bn=!bn;paint()};
  el('payCopy').onclick=async()=>{try{await navigator.clipboard.writeText(display(id));announce(say('Access ID copied.','আইডি কপি হয়েছে।'))}catch{announce(say('Select and copy the ID above.','উপরের আইডি কপি করুন।'))}};
  el('payCheck').onclick=()=>check(id);
- el('payRedeem').onclick=()=>check(el('payExisting').value);
+ const saved=()=>el('payRestore').open?el('payExisting').value.trim():'';
+ el('payActivate').onclick=()=>{
+  const value=el('payTicket').value.trim();
+  if(!value){announce(say('Enter your monthly code.','মাসিক কোড লিখুন।'));el('payTicket').focus();return}
+  check(hosted?id:(saved()||id),value)
+ };
+ el('payRedeem').onclick=()=>check(el('payExisting').value,el('payTicket').value.trim());
  document.addEventListener('click',e=>{if(e.target.closest('#payLaunch'))open()});
  return {open,deliver}
 })();

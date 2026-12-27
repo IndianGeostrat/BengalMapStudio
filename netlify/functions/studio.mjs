@@ -20,7 +20,7 @@ export default async function studio(req){
    if(!user?.id||!user.email)return req.method==='GET'?Response.redirect(new URL(loginPath,req.url),303):json({error:'Please log in again.'},401)
    if(req.method==='GET'){
      const nonce=crypto.randomUUID()
-     return new Response((districtView?districts:editor).replace('<script>','<script nonce="'+nonce+'">').replace('__IDENTITY__',encodeURIComponent(user.id)),{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; img-src data: blob:; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})
+     return new Response((districtView?districts:editor).replace('<script>','<script nonce="'+nonce+'">').replace('__IDENTITY__',encodeURIComponent(user.id)),{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; img-src 'self' data: blob:; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})
    }
    const raw=await req.text()
    if(raw.length>160000)return json({error:'Project too large.'},413)
@@ -35,7 +35,7 @@ export default async function studio(req){
     }
     case 'info':return json({...await service.info(id),email:user.email})
     case 'manualInfo':return json(await service.manualInfo(id))
-    case 'manualRedeem':return json(await service.manualRedeem(id,body.code))
+    case 'manualRedeem':return json(await service.manualRedeem(id,body.code,undefined,body.ticket))
     case 'subscribe':if(body.currency==='INR')return json({error:'Use the ₹50 monthly UPI pass for new INR memberships.'},400)
     return json(await service.subscribe(id,body.currency))
     case 'cancel':return json(await service.cancel(id))
