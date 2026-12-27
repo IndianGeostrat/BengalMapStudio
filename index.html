@@ -71,15 +71,15 @@ dialog:has(#mergeNow){width:min(540px,96vw);max-height:94dvh;overflow:auto}#memb
 <div id="payState" role="status"></div><p id="payMsg" role="status"></p>
 <div id="payVoucher" hidden>
 <label for="payTicket" id="payLabel" style="font-weight:650;font-size:14px">Monthly code</label>
-<input id="payTicket" type="text" placeholder="BMS1-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" maxlength="55" autocomplete="off" spellcheck="false" autocapitalize="characters">
-<div class="pay-row"><button type="button" class="pay-primary" id="payActivate">Redeem code</button></div>
+<input id="payTicket" type="text" placeholder="4-digit studio PIN or BMS1 code" maxlength="55" autocomplete="off" spellcheck="false" autocapitalize="characters">
+<div class="pay-row"><button type="button" class="pay-primary" id="payActivate">Unlock month</button></div>
 <small id="payHelp"></small></div>
 <div id="payOrder">
 <p id="payIntro"></p>
 <div class="pay-center"><img class="pay-image" alt="UPI QR for Bengal Map Studio · ₹50" src="./upi-50.png">
 <a id="paySave" download="Bengal-Map-Studio-UPI-50.png" href="./upi-50.png">Save PNG</a>
 <a id="payVector" download="Bengal-Map-Studio-UPI-50.svg" href="./upi-50.svg">SVG</a></div>
-<p id="paySteps"></p><code id="payID"></code><small id="payTip"></small>
+<p id="paySteps"></p><code id="payID"></code><p><a id="pinEmail" href="mailto:indiangeostrat@gmail.com">indiangeostrat@gmail.com</a> · <a href="https://x.com/IndianGeostrat" target="_blank" rel="noopener noreferrer">X @IndianGeostrat</a></p><small id="payTip"></small>
 <div class="pay-row"><button id="payCopy">Copy ID</button><a href="https://x.com/IndianGeostrat" target="_blank" rel="noopener noreferrer">@IndianGeostrat ↗</a><button class="pay-primary" id="payCheck">Check access</button></div>
 </div>
 <details id="payRestore"><summary id="payRestoreTitle">Already approved?</summary>
@@ -113,19 +113,19 @@ async function readGrant(code){
  if(item.id!==id||item.version!==1||!Number.isSafeInteger(item.start)||item.start>Date.now()+60000||item.start<1||item.end!==nextMonth(item.start))throw Error('Invalid approval record.');
  return item
 }
-function voucherCode(input){
+function voucherCode(input){if(/^[0-9]{4}$/.test(String(input).trim()))return String(input).trim();
  const v=String(input||'').toUpperCase().replace(/[\s-]/g,'').replace(/^BMS1/,'');
- if(!/^[2-9A-HJ-NP-Z]{25}$/.test(v))throw Error('Enter a complete BMS1 monthly code.');
+ if(!/^[2-9A-HJ-NP-Z]{25}$/.test(v))throw Error('Enter a four-digit studio PIN or your full BMS1 code.');
  return v
 }
 async function voucherDigest(value){
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
  return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
 }
-async function voucherKey(voucher){return voucherDigest('BMS-voucher-v1:'+voucherCode(voucher))}
+async function voucherKey(voucher,customer){const v=voucherCode(voucher);return voucherDigest(v.length===4?'BMS-PIN-v1:'+passCode(customer)+':'+v:'BMS-voucher-v1:'+v)}
 async function voucherHolder(id,customer){return voucherDigest('BMS-holder-v1:'+id+':'+passCode(customer))}
 async function readVoucher(voucher,customer){
- const id=await voucherKey(voucher);
+ const id=await voucherKey(voucher,customer);
  const url='https://raw.githubusercontent.com/IndianGeostrat/BengalMapStudio/bms-passes/vouchers/'+id+'.json';
  const r=await fetch(url+'?check='+Math.floor(Date.now()/15000),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(10000)});
  if(r.status===404)return null;
@@ -161,11 +161,11 @@ const membership=(()=>{
   print('payLang',bn?'EN':'বাংলা');print('payTitle',say('Unlimited map exports','সীমাহীন মানচিত্র ডাউনলোড'));
   el('payOrder').hidden=!a||a.paid||a.unavailable||!!a.locked;
   el('payVoucher').hidden=el('payOrder').hidden;
-  print('payLabel',say('Have a monthly code?','মাসিক কোড পেয়েছেন?'));
+  print('payLabel',say('Enter your 4-digit studio PIN or monthly code','৪ সংখ্যার স্টুডিও পিন বা মাসিক কোড দিন'));
   print('payActivate',say('Redeem code','কোড চালু করুন'));
   print('payHelp',say(hosted?'Use the account you paid for.':'Use the browser that generated your access ID. On a new device, also enter your original ID below under Restore access.',hosted?'যে অ্যাকাউন্টের জন্য পেমেন্ট করেছেন সেটি ব্যবহার করুন।':'যে ব্রাউজার থেকে আইডি পাঠিয়েছেন সেটি ব্যবহার করুন। নতুন ডিভাইসে নিচে সদস্যতা ফেরান অংশে পুরনো আইডিও দিন।'));
   el('payRestore').hidden=!a||a.paid||a.unavailable||!!a.locked;
-  print('payTerms',say('Editing and project files stay free. One month starts on approval. Renew manually. Never send a PIN, OTP or bank statement.','সম্পাদনা ও প্রজেক্ট ফাইল বিনামূল্যে। অনুমোদনের দিন থেকে এক মাস। নিজে নবীকরণ করুন। পিন, ওটিপি বা ব্যাঙ্ক স্টেটমেন্ট পাঠাবেন না।'));
+  print('payTerms',say('Editing and project files stay free. One month starts on approval. Renew manually. Never send a UPI PIN, OTP or bank statement.','সম্পাদনা ও প্রজেক্ট ফাইল বিনামূল্যে। অনুমোদনের দিন থেকে এক মাস। নিজে নবীকরণ করুন। পিন, ওটিপি বা ব্যাঙ্ক স্টেটমেন্ট পাঠাবেন না।'));
   if(!a){print('payState',say('Checking access…','সদস্যতা দেখা হচ্ছে…'));return}
   const expiry=a.until?new Date(a.until*1000).toLocaleDateString(bn?'bn-IN':'en-IN',{day:'numeric',month:'long',year:'numeric'}):'';
   const remaining=bn?String(a.remaining).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):a.remaining;
@@ -173,8 +173,8 @@ const membership=(()=>{
   print('payIntro',say('Scan with a UPI app. Check the recipient and ₹50 amount before paying for one month. If the amount is blank, enter ₹50.','ইউপিআই অ্যাপে স্ক্যান করুন। এক মাসের জন্য পেমেন্ট করার আগে প্রাপকের নাম ও টাকার অঙ্ক (₹৫০) যাচাই করুন। টাকার ঘর খালি থাকলে ₹৫০ লিখুন।'));
   print('paySave',say('Save PNG','PNG সংরক্ষণ'));
   print('payVector',say('Save SVG','SVG সংরক্ষণ'));
-  print('paySteps',say('Send the UPI transaction reference and this access ID to @IndianGeostrat in a private X message.','এক্সে @IndianGeostrat-কে ব্যক্তিগত বার্তায় ইউপিআই লেনদেনের রেফারেন্স ও নিচের আইডি পাঠান।'));
-  print('payID',id?display(id):'');
+  print('paySteps',say('Send the UPI transaction reference and this access ID by email or private X message. We’ll send a studio PIN after verification.','ইমেলে বা এক্সে @IndianGeostrat-কে ব্যক্তিগত বার্তায় ইউপিআই লেনদেনের রেফারেন্স ও নিচের আইডি পাঠান।'));
+  print('payID',id?display(id):'');el('pinEmail').href='mailto:indiangeostrat@gmail.com?subject=Bengal%20Map%20Studio%20monthly%20pass&body='+encodeURIComponent('Access ID '+(id?display(id):'')+String.fromCharCode(10)+'UPI transaction reference ');
   print('payTip',say('Save your ID privately. After verification, enter your monthly code above. For ID-only approvals select Check access. Do not pay twice.','আইডি গোপন রাখুন। টাকা পাওয়া যাচাই হলে উপরে মাসিক কোড দিন। শুধু আইডি অনুমোদিত হলে সদস্যতা দেখুন। দুবার টাকা দেবেন না।'));
   print('payCopy',say('Copy ID','আইডি কপি'));print('payCheck',say('Check access','সদস্যতা দেখুন'));
   print('payRestoreTitle',say('Restore access with a saved ID','সদস্যতা ফেরান · পুরনো আইডি ব্যবহার করুন'));
@@ -225,7 +225,7 @@ const membership=(()=>{
  el('payCopy').onclick=async()=>{try{await navigator.clipboard.writeText(display(id));announce(say('Access ID copied.','আইডি কপি হয়েছে।'))}catch{announce(say('Select and copy the ID above.','উপরের আইডি কপি করুন।'))}};
  el('payCheck').onclick=()=>check(id);
  const saved=()=>el('payRestore').open?el('payExisting').value.trim():'';
- el('payActivate').onclick=()=>{
+ el('payTicket').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el('payActivate').click()}};el('payActivate').onclick=()=>{
   const value=el('payTicket').value.trim();
   if(!value){announce(say('Enter your monthly code.','মাসিক কোড লিখুন।'));el('payTicket').focus();return}
   check(hosted?id:(saved()||id),value)
@@ -527,7 +527,7 @@ function atlasUI(){
  const title=T('Map','মানচিত্র');
  $('atlasBox').innerHTML='<div class="maptabs" role="group" aria-label="'+title+'">'+
   ['bengal','india'].map((id,i)=>'<button type="button" id="geo-'+id+'" aria-pressed="'+(s.geo===id)+'">'+(i?T('United India','অখণ্ড ভারত'):T('United Bengal','অখণ্ড বাংলা'))+'</button>').join('')+'</div>'+
-  '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:9px 1px 3px;font-size:12px;font-weight:650"><a href="districts.html?v=poster2" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Districts','জেলা')+' ↗</a><a href="districts.html?province=choose&amp;v=poster2" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Single province','একটি প্রদেশ')+' ↗</a><a href="districts.html?preset=linguistic&amp;v=poster2" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Linguistic','ভাষাভিত্তিক')+' ↗</a><a href="districts.html?preset=linguistic&amp;data=1&amp;v=poster2" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Data map','তথ্যচিত্র')+' ↗</a><a href="districts.html?preset=linguistic&amp;data=category&amp;v=poster2" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Category map','বিভাগভিত্তিক মানচিত্র')+' ↗</a></div>'+
+  '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:9px 1px 3px;font-size:12px;font-weight:650"><a href="districts.html?v=studio4k" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Districts','জেলা')+' ↗</a><a href="districts.html?province=choose&amp;v=studio4k" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Single province','একটি প্রদেশ')+' ↗</a><a href="districts.html?preset=linguistic&amp;v=studio4k" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Linguistic','ভাষাভিত্তিক')+' ↗</a><a href="districts.html?preset=linguistic&amp;data=1&amp;v=studio4k" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Data map','তথ্যচিত্র')+' ↗</a><a href="districts.html?preset=linguistic&amp;data=category&amp;v=studio4k" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Category map','বিভাগভিত্তিক মানচিত্র')+' ↗</a></div>'+
   (united?'<div class="kview"><label for="kashmir">'+T('Kashmir','কাশ্মীর')+'</label><select id="kashmir"><option value="one">'+T('One region','একটি অঞ্চল')+'</option><option value="parts">'+T('Show 7 parts','৭টি অংশ দেখান')+'</option></select></div><div class="ubRow"><label><input type="checkbox" id="ubMode" '+(s.unitedBengal?'checked':'')+'>'+T('Use United Bengal','অখণ্ড বাংলা দেখান')+'</label>'+(s.unitedBengal?button('ubBounds',T('Boundary','সীমানা')+(s.extent?' +'+digits(s.extent.toString(2).split('1').length-1):'')):'')+'</div>':'');
  for(const id of ['bengal','india'])bind('geo-'+id,()=>switchAtlas(id));
  if(united){
