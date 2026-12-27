@@ -130,11 +130,11 @@ td input{width:100%}td small{display:block;font-size:11px}
 <section>
 <div class="row between"><h1 id="scopeHead">United India</h1><button class="link" id="reset">Reset view edits</button></div>
 <p class="hint" id="stats"></p>
-<div class="tabs" id="presets"><button id="standard">Standard</button><button id="fifty" title="52 provinces">Linguistic</button></div>
+<div class="tabs" id="presets"><button id="standard">Standard</button><button id="fifty" title="52 provinces or 51 with Adivasistan">Linguistic</button></div>
 <div id="scopeBox">
 <div class="row between"><label for="provincePick">Work on one province</label><button class="link" hidden id="provinceBack">All provinces</button></div>
 <select id="provincePick"><option value="0">All provinces</option></select><p class="hint" id="scopeHelp"></p></div>
-<label id="jhRow" hidden><input type="checkbox" id="jh"> Separate Jharkhand · modern districts</label><div id="directoryLegend" hidden>Proposed linguistic regions · Edit borders in District assignments.</div><button id="assignments" class="link">District assignments <span>↗</span></button>
+<label id="jhRow" hidden><input type="checkbox" id="jh"> Adivasistan · 51 provinces</label><div id="directoryLegend" hidden>Proposed linguistic regions · Edit borders in District assignments.</div><button id="assignments" class="link">District assignments <span>↗</span></button>
 <div class="row" id="makeMap"><button class="subtle stretch" id="dataOpen">Data map</button><button class="subtle stretch" id="categoryOpen">Category map</button><button class="link" id="newStart">+ New state</button></div>
 <div style="margin:9px 0"><div class="row"><select id="social" style="flex:1;min-width:0" aria-label="4K export theme"><option value="">Original layout</option><option value="square">Social · 4K square</option><option value="wide">Atlas · 4K wide</option><option value="night">Midnight · 4K square</option></select><button id="artView">View 4K</button></div><details style="margin-top:6px;font-size:13px"><summary>Social captions &amp; colors</summary><input id="caption" placeholder="Subtitle · বাংলা / English" maxlength="100"><input id="compareA" placeholder="First region and figure" maxlength="50"><input id="compareB" placeholder="Second region and figure" maxlength="50"><label><input id="heat" type="checkbox"> Coral → cream → teal numeric scale</label></details></div><div id="posterBar" hidden><select id="posterChoice" aria-label="Export layout"><option value="poster">Poster · 3:4</option><option value="map">Map only</option></select><button id="posterShow">Preview poster</button></div><div id="themeRow"><select id="theme" aria-label="Map coloring"><option value="color">Province colors</option><option value="language">Language groups</option><option value="number">Numeric shading</option><option value="category">Category map</option></select><button id="recolor" title="Recolor provinces so neighbors stand apart. Undo restores previous colors." aria-label="Recolor neighboring provinces">Recolor</button><button id="styleBtn" hidden title="Edit colors, shading, prefix and data" aria-label="Edit map style and data">Edit style</button></div>
 <label class="switch" id="nameSwitch"><span id="nameText">Province names</span><input id="names" type="checkbox" checked></label>
@@ -171,7 +171,7 @@ td input{width:100%}td small{display:block;font-size:11px}
 
 <p><b>Reference material</b> · Linguistic Survey of India for <a href="https://censusindia.gov.in/nada/index.php/catalog/45240/download/48950/LSI_UTTAR_PRADESH.pdf" target="_blank" rel="noopener">UP</a>, <a href="https://censusindia.gov.in/nada/index.php/catalog/45247/download/48954/LSI_BIHAR.pdf" target="_blank" rel="noopener">Bihar</a> and <a href="https://censusindia.gov.in/nada/index.php/catalog/34830/download/38518/LSI_RAJASTHAN_PART-I.pdf" target="_blank" rel="noopener">Rajasthan</a>, <a href="https://dewas.nic.in/en/dialect/" target="_blank" rel="noopener">Dewas district</a>, <a href="https://bor.uk.gov.in/districts/" target="_blank" rel="noopener">Uttarakhand Board of Revenue</a> and Pakistan’s 2023 mother tongue tables for <a href="https://www.pbs.gov.pk/wp-content/uploads/census_tables/tables/table_11_kp_districts.pdf" target="_blank" rel="noopener">Khyber Pakhtunkhwa</a> and <a href="https://www.pbs.gov.pk/wp-content/uploads/census_tables/tables/table_11_balochistan_districts.pdf" target="_blank" rel="noopener">Balochistan</a>.</p>
 </div><div class="notes" id="planNotes" hidden>
-<p><b>A proposed map.</b> The revised preset groups districts and selected subdivisions into 52 provinces. They describe a political scenario, not measured language majorities. Select a district below to change its assignment. Select several to make a new state.</p>
+<p><b>A proposed map.</b> The default has 52 provinces. Adivasistan restores the earlier 51-province grouping. Expanded Bengal keeps its assigned border districts. They describe a political scenario, not measured language majorities. Select a district below to change its assignment. Select several to make a new state.</p>
 <p><b>Hindi belt.</b> Rajasthan groups Rajasthani varieties with Malwi and Nimadi areas. Hindustan covers the Khari Boli area, Bangaru represents Haryanvi, and Kannauj is separate from Braj and Awadh.</p>
 <p><b>Central and western regions.</b> The smaller Bhilistan includes Alirajpur, Barwani, Jhabua, Banswara, Dungarpur, Nandurbar, Tapi and Dang. The scenario places Holand around West Singhbhum and Santhalland in the northeast of present-day Jharkhand.</p>
 <p><b>East and northeast.</b> Bengal includes Siliguri, Bangladesh, the Barak Valley and the Tripura plains. Sikkim includes the Darjeeling Hills and Kalimpong. Kokrajhar belongs to Bodoland in both views. The Khasi and Jaintia hills and Ri Bhoi form Khasiland.</p>
@@ -1059,14 +1059,11 @@ function linguistic(base){
  base.S=regions;cleanup(base);
  return base
 }
-function getBase(key){let b=fresh(key[0]==='1',key[1]==='1'||key.endsWith('F'));if(key.endsWith('JF')){
- let a=fifty(b);for(const [i,parent] of data.meta)if(list[parent]?.[1]==='Jharkhand'&&a.D[a.A[i]])a.D[a.A[i]].p=29;
- list.forEach((row,i)=>{if(row?.[1]==='Jharkhand'&&a.D[a.A[i]])a.D[a.A[i]].p=29});
- Object.assign(a.S[29],{n:'Jharkhand',lang:'Multilingual'});cleanup(a);distinguish(a);return a}
+function getBase(key){let b=fresh(key[0]==='1',key[1]==='1'||key.endsWith('F'));if(key.endsWith('JF'))return fifty(b,true);
  return key.endsWith('F')?fifty(b):key.endsWith('L')?linguistic(b):b}
 
 const plan50=[["Assam","Assamese","#c77575","#c77575"],["Balochistan","Balochi","#93aedc","#93aedc"],["Bengal","Bengali","#7fd1b1","#7fd1b1"],["Bhilistan","Bhili","#cd98ca","#cd98ca"],["Bodoland","Bodo","#dbce8a","#dbce8a"],["Brahuistan","Brahui","#e3a9c5","#e3a9c5"],["Coorg","Coorgi","#db8a8a","#db8a8a"],["Dimasaland","Dimasa","#b9c775","#b9c775"],["Garoland","Garo","#cedb8a","#cedb8a"],["Gondwana","Gondi","#8cc5d9","#8cc5d9"],["Gujarat","Gujarati","#a2ebbb","#a2ebbb"],["Awadh","Hindustani","#9bd2bd","#f1b575"],["Baghelkhand","Hindustani","#c775ac","#f1b575"],["Bangaru","Hindustani","#a58adb","#f1b575"],["Bhojpur","Hindustani","#f2b66e","#f1b575"],["Braj","Hindustani","#c7eba2","#f1b575"],["Bundelkhand","Hindustani","#91c775","#f1b575"],["Chhattisgarh","Hindustani","#a5db8a","#f1b575"],["Garhwal","Hindustani","#a2c7eb","#f1b575"],["Kauravi","Hindustani","#75c775","#f1b575"],["Kumaon","Hindustani","#c79e75","#f1b575"],["Magadh","Hindustani","#d993aa","#f1b575"],["Mithila","Hindustani","#ce8adb","#f1b575"],["Delhi (City-state)","Hindustani","#e97969","#f1b575"],["Jaintialand","Jaintia","#eda37e","#eda37e"],["Karnataka","Kannada","#91caa2","#91caa2"],["Kashmir","Kashmiri","#bca8e0","#bca8e0"],["Khasiland","Khasi","#9e75c7","#9e75c7"],["Jharkhand","Kherwari","#7575c7","#7575c7"],["Chitral","Khowar","#8adb8a","#8adb8a"],["Ladakh","Ladakhi","#75c791","#75c791"],["Lushailand","Lushai","#8a8adb","#8a8adb"],["Kerala","Malayalam","#ebdfa2","#ebdfa2"],["Manipur","Manipuri","#db8ab3","#db8ab3"],["Maharashtra","Marathi","#dfa2eb","#dfa2eb"],["Nagaland","Naga","#759ec7","#759ec7"],["Sikkim","Nepali","#dbb38a","#dbb38a"],["Orissa","Oriya","#eba2c7","#eba2c7"],["Pahari","Pahari","#ebbba2","#ebbba2"],["Pashtunistan","Pashto","#f4b488","#f4b488"],["Punjab","Punjabi","#69c6ad","#69c6ad"],["Rajputana","Rajasthani","#f1aa71","#f1aa71"],["Andaman & Nicobars","Sanskrit","#75b9c7","#75b9c7"],["Gilgit","Shina","#a2ebeb","#a2ebeb"],["Sind","Sindhi","#bba2eb","#bba2eb"],["Tamilanadu","Tamil","#b975c7","#b975c7"],["North-East Frontier","Tani","#a2ebd3","#a2ebd3"],["Andhra","Telugu","#f0ae96","#f0ae96"],["Tripura","Tripuri","#c77591","#c77591"],["Tulunadu","Tulu","#a2a2eb","#a2a2eb"]],edits50=[["Assam","Bodoland","Baksa|Tamulpur|Chirang|Kokrajhar|Udalguri"],["Assam","Dimasaland","Dima Hasao"],["Meghalaya","Garoland","East Garo Hills|North Garo Hills|South Garo Hills|South West Garo Hills|West Garo Hills"],["Meghalaya","Jaintialand","East Jaintia Hills|West Jaintia Hills"],["Meghalaya","Khasiland","East Khasi Hills|Eastern West Khasi Hills|Ri Bhoi|South West Khasi Hills|West Khasi Hills"],["Karnataka","Coorg","Kodagu"],["Karnataka","Tulunadu","Udupi|Dakshina Kannada"],["Puducherry","Kerala","Mahe"],["Puducherry","Andhra","Yanam"],["United Kashmir","Gilgit","Astore|Darel|Diamir|Ghanche|Ghizer|Gilgit|Gupis-Yasin|Hunza|Kharmang|Nagar|Rondu|Shigar|Skardu|Tangir"],["United Kashmir","Ladakh","Kargil|Leh|Aksai Chin|Shaksgam Valley|Siachen Glacier"],["Khyber Pakhtunkhwa","Chitral","Chitral Lower|Chitral Upper"],["Balochistan","Brahuistan","Kalat|Mastung|Surab|Khuzdar|Nushki"],["Balochistan","Pashtunistan","Chaman|Duki|Harnai|Killa Abdullah|Killa Saifullah|Loralai|Musakhel|Pishin|Quetta|Sherani|Zhob|Ziarat"],["Rajasthan","Bhilistan","Banswara|Dungarpur|Pratapgarh|Salumbar|Dhar"],["Madhya Pradesh","Bhilistan","Alirajpur|Jhabua|Barwani"],["Gujarat","Bhilistan","Dohad|Chhotaudepur|Narmada|Tapi|Dang"],["Maharashtra","Bhilistan","Nandurbar"],["Madhya Pradesh","Gondwana","Betul|Chhindwara|Pandhurna|Seoni|Balaghat|Mandla|Dindori"],["Maharashtra","Gondwana","Gondia|Gadchiroli|Chandrapur"],["Telangana","Gondwana","Adilabad|Kumuram Bheem Asifabad"],["Chhattisgarh","Gondwana","Kanker|Bastar|Bijapur|Dantewada|Kondagaon|Narayanpur|Sukma|Mohla Manpur Ambagarh Chouki"],["Odisha","Gondwana","Nabarangpur"],["Assam","Bengal","Cachar|Hailakandi|Sribhumi"],["Madhya Pradesh","Rajputana","Bhopal|Sehore|East Nimar|Harda|Khargone"],["Madhya Pradesh","Maharashtra","Burhanpur"],["Madhya Pradesh","Bundelkhand","Jabalpur|Narmadapuram|Narsinghpur|Raisen|Vidisha"],["Madhya Pradesh","Baghelkhand","Katni"]],rename50={"West Bengal":"Bengal","Bangladesh":"Bengal","United Bengal":"Bengal","Bihar":"Mithila","Rajasthan":"Rajputana","Himachal Pradesh":"Pahari","Odisha":"Orissa","Andaman & Nicobar Islands":"Andaman & Nicobars","Tamil Nadu":"Tamilanadu","Telangana":"Andhra","Andhra Pradesh":"Andhra","Mizoram":"Lushailand","Arunachal Pradesh":"North-East Frontier","Khyber Pakhtunkhwa":"Pashtunistan","United Kashmir":"Kashmir","Goa":"Maharashtra","Puducherry":"Tamilanadu","Chandigarh":"Punjab","Islamabad Capital Territory":"Punjab","Lakshadweep":"Kerala","Dadra & Nagar Haveli and Daman & Diu":"Gujarat"};
-function fifty(b){
+function fifty(b,adiva=false){
  let ref=linguistic(b),states={},ids=new Map,changes=new Map;
  for(let [n,lang,c,lc] of plan50){
  let i=ids.size+1;states[i]={n,lang,c,lc};ids.set(n,i)
@@ -1078,7 +1075,7 @@ function fifty(b){
  if(!ids.has(name))throw Error('Missing province for '+d.n+' in '+s)
  d.p=ids.get(name)
  }
- ref.S=states;cleanup(ref);return revised(ref)
+ ref.S=states;cleanup(ref);return revised(ref,adiva)
 }
 // Prioritize provinces with many already-colored neighbors. Reuse colors farther away.
 const atlasColors=['#36bfa5','#ffcc50','#9280df','#f17c73','#7dcced','#b7d85a','#db7bbc','#f99a44','#537dd1','#79d391','#ffd5ae','#a6a5dc','#d9ed9f','#53a6b3','#f69fb6','#ce93ea'];
@@ -1124,7 +1121,8 @@ function distinguish(m,rotate=false,adj=provinceGraph(m)){
  assigned.set(k,win);used[win]++;m.S[k].c=atlasColors[win]
  }
 }
-function revised(m){
+function revised(m,adiva=false){
+ const original=Object.keys(m.D).filter(i=>m.S[m.D[i].p].n==='Jharkhand');
  const ids=Object.fromEntries(Object.entries(m.S).map(([i,s])=>[s.n,+i]));
  const west=new Set('Islamabad|Abbottabad|D. I. Khan|Haripur|Mansehra|Attock|Bahawalpur|Bhakkar|Chakwal|Chiniot|Dera Ghazi Khan|Jhang|Jhelum|Khanewal|Khushab|Layyah|Lodhran|Mianwali|Multan|Muzaffargarh|Rahim Yar Khan|Rajanpur|Rawalpindi|Sargodha|Vehari|Murree|Talagang|Taunsa|Kot Addu'.split('|'));
  for(const d of Object.values(m.D)){
@@ -1176,6 +1174,7 @@ function revised(m){
  m.S[41].lc=m.S[25].lc;
  const colors=["#db7bbc","#d9ed9f","#36bfa5","#9280df","#ffcc50","#9280df","#537dd1","#ffcc50","#f99a44","#f17c73","#b7d85a","#79d391","#db7bbc","#ffcc50","#53a6b3","#36bfa5","#ffcc50","#b7d85a","#53a6b3","#db7bbc","#f99a44","#b7d85a","#ce93ea","#7dcced","#537dd1","#f17c73","#f99a44","#537dd1","#f17c73","#ce93ea","#a6a5dc","#f99a44","#79d391","#ce93ea","#7dcced","#79d391","#f69fb6","#537dd1","#b7d85a","#f17c73","#36bfa5","#f69fb6","#ffd5ae","#79d391","#53a6b3","#9280df","#7dcced","#d9ed9f","#9280df","#ffcc50","#9280df","#f99a44"];
  for(const [k,v] of Object.entries(m.S))v.c=colors[k-1];
+ if(adiva){for(const i of original)m.D[i].p=29;Object.assign(m.S[29],{n:'Adivasistan',lang:'Kherwari',lc:'#7575c7',c:'#7dcced'});cleanup(m)}
  opts(m).show=false;return m
 }
 
@@ -1921,7 +1920,7 @@ function socialArt(){
 function socialOn(){return ['wide','square','night'].includes(mapSettings().social)}
 for(const id of ['social','caption','compareA','compareB'])$(id).onchange=()=>{checkpoint();mapSettings()[id]=$(id).value;layer();refresh()};
 $('artView').onclick=()=>{if(!socialOn()){$('social').value='square';$('social').onchange()}previewPoster()};
-$('jh').checked=new URLSearchParams(location.search).get('jharkhand')==='1';
+$('jh').checked=['adivasistan','jharkhand'].some(q=>new URLSearchParams(location.search).get(q)==='1');
 $('jh').onchange=()=>{mode='S';$('names').checked=true;use()};
 $('heat').onchange=()=>{checkpoint();mapSettings().heat=$('heat').checked;layer();refresh()};
 function previewPoster(){
@@ -2521,7 +2520,7 @@ $('file').onchange=async e=>{
  for(let [k,b] of Object.entries(t.boards)){if(!/^[01]{2}(?:JF|[LF])?$/.test(k)||!valid(b,k))throw Error();if(b.cuts?.length){let units=build(b,'D');if(Object.keys(units).length!==Object.keys(b.D).length)throw Error();build(b,'S')}next[k]={m:b,past:[],next:[]}}
  if(!next[t.key])throw Error();
  if(Object.values(boards).some(b=>b.past.length)&&!confirm('Open this project and replace the current edits?'))return;
- boards=next;$('jh').checked=t.key.endsWith('JF');ling=t.key.endsWith('F')?'F':t.key.endsWith('L');mode=t.mode;$('names').checked=t.names!==false;$('ub').checked=t.key[0]==='1';$('split').checked=t.key[1]==='1';$('lines').checked=!!t.lines;use();z=1;view();if(Number.isInteger(t.solo)&&m.S[t.solo]){const names=$('names').checked,lines=$('lines').checked;mode='S';$('lines').checked=false;switchScope(t.solo);$('names').checked=names;$('lines').checked=lines;layer();labels()}note('Project opened')
+ for(const [boardId,b] of Object.entries(next))if(boardId.endsWith('JF')&&b.m.S[29]?.n==='Jharkhand'&&b.m.S[29].lang==='Multilingual')Object.assign(b.m.S[29],{n:'Adivasistan',lang:'Kherwari',lc:'#7575c7'});boards=next;$('jh').checked=t.key.endsWith('JF');ling=t.key.endsWith('F')?'F':t.key.endsWith('L');mode=t.mode;$('names').checked=t.names!==false;$('ub').checked=t.key[0]==='1';$('split').checked=t.key[1]==='1';$('lines').checked=!!t.lines;use();z=1;view();if(Number.isInteger(t.solo)&&m.S[t.solo]){const names=$('names').checked,lines=$('lines').checked;mode='S';$('lines').checked=false;switchScope(t.solo);$('names').checked=names;$('lines').checked=lines;layer();labels()}note('Project opened')
  }catch{note('Choose a valid United India district project JSON file.')}
 };
 function imageFile(png,poster=posterActive()){
