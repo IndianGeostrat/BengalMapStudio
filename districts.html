@@ -203,7 +203,7 @@ td input{width:100%}td small{display:block;font-size:11px}
  <label class="row"><input id="paperLogo" type="checkbox" checked>Show logo</label></div>
  <div id="posterFields" class="credits">
  <label id="calloutCaption">Total label<input id="paperCaption" maxlength="48" placeholder="Total figure"></label>
- <label class="numOnly">Total figure<input id="paperFigure" maxlength="28" placeholder="e.g. 4.67%"></label>
+ <label class="numOnly">Total figure <button type="button" id="autoAvg" class="link" style="font-size:11px;padding:0 3px" title="Fill with average of entered values">Avg</button><input id="paperFigure" maxlength="28" placeholder="e.g. $2,682"></label>
  <label class="numOnly">Total count<input id="paperCount" maxlength="32" placeholder="e.g. 2,381,266"></label>
  <label class="catOnly">Explanation<input id="paperNote" maxlength="180" placeholder="Optional context for the map"></label>
  </div>
@@ -212,7 +212,7 @@ td input{width:100%}td small{display:block;font-size:11px}
 <div class="row" id="ramp"><input id="metric" class="stretch" maxlength="48" aria-label="Measure title" placeholder="Measure, e.g. GDP per capita"><span id="quickSymbols"><input id="prefix" list="prefixList" maxlength="12" aria-label="Value prefix" placeholder="Prefix"><button type="button" id="quickDollar" title="Add $ before numbers (per capita maps)">$</button><button type="button" id="quickRupee" title="Add ₹ before numbers">₹</button></span><input id="suffix" list="suffixList" maxlength="12" aria-label="Unit suffix" placeholder="Unit"><select id="numFmt" aria-label="Number format" title="Number formatting"><option value="plain">12345</option><option value="intl">1,234</option><option value="in">1,23,456</option></select><datalist id="prefixList"><option value="$"><option value="₹"><option value="€"><option value="£"><option value="৳"><option value="PKR "><option value="USD "><option value="+"></datalist><datalist id="suffixList"><option value="%"><option value="k"><option value="M"><option value="B"><option value=" Cr"><option value=" L"><option value="/km²"><option value=" yr"></datalist></div>
 <div id="colorRange">
  <div class="row"><label for="rampPreset">Shading</label><select id="rampPreset" aria-label="Color shading palette"></select><label for="scaleMode">Scale</label><select id="scaleMode" aria-label="Color scale method"><option value="continuous">Smooth gradient</option><option value="quantile">Quantiles (equal count)</option><option value="interval">Equal intervals</option></select><select id="scaleSteps" aria-label="Number of classes" hidden><option value="3">3 classes</option><option value="4">4 classes</option><option value="5" selected>5 classes</option><option value="6">6 classes</option><option value="7">7 classes</option></select><button type="button" id="rampReverse" title="Reverse color order" aria-label="Reverse color shading">⇄</button></div>
- <div class="row"><label for="low">Low <input type="color" id="low"></label><label for="mid"><input type="checkbox" id="midOn"> Mid</label><input type="color" id="mid" aria-label="Middle color" value="#ffffff" disabled><label for="high">High <input type="color" id="high"></label><label id="zeroWrap" hidden><input type="checkbox" id="centerZero"> Center at 0</label></div>
+ <div class="row"><label for="low">Low <input type="color" id="low"></label><label for="mid"><input type="checkbox" id="midOn"> Mid</label><input type="color" id="mid" aria-label="Middle color" value="#ffffff" disabled><label for="high">High <input type="color" id="high"></label><label id="zeroWrap"><input type="checkbox" id="centerZero"> Pivot</label><input id="midVal" inputmode="decimal" maxlength="20" placeholder="e.g. 2500" aria-label="Midpoint value" title="Optional midpoint value for color shading" style="width:76px;padding:4px 6px" hidden></div>
  <div id="rampPreview"><div id="rampBar"></div><div id="rampTicks"></div></div>
 </div>
 <div class="sheetActions"><input type="search" id="dataSearch" placeholder="Find a province" aria-label="Find a province">
@@ -901,16 +901,26 @@ function districtShade(s,t){
  const x=Math.max(0,Math.min(1,t))*(stops.length-1),i=Math.min(stops.length-2,Math.floor(x));
  return shade(stops[i],stops[i+1],x-i)
 }
+function pivotFor(lo,hi,s){
+ if(!s?.centerZero||hi<=lo)return null;
+ if(s.midVal!==undefined&&String(s.midVal).trim()!==''&&numeric(s.midVal)){
+  const v=Number(cleanNum(s.midVal));
+  if(v>lo&&v<hi)return v
+ }
+ if(lo<0&&hi>0)return 0;
+ return null
+}
 function valueToT(val,lo,hi,s){
  if(hi===lo)return .55;
- if(s?.centerZero&&lo<0&&hi>0)return val<=0?.5*(val-lo)/(-lo):.5+.5*val/hi;
+ const piv=pivotFor(lo,hi,s);
+ if(piv!==null)return val<=piv?.5*(val-lo)/(piv-lo):.5+.5*(val-piv)/(hi-piv);
  return (val-lo)/(hi-lo)
 }
 function computeNumericScale(vals,s){
- if(!vals.length)return {mode:'continuous',lo:0,hi:0,single:true,breaks:[],colors:[]};
- const sortedVals=vals.slice().sort((a,b)=>a-b),lo=sortedVals[0],hi=sortedVals.at(-1),single=lo===hi;
+ if(!vals.length)return {mode:'continuous',lo:0,hi:0,single:true,breaks:[],colors:[],piv:null};
+ const sortedVals=vals.slice().sort((a,b)=>a-b),lo=sortedVals[0],hi=sortedVals.at(-1),single=lo===hi,piv=pivotFor(lo,hi,s);
  const mode=s?.scaleMode||'continuous',steps=Math.max(3,Math.min(7,Math.round(s?.scaleSteps||5)));
- if(single||mode==='continuous')return {mode:'continuous',lo,hi,single,breaks:single?[lo]:[lo,hi],colors:[districtShade(s,.55)]};
+ if(single||mode==='continuous')return {mode:'continuous',lo,hi,single,breaks:single?[lo]:[lo,hi],colors:[districtShade(s,.55)],piv};
  let breaks=[lo];
  if(mode==='quantile'){
   for(let j=1;j<steps;j++){
@@ -920,11 +930,11 @@ function computeNumericScale(vals,s){
   }
   breaks.push(hi)
  }else{
-  if(s?.centerZero&&lo<0&&hi>0){
+  if(piv!==null){
    const negBins=Math.max(1,Math.floor(steps/2)),posBins=Math.max(1,steps-negBins);
-   for(let j=1;j<negBins;j++)breaks.push(lo*(1-j/negBins));
-   breaks.push(0);
-   for(let j=1;j<posBins;j++)breaks.push(hi*(j/posBins));
+   for(let j=1;j<negBins;j++)breaks.push(lo+(piv-lo)*j/negBins);
+   breaks.push(piv);
+   for(let j=1;j<posBins;j++)breaks.push(piv+(hi-piv)*j/posBins);
    breaks.push(hi)
   }else{
    for(let j=1;j<steps;j++)breaks.push(lo+(hi-lo)*j/steps);
@@ -932,8 +942,8 @@ function computeNumericScale(vals,s){
   }
  }
  const k=Math.max(1,breaks.length-1);
- const colors=Array.from({length:k},(_,j)=>districtShade(s,k===1?.55:s?.centerZero&&lo<0&&hi>0?valueToT((breaks[j]+breaks[j+1])/2,lo,hi,s):j/(k-1)));
- return {mode,lo,hi,single:false,breaks,colors}
+ const colors=Array.from({length:k},(_,j)=>districtShade(s,k===1?.55:piv!==null?valueToT((breaks[j]+breaks[j+1])/2,lo,hi,s):j/(k-1)));
+ return {mode,lo,hi,single:false,breaks,colors,piv}
 }
 function binForValue(v,info){
  const k=info.colors.length;
@@ -980,7 +990,7 @@ function scale(m){
   }else if(info.mode==='continuous'){
    isGradient=true;
    gradStops=Array.from({length:11},(_,j)=>districtShade(s,j/10));
-   const midVal=s.centerZero&&info.lo<0&&info.hi>0?0:(info.lo+info.hi)/2;
+   const midVal=info.piv!==null?info.piv:(info.lo+info.hi)/2;
    gradTicks=[formatNumberStr(info.lo,s,dec),formatNumberStr(midVal,s,dec),formatNumberStr(info.hi,s,dec)];
    legend=Array.from({length:5},(_,j)=>[formatNumberStr(info.lo+(info.hi-info.lo)*j/4,s,dec),districtShade(s,j/4)])
   }else{
@@ -1607,10 +1617,18 @@ function posterWords(str,max){
  if(line)rows.push(line);
  return rows
 }
+function posterAccentColor(s,cat){
+ if(cat)return '#f67c0a';
+ const raw=districtShade(s,.68);
+ const lum=c=>{const p=c.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return p[0]*.2126+p[1]*.7152+p[2]*.0722};
+ if(lum(raw)<=.36)return raw;
+ const darker=districtShade(s,.82);
+ return lum(darker)<=.36?darker:shade(raw,'#102408',.45)
+}
 function provincePoster(){
  const s=mapSettings(),cat=s.theme==='category',bn=s.paperLanguage==='bn',T=(a,b)=>bn?b:a;
  const rows=chartRows(),g=G.S[solo],ids=scopeIds(),W=900,H=1200;
- const blue='#176dca',accent=cat?'#f67c0a':'#6da406',ink='#131b22';
+ const blue='#176dca',accent=posterAccentColor(s,cat),ink='#131b22';
  function textAt(x,y,v,size,width,weight=500,fill=ink,align='start',italic=false){
   if(!v)return '';
   const f=Math.min(size,width/Math.max(.1,measure(String(v))*1.015));
@@ -1655,7 +1673,7 @@ function provincePoster(){
     legend+='<rect width="'+span+'" height="16" fill="'+districtShade(s,.55)+'" rx="2"/>'+textAt(0,37,formatNumberStr(info.lo,s,dec),14,span*.5,550,'#344249','start')
    }else if(info.mode==='continuous'){
     const stops=Array.from({length:11},(_,j)=>'<stop offset="'+(j*10)+'%" stop-color="'+districtShade(s,j/10)+'"/>').join('');
-    const midVal=s.centerZero&&info.lo<0&&info.hi>0?0:(info.lo+info.hi)/2;
+    const midVal=info.piv!==null?info.piv:(info.lo+info.hi)/2;
     legend+='<defs><linearGradient id="provinceGradient">'+stops+'</linearGradient></defs><rect width="'+span+'" height="16" fill="url(#provinceGradient)" stroke="#223442" stroke-opacity=".22" stroke-width=".7"/>';
     [info.lo,midVal,info.hi].forEach((v,i)=>legend+=textAt(i*span/2,37,formatNumberStr(v,s,dec),14,span*.32,550,'#344249',['start','middle','end'][i]))
    }else{
@@ -1689,37 +1707,24 @@ function provincePoster(){
    summary+=textAt(150,s.paperFigure?148:85,s.paperCount,42,286,800,'#193008','middle')
   }
  }
- // Choose the largest centered placement that keeps the top-right annotation clear.
- const gw=g.x1-g.x0,gh=g.y1-g.y0;
- let scaleFactor=0,ox=0,oy=0;
- for(let shift=0;shift<=(hasBox?boxH+12:0);shift+=6){
-  const max=Math.min(836/gw,(height-shift)/gh);
-  if(max<scaleFactor)break;
-  for(let left=0;left<=(hasBox?boxW+12:0);left+=8){
-   const k=Math.min(max,(836-left)/gw);
-   if(k<=scaleFactor)break;
-   const x=32+(836-left-gw*k)/2-g.x0*k,y=y0+shift+(height-shift-gh*k)/2-g.y0*k;
-   if(hasBox&&g.segs.some(([a,b,c,d])=>x+Math.max(a,c)*k>552&&y+Math.min(b,d)*k<y0+boxH+5))continue;
-   scaleFactor=k;ox=x;oy=y;break
-  }
- }
- if(!scaleFactor){scaleFactor=Math.min(830/gw,(height-boxH-12)/gh);ox=450-(g.x0+g.x1)*scaleFactor/2;oy=y1-gh*scaleFactor-g.y0*scaleFactor}
- const k=scaleFactor;
- let shapes='',labels='',guides='';
- const occupied=[],tiny=[],leaders=[];
- function crossesBox(x,y,u,v,b){
-  let left=0,right=1;
-  for(const [start,end,center,radius] of [[x,u,b.x,b.hw],[y,v,b.y,b.hh]]){
-   if(start===end){if(Math.abs(start-center)>radius)return false;continue}
-   const a=(center-radius-start)/(end-start),c=(center+radius-start)/(end-start);
-   left=Math.max(left,Math.min(a,c));right=Math.min(right,Math.max(a,c))
-  }
-  return left<=right
- }
+ // Reserve clean white margins for perimeter callouts on dense district maps.
  const names=$('names').checked;
+ const gw=g.x1-g.x0,gh=g.y1-g.y0;
+ const useMargins=names&&ids.length>=16;
+ const mLeft=useMargins?122:24,mRight=useMargins?122:24,mTop=useMargins?52:14,mBot=useMargins?64:14;
+ const availW=W-mLeft-mRight,availH=height-mTop-mBot;
+ const k=Math.max(0.001,Math.min(availW/gw,availH/gh));
+ const ox=mLeft+(availW-gw*k)/2-g.x0*k,oy=y0+mTop+(availH-gh*k)/2-g.y0*k;
+ const boxX0=550,boxY1=y0+boxH+18;
+ const mapX0=ox+g.x0*k,mapX1=ox+g.x1*k,mapY0=oy+g.y0*k,mapY1=oy+g.y1*k;
+ // Draw crisp district borders and a slightly bolder outer silhouette.
+ let shapes='',labels='',guides='';
+ const innerCallouts=[],candidates=[];
+ const borderStroke='#1d2830';
+ const mapCx=(mapX0+mapX1)/2,mapCy=(mapY0+mapY1)/2;
  for(const i of ids){
   const shape=G.D[i],r=rows[i],c=colors.fills[i],pin=m.pin.D.includes(i);
-  shapes+='<path fill="'+c+'" stroke="'+($('lines').checked?'#232631':c)+'" stroke-width="'+(.93/k)+'" d="'+shape.path+'"/>';
+  shapes+='<path fill="'+c+'" stroke="'+borderStroke+'" stroke-width="'+(.8/k)+'" d="'+shape.path+'"/>';
   if(!names&&!pin)continue;
   const p=pole(shape),x=ox+p.x*k,y=oy+p.y*k;
   const category=cat&&s.show&&s.categories?.[r.category]?catName(s.categories[r.category],s.catLocale):'';
@@ -1729,57 +1734,135 @@ function provincePoster(){
   const title=m.D[i].n,words=title.split(/\s+/),variants=[[title]];
   for(let j=1;j<words.length;j++)variants.push([words.slice(0,j).join(' '),words.slice(j).join(' ')]);
   for(const group of variants){
-   const rows=group.map(v=>[v,1,500]);
-   if(category)rows.push([category,1.11,750]);
-   if(value)rows.push([value,cat?1.16:1.65,800]);
-   if(count)rows.push([count,.76,500]);
-   const w=Math.max(...rows.map(([v,f])=>measure(v)*f))+.36,h=rows.reduce((n,[,f])=>n+1.19*f,0)+.18;
-   let low=0,high=Math.min(17/k,p.d*2/Math.min(w,h)+1);
+   const lrows=group.map(v=>[v,1,550]);
+   if(category)lrows.push([category,1.12,750]);
+   if(value)lrows.push([value,cat?1.15:1.48,800]);
+   if(count)lrows.push([count,.76,500]);
+   const w=Math.max(...lrows.map(([v,f])=>measure(v)*f))+.32,h=lrows.reduce((n,[,f])=>n+1.14*f,0)+.14;
+   let low=0,high=Math.min(16/k,p.d*2/Math.min(w,h)+1);
    for(let j=0;j<11;j++){
     const a=(low+high)/2;
     if(fits(shape,p,a*w/2,a*h/2))low=a;else high=a
    }
-   const size=low*k,score=size/(1+.09*(group.length-1));
-   if(!best||score>best.score)best={rows,size,score,w,h}
+   const size=low*k,score=size/(1+.08*(group.length-1));
+   if(!best||score>best.score)best={rows:lrows,size,score,w,h}
   }
-  function block(px,py,sz,color){
-   let dy=py-(best.h-.18)*sz/2;
+  function drawBlock(px,py,sz,color,align='middle',maxW=null){
+   let dy=py-(best.h-.14)*sz/2;
+   const lim=maxW??best.w*sz*1.04;
    for(const [v,mult,bold] of best.rows){
-    let f=sz*mult;labels+=textAt(px,dy+.92*f,v,f,best.w*sz,bold,color,'middle',v===count);
-    dy+=f*1.19
+    let f=sz*mult;labels+=textAt(px,dy+.88*f,v,f,lim,bold,color,align,v===count);
+    dy+=f*1.14
    }
   }
-  const bounds={x,y,hw:best.w*best.size/2,hh:best.h*best.size/2};
-  occupied.push(bounds);
-  if(best.size<8.4)tiny.push({x,y,best,block,c,bounds});
-  else block(x,y,best.size,posterInk(c))
+  if(best.size>=6.2||!useMargins){
+   innerCallouts.push({x,y,best,drawBlock,c,size:best.size});
+   continue
+  }
+  // Choose the natural outer side by actual screen distance to the province bounding box.
+  const dl=Math.max(0,x-mapX0),dr=Math.max(0,mapX1-x),dt=Math.max(0,y-mapY0),db=Math.max(0,mapY1-y);
+  // Check whether any polygon segment crosses from the district to the candidate side (so true perimeter districts are preferred).
+  function blockers(dx,dy){
+   let hits=0;
+   const len=dx<0?x-mapX0:dx>0?mapX1-x:dy<0?y-mapY0:mapY1-y;
+   for(let d=Math.max(10,(dx?shape.x1-shape.x0:shape.y1-shape.y0)*k*.55);d<len;d+=14){
+    const qx=x+dx*d,qy=y+dy*d;
+    if(distance(g,(qx-ox)/k,(qy-oy)/k)>=0)hits++
+   }
+   return hits
+  }
+  const sides=[
+   {side:'left',d:dl,b:blockers(-1,0)},
+   {side:'right',d:dr,b:blockers(1,0)},
+   {side:'top',d:dt,b:blockers(0,-1)},
+   {side:'bottom',d:db,b:blockers(0,1)}
+  ].filter(o=>!(o.side==='top'&&hasBox&&x>boxX0-32)&&!(o.side==='right'&&hasBox&&y<boxY1+14));
+  // Prefer true perimeter districts (fewest blockers) and closest side.
+  sides.sort((a,b)=>(a.b*45+a.d)-(b.b*45+b.d));
+  const pick=sides[0];
+  if(pick&&pick.b<=6&&pick.d<240){
+   const baseSz=Math.min(10.0,Math.max(7.6,96/Math.max(4,best.w)));
+   const cw=Math.min(106,best.w*baseSz+6),ch=best.h*baseSz+3;
+   candidates.push({x,y,best,drawBlock,c,cw,ch,sz:baseSz,side:pick.side,score:pick.b*45+pick.d+best.size*12,size:best.size})
+  }else{
+   innerCallouts.push({x,y,best,drawBlock,c,size:best.size})
+  }
  }
- // Give small edge districts a callout only when a clear margin is available.
- for(const {x,y,best,block,c,bounds} of tiny){
-  const sz=Math.min(12,144/best.w),hw=best.w*sz/2+5,hh=best.h*sz/2+3;
-  let placed=false;
-  if(sz>best.size*1.12&&sz>=7){
-   for(let radius=24;radius<=155&&!placed;radius+=10){
-    for(const angle of [0,Math.PI,-Math.PI/2,Math.PI/2,-.65,.65,2.48,-2.48]){
-     let dx=Math.cos(angle),dy=Math.sin(angle),px=x+dx*radius,py=y+dy*radius;
-     if(px-hw<14||px+hw>886||py-hh<y0||py+hh>y1||hasBox&&px+hw>550&&py-hh<y0+boxH+4)continue;
-     if(occupied.some(b=>Math.abs(px-b.x)<hw+b.hw&&Math.abs(py-b.y)<hh+b.hh))continue;
-     const p={x:(px-ox)/k,y:(py-oy)/k};
-     if(g.segs.some(([a,b,c,d])=>Math.min(a,c)<=p.x+hw/k&&Math.max(a,c)>=p.x-hw/k&&Math.min(b,d)<=p.y+hh/k&&Math.max(b,d)>=p.y-hh/k)||distance(g,p.x,p.y)>=0)continue;
-     const len=radius-Math.min(hw/Math.abs(dx),hh/Math.abs(dy));
-     if(len<3)continue;
-     const ex=x+dx*len,ey=y+dy*len,spot={x:px,y:py,hw,hh};
-     if(occupied.some(b=>b!==bounds&&crossesBox(x,y,ex,ey,b))||leaders.some(line=>crossesBox(...line,spot)))continue;
-     leaders.push([x,y,ex,ey]);
-     guides+='<path d="M'+x+' '+y+'L'+ex+' '+ey+'" stroke="#354351" stroke-width=".85" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="1.55" fill="#283740"/>';
-     occupied.push({x:px,y:py,hw,hh});block(px,py,sz,ink);placed=true;break
-    }
+ // Enforce clean per-side capacities so margin callouts never crowd or clip.
+ const minSideY=y0+56,maxSideY=y1-58,rightMinY=hasBox?boxY1+10:minSideY;
+ const sideBounds={
+  left:{lo:minSideY,hi:maxSideY,span:'ch',pos:'y',gap:6},
+  right:{lo:rightMinY,hi:maxSideY,span:'ch',pos:'y',gap:6},
+  top:{lo:16,hi:hasBox?boxX0-20:W-16,span:'cw',pos:'x',gap:8},
+  bottom:{lo:16,hi:W-16,span:'cw',pos:'x',gap:8}
+ };
+ const marginGroups={left:[],right:[],top:[],bottom:[]};
+ const sideUsed={left:0,right:0,top:0,bottom:0};
+ candidates.sort((a,b)=>a.score-b.score);
+ for(const it of candidates){
+  const b=sideBounds[it.side],need=it[b.span]+(marginGroups[it.side].length?b.gap:0);
+  if(sideUsed[it.side]+need<=b.hi-b.lo){
+   marginGroups[it.side].push(it);
+   sideUsed[it.side]+=need
+  }else{
+   innerCallouts.push(it)
+  }
+ }
+ // Draw interior labels.
+ for(const item of innerCallouts){
+  item.drawBlock(item.x,item.y,Math.max(item.size,0.5),posterInk(item.c),'middle')
+ }
+ // Space callouts cleanly along each margin with strict clamping inside [lo, hi].
+ function relax1D(items,keyPos,keySpan,lo,hi,gap=6){
+  if(!items.length)return;
+  items.sort((a,b)=>a[keyPos]-b[keyPos]);
+  items.forEach(it=>{it.pos=Math.max(lo+it[keySpan]/2,Math.min(hi-it[keySpan]/2,it[keyPos]))});
+  for(let iter=0;iter<24;iter++){
+   for(let j=1;j<items.length;j++){
+    const a=items[j-1],b=items[j],need=(a[keySpan]+b[keySpan])/2+gap;
+    if(b.pos-a.pos<need){const push=(need-(b.pos-a.pos))/2;a.pos-=push;b.pos+=push}
+   }
+   if(items[0].pos-items[0][keySpan]/2<lo){
+    items[0].pos=lo+items[0][keySpan]/2;
+    for(let j=1;j<items.length;j++){const need=(items[j-1][keySpan]+items[j][keySpan])/2+gap;if(items[j].pos-items[j-1].pos<need)items[j].pos=items[j-1].pos+need}
+   }
+   const last=items.at(-1);
+   if(last.pos+last[keySpan]/2>hi){
+    last.pos=hi-last[keySpan]/2;
+    for(let j=items.length-2;j>=0;j--){const need=(items[j][keySpan]+items[j+1][keySpan])/2+gap;if(items[j+1].pos-items[j].pos<need)items[j].pos=items[j+1].pos-need}
    }
   }
-  if(!placed)block(x,y,best.size,posterInk(c))
+  items.forEach(it=>{it.pos=Math.max(lo+it[keySpan]/2,Math.min(hi-it[keySpan]/2,it.pos))})
+ }
+ relax1D(marginGroups.left,'y','ch',sideBounds.left.lo,sideBounds.left.hi,6);
+ relax1D(marginGroups.right,'y','ch',sideBounds.right.lo,sideBounds.right.hi,6);
+ relax1D(marginGroups.top,'x','cw',sideBounds.top.lo,sideBounds.top.hi,8);
+ relax1D(marginGroups.bottom,'x','cw',sideBounds.bottom.lo,sideBounds.bottom.hi,8);
+ const drawLeader=(x1,y1,bx,by,x2,y2)=>{
+  guides+='<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+'L'+bx.toFixed(1)+' '+by.toFixed(1)+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="#222d36" stroke-width=".9" fill="none"/><circle cx="'+x1.toFixed(1)+'" cy="'+y1.toFixed(1)+'" r="1.4" fill="#18222a"/>'
+ };
+ for(const it of marginGroups.left){
+  const labelRight=mLeft-14,lx=labelRight-it.cw/2;
+  drawLeader(it.x,it.y,Math.max(labelRight+10,Math.min(it.x-6,mapX0-8)),it.pos,labelRight+2,it.pos);
+  it.drawBlock(Math.max(12+it.cw/2,lx),it.pos,it.sz,ink,'middle',Math.max(40,labelRight-12))
+ }
+ for(const it of marginGroups.right){
+  const labelLeft=W-mRight+14,lx=labelLeft+it.cw/2;
+  drawLeader(it.x,it.y,Math.min(labelLeft-10,Math.max(it.x+6,mapX1+8)),it.pos,labelLeft-2,it.pos);
+  it.drawBlock(Math.min(W-12-it.cw/2,lx),it.pos,it.sz,ink,'middle',Math.max(40,W-12-labelLeft))
+ }
+ for(const it of marginGroups.top){
+  const ly=y0+24,labelBot=ly+it.ch/2+2;
+  drawLeader(it.x,it.y,it.pos,Math.max(labelBot+6,Math.min(it.y-6,mapY0-6)),it.pos,labelBot);
+  it.drawBlock(it.pos,ly,it.sz,ink,'middle',it.cw)
+ }
+ for(const it of marginGroups.bottom){
+  const ly=y1-24,labelTop=ly-it.ch/2-2;
+  drawLeader(it.x,it.y,it.pos,Math.min(labelTop-6,Math.max(it.y+6,mapY1+6)),it.pos,labelTop);
+  it.drawBlock(it.pos,ly,it.sz,ink,'middle',it.cw)
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 1200" width="3072" height="4096" font-family="'+font+'" role="img" aria-label="'+esc(headline)+'"><title>'+esc(headline)+'</title><rect width="900" height="1200" fill="white"/>'+header+
- '<g transform="translate('+ox+' '+oy+') scale('+k+')" stroke-linejoin="round" fill-rule="evenodd">'+shapes+'<path d="'+g.path+'" stroke="#15191b" stroke-width="'+1.55/k+'" fill="none"/></g>'+guides+labels+
+ '<g transform="translate('+ox+' '+oy+') scale('+k+')" stroke-linejoin="round" fill-rule="evenodd">'+shapes+'<path d="'+g.path+'" stroke="#11181c" stroke-width="'+1.65/k+'" fill="none"/></g>'+guides+labels+
  '<g transform="translate(564 '+y0+')">'+summary+'</g>'+foot+'</svg>'
 }
 function previewPoster(){
@@ -1824,6 +1907,7 @@ function readRampDraft(){
   scaleMode:$('scaleMode').value||'continuous',
   scaleSteps:+$('scaleSteps').value||5,
   centerZero:$('centerZero').checked,
+  midVal:$('midVal').value.trim(),
   prefix:$('prefix').value,
   suffix:$('suffix').value,
   numFmt:$('numFmt').value||'plain'
@@ -1848,7 +1932,9 @@ function renderRampPreview(){
  const hasNegPos=vals.length>=2&&Math.min(...vals)<0&&Math.max(...vals)>0;
  $('scaleSteps').hidden=cfg.scaleMode==='continuous';
  $('mid').disabled=!cfg.midOn;
- $('zeroWrap').hidden=!(hasNegPos||(cfg.centerZero&&vals.length>0));
+ $('zeroWrap').hidden=false;
+ $('midVal').hidden=!cfg.centerZero;
+ if(cfg.centerZero&&!$('midVal').value&&hasNegPos)$('midVal').placeholder='0';
  const bar=$('rampBar'),ticks=$('rampTicks');
  if(cfg.scaleMode==='continuous'){
   const stops=Array.from({length:11},(_,j)=>districtShade(cfg,j/10));
@@ -1862,7 +1948,7 @@ function renderRampPreview(){
   const info=computeNumericScale(vals,cfg),dec=smartDecimals(info.hi-info.lo);
   if(info.single)ticks.innerHTML='<span>'+esc(formatNumberStr(info.lo,cfg,dec))+'</span>';
   else if(cfg.scaleMode==='continuous'){
-   const midVal=cfg.centerZero&&info.lo<0&&info.hi>0?0:(info.lo+info.hi)/2;
+   const midVal=info.piv!==null?info.piv:(info.lo+info.hi)/2;
    ticks.innerHTML='<span>'+esc(formatNumberStr(info.lo,cfg,dec))+'</span><span>'+esc(formatNumberStr(midVal,cfg,dec))+'</span><span>'+esc(formatNumberStr(info.hi,cfg,dec))+'</span>'
   }else{
    ticks.innerHTML=info.breaks.map(b=>'<span>'+esc(formatNumberStr(b,cfg,dec))+'</span>').join('')
@@ -1924,7 +2010,7 @@ function showData(id,preferred){
    if(st.length>=3){$('midOn').checked=true;$('mid').value=st[Math.floor(st.length/2)]}else{$('midOn').checked=false}
   }
  }
- $('scaleMode').value=s.scaleMode||'continuous';$('scaleSteps').value=String(s.scaleSteps||5);$('centerZero').checked=!!s.centerZero;
+ $('scaleMode').value=s.scaleMode||'continuous';$('scaleSteps').value=String(s.scaleSteps||5);$('centerZero').checked=!!s.centerZero;$('midVal').value=s.midVal||'';
  $('metric').value=categoryMode()?draftTitles.cat:draftTitles.num;
  for(let v of ['headline','creator','source'])$(v).value=s[v]||'';
  if(solo){
@@ -1946,7 +2032,15 @@ function showData(id,preferred){
 $('styleBtn').onclick=()=>showData(null,mapSettings().theme);
 $('quickDollar').onclick=()=>{$('prefix').value=$('prefix').value==='$'?'':'$';if($('prefix').value==='$'&&$('numFmt').value==='plain')$('numFmt').value='intl';renderRampPreview()};
 $('quickRupee').onclick=()=>{$('prefix').value=$('prefix').value==='₹'?'':'₹';if($('prefix').value==='₹'&&$('numFmt').value==='plain')$('numFmt').value='in';renderRampPreview()};
-$('prefix').oninput=$('suffix').oninput=$('numFmt').onchange=$('scaleMode').onchange=$('scaleSteps').onchange=$('centerZero').onchange=renderRampPreview;
+$('autoAvg').onclick=()=>{
+ const vs=draftNumbers();
+ if(!vs.length){$('dataError').textContent='Enter numeric values first to compute average.';return}
+ const avg=vs.reduce((a,b)=>a+b,0)/vs.length;
+ const cfg=readRampDraft();
+ $('paperFigure').value=formatNumberStr(avg,cfg,smartDecimals((Math.max(...vs)-Math.min(...vs))||1));
+ if(!$('paperCaption').value.trim())$('paperCaption').value='Overall'
+};
+$('prefix').oninput=$('suffix').oninput=$('numFmt').onchange=$('scaleMode').onchange=$('scaleSteps').onchange=$('centerZero').onchange=$('midVal').oninput=renderRampPreview;
 $('rampPreset').onchange=()=>{
  const k=$('rampPreset').value;draftRampRev=false;
  if(k!=='custom'&&COLOR_RAMPS[k]?.stops){
@@ -2126,7 +2220,7 @@ $('applyData').onclick=()=>{
  Object.assign(mapSettings(),{
   theme:$('dataStyle').value,low:$('low').value,mid:$('mid').value,midOn:$('midOn').checked,high:$('high').value,
   rampPreset:preset,rampRev:preset!=='custom'&&draftRampRev,
-  scaleMode:$('scaleMode').value||'continuous',scaleSteps:Math.max(3,Math.min(7,+$('scaleSteps').value||5)),centerZero:$('centerZero').checked,
+  scaleMode:$('scaleMode').value||'continuous',scaleSteps:Math.max(3,Math.min(7,+$('scaleSteps').value||5)),centerZero:$('centerZero').checked,midVal:stripAffixes($('midVal').value).value,
   prefix:$('prefix').value,suffix:$('suffix').value,numFmt:$('numFmt').value||'plain',
   categories:draftCats,catLocale:$('catLocale').value,catValues:$('catValues').checked,
   catTitle:categoryMode()?$('metric').value.trim():draftTitles.cat.trim(),
@@ -2323,6 +2417,7 @@ function valid(a,k){
  if(cfg.prefix!==undefined&&(typeof cfg.prefix!=='string'||cfg.prefix.length>12))return false;
  if(cfg.mid!==undefined&&cfg.mid!==''&&!isHex(cfg.mid))return false;
  if(cfg.midOn!==undefined&&typeof cfg.midOn!=='boolean'||cfg.rampRev!==undefined&&typeof cfg.rampRev!=='boolean'||cfg.centerZero!==undefined&&typeof cfg.centerZero!=='boolean')return false;
+ if(cfg.midVal!==undefined&&(typeof cfg.midVal!=='string'||cfg.midVal.length>20||cfg.midVal.trim()&&!numeric(cfg.midVal)))return false;
  if(cfg.rampPreset!==undefined&&(typeof cfg.rampPreset!=='string'||cfg.rampPreset.length>32))return false;
  if(cfg.numFmt!==undefined&&!['plain','intl','in'].includes(cfg.numFmt))return false;
  if(cfg.scaleMode!==undefined&&!['continuous','quantile','interval'].includes(cfg.scaleMode))return false;
