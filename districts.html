@@ -80,12 +80,16 @@ td input{width:100%}td small{display:block;font-size:11px}
 #dataError{flex:1;overflow-wrap:anywhere}
 @media(max-width:700px){#mast{padding:5px 8px;font-size:10px}#mast strong{font-size:15px}#mast span{margin-top:2px}#dataBox .hint{display:none}#dataBox .credits label{font-size:11px}#dataBox .sheetActions button{font-size:11px}}
 .hillrow{display:flex;align-items:baseline;gap:10px}.hillrow .switch{flex:1}.hillrow button{font-size:12px}
-#catBox{width:min(94vw,580px);max-width:none}#catBox h1{font-size:19px}
-#catRows{max-height:52dvh;overflow:auto;margin:12px 0}.catEdit{display:grid;grid-template-columns:36px 1fr 1fr auto;align-items:center;gap:6px;margin:6px 0}.catEdit input{width:100%;padding:7px;font-size:13px}.catEdit input[type=color]{padding:2px;height:36px}.catEdit button{padding:5px 9px;font-size:16px}#catError{color:#923927;display:block;margin-top:7px}
-#dataBox:not(.cats) .catCol,#dataBox.cats .langCol{display:none}#dataBox.cats #ramp input{flex:1}#dataBox.cats #ramp #suffix{flex:0 0 90px}
+#catBox{width:min(94vw,620px);max-width:none}#catBox h1{font-size:19px}
+#catRows{max-height:52dvh;overflow:auto;margin:10px 0}.catEdit{display:grid;grid-template-columns:36px 1fr 1fr auto auto auto;align-items:center;gap:5px;margin:6px 0}.catEdit input{width:100%;padding:7px;font-size:13px}.catEdit input[type=color]{padding:2px;height:36px}.catEdit button{padding:5px 8px;font-size:14px}.catPalRow{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.catPalRow select{flex:1;min-width:130px;padding:6px;font-size:13px}.catPalRow button{padding:6px 10px;font-size:12px}#catError{color:#923927;display:block;margin-top:7px}
+#dataBox:not(.cats) .catCol,#dataBox.cats .langCol{display:none}#dataBox.cats #ramp input{flex:1}#dataBox.cats #ramp #prefix{flex:0 0 68px}#dataBox.cats #ramp #suffix{flex:0 0 68px}
+#ramp{flex-wrap:wrap;gap:6px;align-items:center}#ramp #metric{min-width:140px}#ramp #prefix,#ramp #suffix{width:64px;flex:none}#ramp #numFmt{flex:none;padding:6px}#quickSymbols{display:inline-flex;gap:3px;align-items:center}#quickSymbols button{padding:4px 7px;font-size:12px;border-radius:6px;background:#eef6f4;border-color:#b8dbd0;color:#086456;font-weight:700}#quickSymbols button.on{background:#086d60;color:#fff;border-color:#086d60}
+#colorRange{display:grid;gap:7px;width:100%;background:#f3f8f7;border:1px solid #d2e4e0;border-radius:10px;padding:9px}#colorRange .row{gap:6px;flex-wrap:wrap;align-items:center}#colorRange select{padding:5px 7px;font-size:12px;background:#fff}#colorRange input[type=color]{height:30px;width:36px;padding:2px}#colorRange label{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600}#rampReverse{padding:5px 8px;font-size:13px}#rampPreview{display:grid;gap:4px}#rampBar{height:14px;border-radius:6px;border:1px solid #16343e26;width:100%;display:flex;overflow:hidden}#rampBar i{flex:1;display:block;height:100%}#rampTicks{display:flex;justify-content:space-between;font-size:11px;color:#415f66;font-variant-numeric:tabular-nums;gap:6px}
+#styleBtn{font-size:12px;color:#086d60;border-color:#a7ccc6;background:#f1faf8;padding:9px 8px}#styleBtn:hover{background:#d7f3ea}
+#keyBox{min-width:178px;max-width:245px}#keyBox .row{align-items:flex-start;line-height:1.3}#keyBox .swatch{margin-top:2px}#keyBox .gradBar{height:12px;border-radius:4px;border:1px solid #16343e26;margin:6px 0 3px}#keyBox .gradTicks{display:flex;justify-content:space-between;font-size:10.5px;color:#415f66;font-variant-numeric:tabular-nums;gap:10px}
 .catPick{display:flex;align-items:center;gap:5px}.catPick i{width:12px;height:12px;flex:none;border-radius:3px;border:1px solid #0002}.catPick select{width:100%;flex:1;min-width:0}
 #catTools button,#catTools select{font-size:13px;padding:6px 9px}
-@media(max-width:700px){#catTools button,#catTools select{font-size:11px;padding:4px}#dataBox.cats .catPick select{font-size:11px;padding:3px}#dataBox.cats .credits{gap:4px}.catEdit{gap:3px}#dataBox.cats .catPick i{width:8px;height:8px}}
+@media(max-width:700px){#catTools button,#catTools select{font-size:11px;padding:4px}#dataBox.cats .catPick select{font-size:11px;padding:3px}#dataBox.cats .credits{gap:4px}.catEdit{gap:3px;grid-template-columns:30px 1fr 1fr auto auto auto}.catEdit button{padding:4px 6px;font-size:12px}#dataBox.cats .catPick i{width:8px;height:8px}#colorRange{padding:6px;gap:5px}#colorRange input[type=color]{width:28px;height:28px}#keyBox{min-width:0;max-width:38%}#ramp #metric{min-width:100px;flex:1 0 100%}#ramp #prefix,#ramp #suffix{width:54px}}
 #localPanel{font-size:13px;margin-top:9px;border-top:1px solid #d5e2de;padding-top:8px}#localPanel summary{font-weight:650;cursor:pointer;color:#096757}#localPanel select,#localPanel input[type=search]{width:100%;margin:6px 0}#localMatches{max-height:135px;overflow:auto}#localMatches button{width:100%;font-size:12px;text-align:left;margin:2px 0}#makeMap{margin:10px 0 6px;gap:4px;flex-wrap:wrap}#makeMap button{font-size:12px;padding:7px 4px;white-space:nowrap}#catTools{flex-wrap:wrap}#dataBox .sheetActions button{font-size:12px}#dataBox #gridWrap{min-height:85px}#mast strong{color:#1968b7}#mast{border-left:5px solid #ec861f}
 #box .tabs button{padding:7px 2px;font-size:12px}#box .tabs #subBtn{flex:1.4}#subBar{background:#e6f3ee;border-radius:9px;padding:9px;margin-bottom:10px}#subBar select{width:100%;font-size:12px}#subHint,#circleWarn{margin:5px 0}#editLocal{width:100%;margin:4px 0}#splitNow{background:#e2f2ec;color:#086653}#box {scroll-margin-top:6px}#scopeBox{background:#edf7f4;border:1px solid #c9e4da;border-radius:12px;margin:10px 0;padding:10px;display:grid;gap:6px;min-width:0}
 #scopeBox label{font-size:13px;font-weight:700;color:#095e52}
@@ -132,7 +136,7 @@ td input{width:100%}td small{display:block;font-size:11px}
 <select id="provincePick"><option value="0">All provinces</option></select><p class="hint" id="scopeHelp"></p></div>
 <div id="directoryLegend" hidden>Proposed linguistic regions · Edit borders in District assignments.</div><button id="assignments" class="link">District assignments <span>↗</span></button>
 <div class="row" id="makeMap"><button class="subtle stretch" id="dataOpen">Data map</button><button class="subtle stretch" id="categoryOpen">Category map</button><button class="link" id="newStart">+ New state</button></div>
-<div id="posterBar" hidden><select id="posterChoice" aria-label="Export layout"><option value="poster">Poster · 3:4</option><option value="map">Map only</option></select><button id="posterShow">Preview poster</button></div><div id="themeRow"><select id="theme" aria-label="Map coloring"><option value="color">Province colors</option><option value="language">Language groups</option><option value="number">Numeric shading</option><option value="category">Category map</option></select><button id="recolor" title="Recolor provinces so neighbors stand apart. Undo restores previous colors." aria-label="Recolor neighboring provinces">Recolor</button></div>
+<div id="posterBar" hidden><select id="posterChoice" aria-label="Export layout"><option value="poster">Poster · 3:4</option><option value="map">Map only</option></select><button id="posterShow">Preview poster</button></div><div id="themeRow"><select id="theme" aria-label="Map coloring"><option value="color">Province colors</option><option value="language">Language groups</option><option value="number">Numeric shading</option><option value="category">Category map</option></select><button id="recolor" title="Recolor provinces so neighbors stand apart. Undo restores previous colors." aria-label="Recolor neighboring provinces">Recolor</button><button id="styleBtn" hidden title="Edit colors, shading, prefix and data" aria-label="Edit map style and data">Edit style</button></div>
 <label class="switch" id="nameSwitch"><span id="nameText">Province names</span><input id="names" type="checkbox" checked></label>
 <label id="languageRow" class="switch" hidden>Show language under name<input id="langLabels" type="checkbox"></label><label class="switch"><span id="bengalLabel">United Bengal</span><input id="ub" type="checkbox"></label>
 <label class="switch" id="splitRow">Split Siliguri &amp; Darjeeling Hills<input id="split" type="checkbox"></label>
@@ -205,14 +209,20 @@ td input{width:100%}td small{display:block;font-size:11px}
  </div>
 </section><div class="credits"><label>Map title<input id="headline" maxlength="100" placeholder="Title in English or বাংলা"></label><label>Source<input id="source" maxlength="100" placeholder="Dataset and year"></label><label>Created by<input id="creator" maxlength="64" placeholder="Name or handle"></label></div>
 <div class="row" id="catTools" hidden><button id="addCat" class="go">+ Category</button><button id="manageCat">Edit categories</button><button id="useLang">Use languages</button><select id="catLocale" aria-label="Category language"><option value="en">English</option><option value="bn">বাংলা</option></select><label class="row"><input id="catValues" type="checkbox">Values</label></div>
-<div class="row" id="ramp"><input id="metric" class="stretch" maxlength="48" aria-label="Measure title" placeholder="Measure, e.g. literacy"><input id="suffix" maxlength="12" aria-label="Unit suffix" placeholder="Unit" style="width:66px"><span class="row" id="colorRange"><label for="low">Low</label><input type="color" id="low"><label for="high">High</label><input type="color" id="high"></span></div>
+<div class="row" id="ramp"><input id="metric" class="stretch" maxlength="48" aria-label="Measure title" placeholder="Measure, e.g. GDP per capita"><span id="quickSymbols"><input id="prefix" list="prefixList" maxlength="12" aria-label="Value prefix" placeholder="Prefix"><button type="button" id="quickDollar" title="Add $ before numbers (per capita maps)">$</button><button type="button" id="quickRupee" title="Add ₹ before numbers">₹</button></span><input id="suffix" list="suffixList" maxlength="12" aria-label="Unit suffix" placeholder="Unit"><select id="numFmt" aria-label="Number format" title="Number formatting"><option value="plain">12345</option><option value="intl">1,234</option><option value="in">1,23,456</option></select><datalist id="prefixList"><option value="$"><option value="₹"><option value="€"><option value="£"><option value="৳"><option value="PKR "><option value="USD "><option value="+"></datalist><datalist id="suffixList"><option value="%"><option value="k"><option value="M"><option value="B"><option value=" Cr"><option value=" L"><option value="/km²"><option value=" yr"></datalist></div>
+<div id="colorRange">
+ <div class="row"><label for="rampPreset">Shading</label><select id="rampPreset" aria-label="Color shading palette"></select><label for="scaleMode">Scale</label><select id="scaleMode" aria-label="Color scale method"><option value="continuous">Smooth gradient</option><option value="quantile">Quantiles (equal count)</option><option value="interval">Equal intervals</option></select><select id="scaleSteps" aria-label="Number of classes" hidden><option value="3">3 classes</option><option value="4">4 classes</option><option value="5" selected>5 classes</option><option value="6">6 classes</option><option value="7">7 classes</option></select><button type="button" id="rampReverse" title="Reverse color order" aria-label="Reverse color shading">⇄</button></div>
+ <div class="row"><label for="low">Low <input type="color" id="low"></label><label for="mid"><input type="checkbox" id="midOn"> Mid</label><input type="color" id="mid" aria-label="Middle color" value="#ffffff" disabled><label for="high">High <input type="color" id="high"></label><label id="zeroWrap" hidden><input type="checkbox" id="centerZero"> Center at 0</label></div>
+ <div id="rampPreview"><div id="rampBar"></div><div id="rampTicks"></div></div>
+</div>
 <div class="sheetActions"><input type="search" id="dataSearch" placeholder="Find a province" aria-label="Find a province">
 <button id="blankCSV">Blank template</button><button id="sheetSave">Save CSV</button><button id="sheetLoad">Import CSV</button><input id="csvFile" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden></div>
 <div id="gridWrap"><table><thead><tr><th style="width:33%">Province</th><th class="langCol">Language</th><th class="langCol" style="width:16%">Color</th><th class="catCol">Category</th><th style="width:25%">Value</th><th class="extraCount">Count</th></tr></thead><tbody id="dataRows"></tbody></table></div>
 <div class="row between"><small id="dataError" role="status"></small><button class="go" id="applyData">Apply province data</button></div>
 </dialog><dialog id="catBox" aria-labelledby="catTitle">
 <div class="row between"><h1 id="catTitle">Categories</h1><button id="catCancel">Cancel</button></div>
-<p class="hint">Enter a name in either language or both. Each color applies to every territory in that category.</p>
+<p class="hint">Enter a name in either language or both. Each color applies to every territory in that category. Use ↑ ↓ to order the legend.</p>
+<div class="catPalRow"><label for="catPalettePick" style="font-size:12px;font-weight:600">Palette</label><select id="catPalettePick" aria-label="Category color palette"><option value="vibrant">Vibrant (distinct)</option><option value="poster">Poster bold</option><option value="cb">Colorblind-safe</option><option value="pastel">Soft pastel</option><option value="earth">Earth tones</option><option value="blues">Blues</option><option value="greens">Greens</option><option value="oranges">Oranges</option><option value="reds">Reds</option></select><button type="button" id="catApplyPal">Apply palette</button></div>
 <div id="catRows"></div><div class="row between"><button id="catPlus">+ Category</button><button class="go" id="catDone">Use categories</button></div><small id="catError" role="status"></small></dialog>
 <dialog id="about"><div class="row between"><h1>About these boundaries</h1><button id="close">Close</button></div>
 <p>This is an editable scenario map. See District assignments for the linguistic groupings. Its groupings and disputed areas are illustrative and do not establish jurisdiction. District editions differ and recent changes may be missing. Zoom in for small islands and enclaves.</p>
@@ -784,49 +794,201 @@ function join(m,arr,p){
  transfer(m,arr,p);
  if(!m.fold.includes(p))m.fold.push(p)
 }
-function opts(m){return m.settings??={theme:'color',low:'#f9efaf',high:'#047762',title:'',suffix:'',show:true}}
+function opts(m){return m.settings??={theme:'color',low:'#f9efaf',high:'#047762',title:'',prefix:'',suffix:'',numFmt:'plain',scaleMode:'continuous',scaleSteps:5,show:true}}
 const keyFor=s=>(s||'').trim().normalize().toLowerCase();
-const numeric=v=>typeof v==='string'&&v.trim()!==''&&Number.isFinite(Number(v));
+const cleanNum=v=>String(v??'').replace(/[০-৯]/g,c=>String(c.charCodeAt(0)-2534)).replace(/[\s,\u00a0\u202f]+/g,'');
+const numeric=v=>{if(typeof v==='number')return Number.isFinite(v);if(typeof v!=='string')return false;const s=cleanNum(v);return s!==''&&Number.isFinite(Number(s))};
+const normalizeHex=c=>{if(typeof c!=='string')return '';const s=c.trim();if(/^#[0-9a-f]{6}$/i.test(s))return s.toLowerCase();const m=s.match(/^#([0-9a-f]{3})$/i);return m?'#'+m[1].split('').map(x=>x+x).join('').toLowerCase():''};
+function stripAffixes(raw){
+ let s=String(raw??'').trim().replace(/[০-৯]/g,c=>String(c.charCodeAt(0)-2534));
+ if(!s)return {value:'',prefix:'',suffix:''};
+ let neg=false,prefix='',suffix='';
+ if(s.startsWith('-')){neg=true;s=s.slice(1).trim()}
+ const pm=s.match(/^(US\$|\$|₹|€|£|৳|¥|₩|USD\s+|INR\s+|BDT\s+|PKR\s+)/i);
+ if(pm){prefix=pm[1];s=s.slice(pm[0].length).trim()}
+ if(!neg&&s.startsWith('-')){neg=true;s=s.slice(1).trim()}
+ if(s.endsWith('%')){suffix='%';s=s.slice(0,-1).trim()}
+ const cleaned=s.replace(/[\s,\u00a0\u202f]+/g,'');
+ const value=cleaned&&Number.isFinite(Number(cleaned))?(neg&&Number(cleaned)!==0?'-':'')+cleaned:cleanNum(raw);
+ return {value,prefix,suffix}
+}
+const isCurrencyPrefix=p=>/^[-+]?\s*(?:US\$|\$|₹|€|£|৳|¥|₩|USD|INR|BDT|PKR)\b/i.test(String(p||'').trim())||/^[₹$€£৳¥₩]/.test(String(p||'').trim());
+function smartDecimals(span){
+ if(!Number.isFinite(span)||span<=0)return 0;
+ if(span<0.1)return 4;
+ if(span<1)return 3;
+ if(span<10)return 2;
+ if(span<100)return 1;
+ return 0
+}
+function formatNumberStr(raw,s,tickDecimals=null){
+ const str=cleanNum(raw);
+ if(!str||!Number.isFinite(Number(str)))return '';
+ const num=Number(str),fmt=s?.numFmt||'plain',prefix=s?.prefix||'',suffix=s?.suffix||'';
+ const neg=num<0&&isCurrencyPrefix(prefix);
+ const absNum=neg?Math.abs(num):num;
+ let body;
+ if(tickDecimals!==null){
+  const rounded=Math.abs(absNum)<1e-12?0:absNum;
+  if(fmt==='intl'||fmt==='in'){
+   body=new Intl.NumberFormat(fmt==='in'?'en-IN':'en-US',{minimumFractionDigits:0,maximumFractionDigits:tickDecimals}).format(rounded)
+  }else{
+   body=tickDecimals>0?String(Number(rounded.toFixed(tickDecimals))):String(Math.round(rounded))
+  }
+ }else{
+  const rawAbs=neg?str.replace(/^-/,''):str;
+  if(fmt==='intl'||fmt==='in'){
+   const dec=(rawAbs.split('.')[1]||'').length;
+   body=new Intl.NumberFormat(fmt==='in'?'en-IN':'en-US',{minimumFractionDigits:Math.min(dec,6),maximumFractionDigits:Math.max(dec,0)}).format(absNum)
+  }else{
+   body=rawAbs
+  }
+ }
+ return (neg?'-':'')+prefix+body+suffix
+}
+const formatValue=(raw,s)=>formatNumberStr(raw,s,null);
+const COLOR_RAMPS={
+ 'gold-teal':{name:'Gold → Teal',stops:['#f9efaf','#047762']},
+ 'poster':{name:'Lime poster',stops:['#fcffef','#9fdc29','#182f04']},
+ 'viridis':{name:'Viridis (colorblind-safe)',stops:['#440154','#3b528b','#21918c','#5ec962','#fde725']},
+ 'plasma':{name:'Plasma',stops:['#0d0887','#7e03a8','#cc4778','#f89540','#f0f921']},
+ 'inferno':{name:'Inferno',stops:['#000004','#57106e','#bc3754','#f98e09','#fcffa4']},
+ 'blues':{name:'Blues',stops:['#eff6ff','#93c5fd','#3b82f6','#1d4ed8','#1e3a8a']},
+ 'greens':{name:'Greens',stops:['#f0fdf4','#86efac','#22c55e','#15803d','#14532d']},
+ 'teals':{name:'Teals',stops:['#f0fdfa','#5eead4','#14b8a6','#0f766e','#134e4a']},
+ 'oranges':{name:'Oranges',stops:['#fff7ed','#fdba74','#f97316','#c2410c','#7c2d12']},
+ 'reds':{name:'Reds',stops:['#fef2f2','#fca5a5','#ef4444','#b91c1c','#7f1d1d']},
+ 'purples':{name:'Purples',stops:['#faf5ff','#d8b4fe','#a855f7','#7e22ce','#4c1d95']},
+ 'ylorrd':{name:'Yellow → Orange → Red',stops:['#ffffb2','#fecc5c','#fd8d3c','#f03b20','#bd0026']},
+ 'ylgnbu':{name:'Yellow → Green → Blue',stops:['#ffffcc','#a1dab4','#41b6c4','#2c7fb8','#253494']},
+ 'rdylgn':{name:'Red → Yellow → Green (div.)',stops:['#d73027','#fc8d59','#fee08b','#91cf60','#1a9850']},
+ 'rdbu':{name:'Blue → White → Red (div.)',stops:['#2166ac','#67a9cf','#f7f7f7','#ef8a62','#b2182b']},
+ 'gray':{name:'Grayscale',stops:['#f8fafc','#cbd5e1','#64748b','#334155','#0f172a']},
+ 'custom':{name:'Custom colors',stops:null}
+};
+const CAT_PALETTES={
+ vibrant:['#e41a1c','#377eb8','#4daf4a','#984ea3','#ff7f00','#ffd92f','#a65628','#f781bf','#17becf','#8dd3c7','#bebada','#fb8072','#80b1d3','#fdb462','#b3de69','#bc80bd'],
+ poster:['#8dcc12','#4538ca','#e41b4b','#ac4dc6','#ff7800','#ffd21f','#00968c','#0da5e7','#36bfa5','#ffcc50','#9280df','#f17c73','#7dcced','#b7d85a','#db7bbc','#537dd1'],
+ cb:['#0072b2','#e69f00','#009e73','#cc79a7','#56b4e9','#d55e00','#f0e442','#332288','#44aa99','#882255','#999933','#aa4499'],
+ pastel:['#8dd3c7','#ffffb3','#bebada','#fb8072','#80b1d3','#fdb462','#b3de69','#fccde5','#d9d9d9','#bc80bd','#ccebc5','#ffed6f'],
+ earth:['#264653','#2a9d8f','#e9c46a','#f4a261','#e76f51','#6d597a','#b56576','#84a98c','#52796f','#a47148','#bc6c25','#dda15e'],
+ blues:['#1e3a8a','#1d4ed8','#3b82f6','#60a5fa','#93c5fd','#0369a1','#0ea5e9','#38bdf8','#0f766e','#14b8a6','#2563eb','#6366f1'],
+ greens:['#14532d','#15803d','#22c55e','#4ade80','#86efac','#3f6212','#65a30d','#a3e635','#0f766e','#14b8a6','#2dd4bf','#166534'],
+ oranges:['#7c2d12','#c2410c','#ea580c','#f97316','#fb923c','#fdba74','#b45309','#d97706','#f59e0b','#fbbf24','#9a3412','#fed7aa'],
+ reds:['#7f1d1d','#b91c1c','#dc2626','#ef4444','#f87171','#fca5a5','#9f1239','#e11d48','#fb7185','#be123c','#881337','#fda4af']
+};
 function shade(a,b,t){
+ t=Math.max(0,Math.min(1,t));
  let out='#';
  for(let i=1;i<7;i+=2){let l=parseInt(a.slice(i,i+2),16),h=parseInt(b.slice(i,i+2),16);out+=Math.round(l*(1-t)+h*t).toString(16).padStart(2,'0')}
  return out
+}
+function rampStops(s){
+ const preset=s?.rampPreset;
+ let stops;
+ if(preset&&preset!=='custom'&&COLOR_RAMPS[preset]?.stops){
+  stops=COLOR_RAMPS[preset].stops.slice();
+  if(s.rampRev)stops.reverse();
+  return stops
+ }
+ if(!preset&&s?.paperStyle==='poster'&&s?.low==='#fcffef'&&s?.high==='#182f04')return ['#fcffef','#9fdc29','#182f04'];
+ if(s?.midOn&&s?.mid)return [s.low||'#f9efaf',s.mid,s.high||'#047762'];
+ return [s?.low||'#f9efaf',s?.high||'#047762']
+}
+function districtShade(s,t){
+ const stops=rampStops(s);
+ if(stops.length===1)return stops[0];
+ const x=Math.max(0,Math.min(1,t))*(stops.length-1),i=Math.min(stops.length-2,Math.floor(x));
+ return shade(stops[i],stops[i+1],x-i)
+}
+function valueToT(val,lo,hi,s){
+ if(hi===lo)return .55;
+ if(s?.centerZero&&lo<0&&hi>0)return val<=0?.5*(val-lo)/(-lo):.5+.5*val/hi;
+ return (val-lo)/(hi-lo)
+}
+function computeNumericScale(vals,s){
+ if(!vals.length)return {mode:'continuous',lo:0,hi:0,single:true,breaks:[],colors:[]};
+ const sortedVals=vals.slice().sort((a,b)=>a-b),lo=sortedVals[0],hi=sortedVals.at(-1),single=lo===hi;
+ const mode=s?.scaleMode||'continuous',steps=Math.max(3,Math.min(7,Math.round(s?.scaleSteps||5)));
+ if(single||mode==='continuous')return {mode:'continuous',lo,hi,single,breaks:single?[lo]:[lo,hi],colors:[districtShade(s,.55)]};
+ let breaks=[lo];
+ if(mode==='quantile'){
+  for(let j=1;j<steps;j++){
+   const pos=j*(sortedVals.length-1)/steps,idx=Math.floor(pos),frac=pos-idx;
+   const v=idx+1<sortedVals.length?sortedVals[idx]*(1-frac)+sortedVals[idx+1]*frac:sortedVals[idx];
+   if(v>breaks.at(-1)+1e-12&&v<hi-1e-12)breaks.push(v)
+  }
+  breaks.push(hi)
+ }else{
+  if(s?.centerZero&&lo<0&&hi>0){
+   const negBins=Math.max(1,Math.floor(steps/2)),posBins=Math.max(1,steps-negBins);
+   for(let j=1;j<negBins;j++)breaks.push(lo*(1-j/negBins));
+   breaks.push(0);
+   for(let j=1;j<posBins;j++)breaks.push(hi*(j/posBins));
+   breaks.push(hi)
+  }else{
+   for(let j=1;j<steps;j++)breaks.push(lo+(hi-lo)*j/steps);
+   breaks.push(hi)
+  }
+ }
+ const k=Math.max(1,breaks.length-1);
+ const colors=Array.from({length:k},(_,j)=>districtShade(s,k===1?.55:s?.centerZero&&lo<0&&hi>0?valueToT((breaks[j]+breaks[j+1])/2,lo,hi,s):j/(k-1)));
+ return {mode,lo,hi,single:false,breaks,colors}
+}
+function binForValue(v,info){
+ const k=info.colors.length;
+ if(k<=1)return 0;
+ for(let j=1;j<k;j++)if(v<info.breaks[j])return j-1;
+ return k-1
 }
 function categoryScale(m,s){
  const fills={},details={},groups=s.categories||[],used=new Set,legend=[];
  let missing=false;
  for(let [i,v] of Object.entries(m.S)){
- let g=groups[v.category],value=s.catValues!==false&&numeric(v.value)?v.value+s.suffix:'';
+ let g=groups[v.category],value=s.catValues!==false&&numeric(v.value)?formatValue(v.value,s):'';
  fills[i]=g?.color||'#e2e8ea';details[i]=[g?catName(g,s.catLocale):'',value].filter(Boolean).join(' · ');
  if(g)used.add(v.category);else missing=true
  }
  groups.forEach((g,i)=>{if(used.has(i))legend.push([catName(g,s.catLocale),g.color])});
  if(missing)legend.push([s.catLocale==='bn'?'অনির্ধারিত':'Unassigned','#e2e8ea']);
- return {fills,details,legend,title:s.catTitle||(s.catLocale==='bn'?'বিভাগ':'Categories')}
-}
-function districtShade(s,t){
- if(s.paperStyle==='poster'&&s.low==='#fcffef'&&s.high==='#182f04')return t<.5?shade(s.low,'#9fdc29',t*2):shade('#9fdc29',s.high,2*t-1);
- return shade(s.low,s.high,t)
+ return {fills,details,legend,title:s.catTitle||(s.catLocale==='bn'?'বিভাগ':'Categories'),isGradient:false}
 }
 function scale(m){
  if(opts(m).theme==='category')return categoryScale(m,opts(m));
- let s=opts(m),all=Object.values(m.S),vals=all.filter(v=>numeric(v.value)).map(v=>Number(v.value)),lo=Math.min(...vals),hi=Math.max(...vals),langs=new Map;
+ let s=opts(m),all=Object.values(m.S),vals=all.filter(v=>numeric(v.value)).map(v=>Number(cleanNum(v.value)));
+ const info=computeNumericScale(vals,s),dec=smartDecimals(info.hi-info.lo),langs=new Map;
  for(let v of all)if(keyFor(v.lang)&&!langs.has(keyFor(v.lang)))langs.set(keyFor(v.lang),[v.lang.trim(),v.lc||v.c]);
  let fills={},details={},none=false;
  for(let [i,v] of Object.entries(m.S)){
  let c=v.c,detail='';
  if(s.theme==='language'){let pair=langs.get(keyFor(v.lang));c=pair?.[1];detail=pair?.[0]||''}
  if(s.theme==='number'){
- c=numeric(v.value)?districtShade(s,hi===lo?.55:(Number(v.value)-lo)/(hi-lo)):null;
- if(c)detail=v.value+s.suffix
+  if(numeric(v.value)){
+   const num=Number(cleanNum(v.value));
+   c=info.single?districtShade(s,.55):info.mode==='continuous'?districtShade(s,valueToT(num,info.lo,info.hi,s)):info.colors[binForValue(num,info)];
+   detail=formatValue(v.value,s)
+  }else c=null
  }
  if(!c)none=true;
  fills[i]=c||'#e2e8ea';details[i]=detail
  }
- let legend=s.theme==='language'?[...langs.values()]:s.theme==='number'&&vals.length?
- (lo===hi?[[lo+s.suffix,districtShade(s,.55)]]:Array.from({length:5},(_,j)=>[(j===0?lo:j===4?hi:+(lo*(1-j/4)+hi*(j/4)).toPrecision(5))+s.suffix,districtShade(s,j/4)])):[];
+ let legend=[],isGradient=false,gradStops=null,gradTicks=null;
+ if(s.theme==='language')legend=[...langs.values()];
+ else if(s.theme==='number'&&vals.length){
+  if(info.single){
+   legend=[[formatNumberStr(info.lo,s,dec),districtShade(s,.55)]]
+  }else if(info.mode==='continuous'){
+   isGradient=true;
+   gradStops=Array.from({length:11},(_,j)=>districtShade(s,j/10));
+   const midVal=s.centerZero&&info.lo<0&&info.hi>0?0:(info.lo+info.hi)/2;
+   gradTicks=[formatNumberStr(info.lo,s,dec),formatNumberStr(midVal,s,dec),formatNumberStr(info.hi,s,dec)];
+   legend=Array.from({length:5},(_,j)=>[formatNumberStr(info.lo+(info.hi-info.lo)*j/4,s,dec),districtShade(s,j/4)])
+  }else{
+   legend=info.colors.map((col,j)=>[formatNumberStr(info.breaks[j],s,dec)+' – '+formatNumberStr(info.breaks[j+1],s,dec),col])
+  }
+ }
  if(none)legend.push(['No data','#e2e8ea']);
- return {fills,details,legend,title:s.theme==='language'?'Languages':s.title||'Values'}
+ return {fills,details,legend,title:s.theme==='language'?'Languages':s.title||'Values',isGradient,gradStops,gradTicks,none,info,dec}
 }
 // Largest axis-aligned text box centered at the visual pole, excluding holes.
 // Clip each boundary segment against a candidate rectangle.
@@ -1092,6 +1254,7 @@ function color(L,k){let v=m[L][k];return v.c||m.S[v.p].c}
 function layer(){
  posterControls();
  $('recolor').hidden=mapSettings().theme!=='color';
+ $('styleBtn').hidden=!['number','category'].includes(mapSettings().theme);
  colors=solo?scale({S:chartRows(),settings:mapSettings()}):scale(m);
  $('languageRow').hidden=ling!=='F'||['category','number'].includes(mapSettings().theme);$('langLabels').checked=mapSettings().show;
  if(!solo&&ling==='F'&&mapSettings().theme==='color')for(let i in m.S)colors.details[i]=m.S[i].lang||'';$('theme').value=mapSettings().theme;legend();
@@ -1139,7 +1302,10 @@ function labels(){
  if(L==='S'&&blocked.some(b=>Math.abs(p.x-b.x)<w+b.w&&Math.abs(p.y-b.y)<h+b.h))continue;
  aBoxes.push({x:p.x,y:p.y,w,h});if(L==='D')blocked.push({x:p.x,y:p.y,w,h});
  let body=layout.lines.map((line,i)=>'<tspan x="'+p.x+'" y="'+(p.y+(i-(layout.lines.length-1)/2)*1.21*sz)+'">'+esc(line)+'</tspan>').join('');
- a.push('<text text-anchor="middle" dominant-baseline="central" font-family="'+font+'" font-weight="700" font-size="'+sz+'" fill="#102e36" stroke="white" stroke-opacity=".94" stroke-width="'+sz*.19+'" paint-order="stroke">'+body+'</text>')
+ const bg=(solo||L==='S')&&colors?.fills?.[k]?colors.fills[k]:'#ffffff';
+ const darkBg=/^#[0-9a-f]{6}$/i.test(bg)&&posterInk(bg)==='#ffffff';
+ const txtFill=darkBg?'#ffffff':'#102e36',txtHalo=darkBg?'#10232b':'white',haloOp=darkBg?'.72':'.94';
+ a.push('<text text-anchor="middle" dominant-baseline="central" font-family="'+font+'" font-weight="700" font-size="'+sz+'" fill="'+txtFill+'" stroke="'+txtHalo+'" stroke-opacity="'+haloOp+'" stroke-width="'+sz*(darkBg?.16:.19)+'" paint-order="stroke">'+body+'</text>')
  }
  }
  labelBoxes=aBoxes;scheduleLocal();$('labels').innerHTML=a.join('');$('hide').disabled=!a.length
@@ -1315,11 +1481,25 @@ function legend(){
  masthead();
  let box=$('keyBox');
  box.hidden=colors.legend.length===0;
- box.innerHTML='<summary>'+esc(colors.title)+'</summary>'+colors.legend.map(([s,c])=>'<div class="row"><i class="swatch" style="background:'+c+'"></i>'+esc(s)+'</div>').join('')
+ if(colors.isGradient&&colors.gradStops){
+  const grad='linear-gradient(to right,'+colors.gradStops.join(',')+')';
+  box.innerHTML='<summary>'+esc(colors.title)+'</summary><div class="gradBar" style="background:'+grad+'"></div><div class="gradTicks">'+colors.gradTicks.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>'+(colors.none?'<div class="row"><i class="swatch" style="background:#e2e8ea"></i>No data</div>':'')
+ }else{
+  box.innerHTML='<summary>'+esc(colors.title)+'</summary>'+colors.legend.map(([s,c])=>'<div class="row"><i class="swatch" style="background:'+c+'"></i><span>'+esc(s)+'</span></div>').join('')
+ }
 }
 function reportLegend(doc,w,h){
  if(!colors.legend.length)return;
  let [x,y,vw,vh]=doc.getAttribute('viewBox').split(' ').map(Number);
+ if(colors.isGradient&&colors.gradStops){
+  let fs=vw/Math.max(58,measure(colors.title)+6),barW=Math.min(vw*0.62,fs*24),barH=fs*0.95,ext=fs*5.1;
+  let stops=colors.gradStops.map((c,i)=>'<stop offset="'+(i*10)+'%" stop-color="'+c+'"/>').join('');
+  let noData=colors.none?'<rect x="'+(fs+barW+fs*1.8)+'" y="'+(fs*1.95)+'" width="'+fs+'" height="'+barH+'" fill="#e2e8ea" stroke="#99adb2" stroke-width="'+(fs*.06)+'" rx="'+(fs*.12)+'"/><text x="'+(fs+barW+fs*3.2)+'" y="'+(fs*1.95+barH*.82)+'">No data</text>':'';
+  doc.setAttribute('viewBox',[x,y,vw,vh+ext].join(' '));
+  doc.setAttribute('height',Math.round(h*(1+ext/vh)));
+  doc.insertAdjacentHTML('beforeend','<g transform="translate('+x+' '+(y+vh)+')" font-family="'+font+'" font-size="'+fs+'" fill="#173942"><defs><linearGradient id="expGrad" x1="0" x2="1">'+stops+'</linearGradient></defs><rect width="'+vw+'" height="'+ext+'" fill="#fff"/><text x="'+fs+'" y="'+(fs*1.4)+'" font-weight="700">'+esc(colors.title)+'</text><rect x="'+fs+'" y="'+(fs*1.95)+'" width="'+barW+'" height="'+barH+'" fill="url(#expGrad)" stroke="#34525d" stroke-opacity=".3" stroke-width="'+(fs*.06)+'" rx="'+(fs*.15)+'"/><text x="'+fs+'" y="'+(fs*4.15)+'" text-anchor="start">'+esc(colors.gradTicks[0])+'</text><text x="'+(fs+barW/2)+'" y="'+(fs*4.15)+'" text-anchor="middle">'+esc(colors.gradTicks[1])+'</text><text x="'+(fs+barW)+'" y="'+(fs*4.15)+'" text-anchor="end">'+esc(colors.gradTicks[2])+'</text>'+noData+'</g>');
+  return
+ }
  let fs=vw/Math.max(64,measure(colors.title)+3,...colors.legend.map(([s])=>measure(s)+6)),step=fs*1.65,dx=fs,dy=step*2,items='';
  for(let [name,c] of colors.legend){
  let width=fs*(measure(name)+3.2);
@@ -1358,30 +1538,41 @@ function refreshCats(remap){
 function appendCat(g,old=-1){
  if($('catRows').children.length>=60){$('catError').textContent='Use up to 60 categories.';return}
  const el=document.createElement('div');el.className='catEdit';el.dataset.original=old;
- el.innerHTML='<input aria-label="Category color" type="color" value="'+(g?.color||districtPalette()[editorCount%districtPalette().length])+'"><input maxlength="48" aria-label="English category" placeholder="English name" value="'+esc(g?.en||'')+'"><input maxlength="48" aria-label="Bengali category" placeholder="বাংলা নাম" value="'+esc(g?.bn||'')+'"><button aria-label="Remove category" title="Remove category">×</button>';
- el.querySelector('button').onclick=()=>el.remove();$('catRows').append(el);editorCount++;
+ el.innerHTML='<input aria-label="Category color" type="color" value="'+(g?.color||districtPalette()[editorCount%districtPalette().length])+'"><input maxlength="48" aria-label="English category" placeholder="English name" value="'+esc(g?.en||'')+'"><input maxlength="48" aria-label="Bengali category" placeholder="বাংলা নাম" value="'+esc(g?.bn||'')+'"><button type="button" class="catUp" aria-label="Move up" title="Move up">↑</button><button type="button" class="catDown" aria-label="Move down" title="Move down">↓</button><button type="button" class="catDel" aria-label="Remove category" title="Remove category">×</button>';
+ el.querySelector('.catUp').onclick=()=>{if(el.previousElementSibling)el.parentNode.insertBefore(el,el.previousElementSibling)};
+ el.querySelector('.catDown').onclick=()=>{if(el.nextElementSibling)el.parentNode.insertBefore(el.nextElementSibling,el)};
+ el.querySelector('.catDel').onclick=()=>el.remove();$('catRows').append(el);editorCount++;
  if(!g)el.querySelectorAll('input')[1].focus()
 }
 function editCats(add){
  $('catRows').innerHTML='';$('catError').textContent='';editorCount=0;$('catBox').showModal();
  draftCats.forEach((g,i)=>appendCat(g,i));if(add||!draftCats.length)appendCat()
 }
+$('catApplyPal').onclick=()=>{
+ const pal=CAT_PALETTES[$('catPalettePick').value]||CAT_PALETTES.vibrant;
+ [...$('catRows').children].forEach((r,i)=>{r.querySelector('input[type=color]').value=pal[i%pal.length]})
+};
 $('addCat').onclick=()=>editCats(true);$('manageCat').onclick=()=>editCats(false);$('catPlus').onclick=()=>appendCat();
 $('catCancel').onclick=()=>$('catBox').close();
 $('catDone').onclick=()=>{
  let next=[],remap=new Map;
  for(let r of $('catRows').children){
  let [color,en,bn]=[...r.querySelectorAll('input')].map(e=>e.value.trim());
- if(+r.dataset.original>=0)remap.set(+r.dataset.original,next.length);
- next.push({color,en,bn})
+ const orig=+r.dataset.original;
+ if(!en&&!bn){
+  if(orig<0)continue;
+  $('catError').textContent='Give each category a unique name in at least one language (or remove it with ×).';return
+ }
+ if(orig>=0)remap.set(orig,next.length);
+ next.push({color:normalizeHex(color)||color,en,bn})
  }
  if(!validCats(next)){$('catError').textContent='Give each category a unique name in at least one language.';return}
  draftCats=next;refreshCats(remap);$('catBox').close();
- $('dataError').textContent='Choose a category for each territory. Unassigned territories appear gray.'
+ updateDataStatus()
 };
 $('catLocale').onchange=()=>{refreshCats();if(solo)$('paperLanguage').value=$('catLocale').value};
 $('paperStyle').onchange=updatePosterFields;
-$('dataRows').onchange=e=>{if(e.target.className==='catSelect')catSwatch(e.target.closest('tr'))};
+$('dataRows').onchange=e=>{if(e.target.className==='catSelect'){catSwatch(e.target.closest('tr'));updateDataStatus()}};
 const posterPalette=['#8dcc12','#4538ca','#e41b4b','#ac4dc6','#ff7800','#ffd21f','#00968c','#0da5e7',...atlasColors];
 function posterEligible(){return !!solo&&['number','category'].includes(mapSettings().theme)}
 function posterActive(){return posterEligible()&&mapSettings().paperStyle!=='map'}
@@ -1456,12 +1647,22 @@ function provincePoster(){
    legendH=nRows*dy
   }
  }else{
-  const vals=Object.values(rows).filter(v=>numeric(v.value)).map(v=>Number(v.value));
-  let lo=Math.min(...vals),hi=Math.max(...vals),one=lo===hi,nodata=vals.length<ids.length;
+  const vals=Object.values(rows).filter(v=>numeric(v.value)).map(v=>Number(cleanNum(v.value)));
+  const info=computeNumericScale(vals,s),dec=smartDecimals(info.hi-info.lo),nodata=vals.length<ids.length;
   let span=nodata?595:824;
   if(vals.length){
-   legend+='<defs><linearGradient id="provinceGradient"><stop stop-color="'+s.low+'"/><stop offset="0.5" stop-color="'+districtShade(s,.5)+'"/><stop offset="1" stop-color="'+s.high+'"/></linearGradient></defs><rect width="'+span+'" height="16" fill="'+(one?districtShade(s,.55):'url(#provinceGradient)')+'"/>';
-   (one?[lo]:[lo,+(lo/2+hi/2).toPrecision(5),hi]).forEach((v,i)=>legend+=textAt(i*span/2,37,v+s.suffix,14,span*.31,550,'#344249',['start','middle','end'][i]))
+   if(info.single){
+    legend+='<rect width="'+span+'" height="16" fill="'+districtShade(s,.55)+'" rx="2"/>'+textAt(0,37,formatNumberStr(info.lo,s,dec),14,span*.5,550,'#344249','start')
+   }else if(info.mode==='continuous'){
+    const stops=Array.from({length:11},(_,j)=>'<stop offset="'+(j*10)+'%" stop-color="'+districtShade(s,j/10)+'"/>').join('');
+    const midVal=s.centerZero&&info.lo<0&&info.hi>0?0:(info.lo+info.hi)/2;
+    legend+='<defs><linearGradient id="provinceGradient">'+stops+'</linearGradient></defs><rect width="'+span+'" height="16" fill="url(#provinceGradient)" stroke="#223442" stroke-opacity=".22" stroke-width=".7"/>';
+    [info.lo,midVal,info.hi].forEach((v,i)=>legend+=textAt(i*span/2,37,formatNumberStr(v,s,dec),14,span*.32,550,'#344249',['start','middle','end'][i]))
+   }else{
+    const k=info.colors.length,bw=span/k;
+    info.colors.forEach((col,j)=>legend+='<rect x="'+(j*bw)+'" width="'+bw+'" height="16" fill="'+col+'" stroke="#223442" stroke-opacity=".25" stroke-width=".6"/>');
+    info.breaks.forEach((b,j)=>legend+=textAt(j*bw,37,formatNumberStr(b,s,dec),13,Math.max(36,bw*.92),550,'#344249',j===0?'start':j===k?'end':'middle'))
+   }
   }
   if(nodata){
    const x=vals.length?646:0;
@@ -1522,7 +1723,7 @@ function provincePoster(){
   if(!names&&!pin)continue;
   const p=pole(shape),x=ox+p.x*k,y=oy+p.y*k;
   const category=cat&&s.show&&s.categories?.[r.category]?catName(s.categories[r.category],s.catLocale):'';
-  const value=s.show&&numeric(r.value)&&(!cat||s.catValues!==false)?r.value+s.suffix:'';
+  const value=s.show&&numeric(r.value)&&(!cat||s.catValues!==false)?formatValue(r.value,s):'';
   const count=s.show&&!cat&&r.count?'('+r.count+')':'';
   let best;
   const title=m.D[i].n,words=title.split(/\s+/),variants=[[title]];
@@ -1596,17 +1797,106 @@ $('paperEdit').onclick=()=>{$('posterDialog').close();showData(null,mapSettings(
 $('paperZoom').onclick=()=>{$('paperZoom').textContent=$('posterPage').classList.toggle('large')?'Fit page':'Zoom in'};
 $('paperSvg').onclick=()=>{$('posterDialog').close();imageFile(false,true)};
 $('paperPng').onclick=()=>{$('posterDialog').close();imageFile(true,true)};
+let draftTitles={num:'',cat:'',numCap:'',catCap:''},lastDataStyle='number',draftRampRev=false;
+function populateRampPresets(){
+ const sel=$('rampPreset');if(sel.options.length)return;
+ sel.innerHTML=Object.entries(COLOR_RAMPS).map(([k,v])=>'<option value="'+k+'">'+esc(v.name)+'</option>').join('')
+}
+function inferRampPreset(s){
+ if(s.rampPreset&&COLOR_RAMPS[s.rampPreset])return s.rampPreset;
+ if(s.paperStyle==='poster'&&s.low==='#fcffef'&&s.high==='#182f04')return 'poster';
+ const low=normalizeHex(s.low),high=normalizeHex(s.high),mid=s.midOn?normalizeHex(s.mid):'';
+ for(const [k,v] of Object.entries(COLOR_RAMPS)){
+  if(!v.stops)continue;
+  if(v.stops.length===2&&!mid&&v.stops[0]===low&&v.stops[1]===high)return k;
+  if(v.stops.length===3&&mid&&v.stops[0]===low&&v.stops[1]===mid&&v.stops[2]===high)return k
+ }
+ return 'custom'
+}
+function readRampDraft(){
+ return {
+  rampPreset:$('rampPreset').value||'custom',
+  rampRev:draftRampRev,
+  low:$('low').value,
+  mid:$('mid').value,
+  midOn:$('midOn').checked,
+  high:$('high').value,
+  scaleMode:$('scaleMode').value||'continuous',
+  scaleSteps:+$('scaleSteps').value||5,
+  centerZero:$('centerZero').checked,
+  prefix:$('prefix').value,
+  suffix:$('suffix').value,
+  numFmt:$('numFmt').value||'plain'
+ }
+}
+function draftNumbers(){
+ const out=[];
+ for(const r of dataList()){
+  const a=stripAffixes(r.querySelector('.value').value);
+  if(a.value&&numeric(a.value))out.push(Number(a.value))
+ }
+ return out
+}
+function updateQuickSymbols(){
+ const p=$('prefix').value;
+ $('quickDollar').classList.toggle('on',p==='$');
+ $('quickRupee').classList.toggle('on',p==='₹')
+}
+function renderRampPreview(){
+ updateQuickSymbols();
+ const cfg=readRampDraft(),vals=draftNumbers();
+ const hasNegPos=vals.length>=2&&Math.min(...vals)<0&&Math.max(...vals)>0;
+ $('scaleSteps').hidden=cfg.scaleMode==='continuous';
+ $('mid').disabled=!cfg.midOn;
+ $('zeroWrap').hidden=!(hasNegPos||(cfg.centerZero&&vals.length>0));
+ const bar=$('rampBar'),ticks=$('rampTicks');
+ if(cfg.scaleMode==='continuous'){
+  const stops=Array.from({length:11},(_,j)=>districtShade(cfg,j/10));
+  bar.innerHTML='';bar.style.background='linear-gradient(to right,'+stops.join(',')+')'
+ }else{
+  bar.style.background='none';
+  const info=vals.length?computeNumericScale(vals,cfg):{colors:Array.from({length:cfg.scaleSteps},(_,j)=>districtShade(cfg,j/(cfg.scaleSteps-1)))};
+  bar.innerHTML=info.colors.map(c=>'<i style="background:'+c+'"></i>').join('')
+ }
+ if(vals.length){
+  const info=computeNumericScale(vals,cfg),dec=smartDecimals(info.hi-info.lo);
+  if(info.single)ticks.innerHTML='<span>'+esc(formatNumberStr(info.lo,cfg,dec))+'</span>';
+  else if(cfg.scaleMode==='continuous'){
+   const midVal=cfg.centerZero&&info.lo<0&&info.hi>0?0:(info.lo+info.hi)/2;
+   ticks.innerHTML='<span>'+esc(formatNumberStr(info.lo,cfg,dec))+'</span><span>'+esc(formatNumberStr(midVal,cfg,dec))+'</span><span>'+esc(formatNumberStr(info.hi,cfg,dec))+'</span>'
+  }else{
+   ticks.innerHTML=info.breaks.map(b=>'<span>'+esc(formatNumberStr(b,cfg,dec))+'</span>').join('')
+  }
+ }else{
+  const lo=cfg.centerZero?-100:0,mid=cfg.centerZero?0:5000,hi=cfg.centerZero?100:10000;
+  ticks.innerHTML='<span>'+esc(formatNumberStr(lo,cfg,0))+'</span><span>'+esc(formatNumberStr(mid,cfg,0))+'</span><span>'+esc(formatNumberStr(hi,cfg,0))+'</span>'
+ }
+}
+function updateDataStatus(){
+ const rows=dataList();
+ if(!rows.length){$('dataError').textContent='';return}
+ if(categoryMode()){
+  const assigned=rows.filter(r=>+r.querySelector('.catSelect').value>=0).length;
+  const unassigned=rows.length-assigned;
+  $('dataError').textContent=!draftCats.length?'Click + Category (or Use languages) to create categories.':assigned+' assigned · '+unassigned+' unassigned (gray). Values are optional.'
+ }else{
+  const filled=rows.filter(r=>{const a=stripAffixes(r.querySelector('.value').value);return a.value&&numeric(a.value)}).length;
+  $('dataError').textContent=filled+' of '+rows.length+' filled · Blank values appear gray.'
+ }
+}
 function updateDataStyle(){
  updatePosterFields();
  const cats=categoryMode(),numericMode=$('dataStyle').value==='number';
- $('dataBox').classList.toggle('cats',cats);$('catTools').hidden=!cats;$('ramp').hidden=!cats&&!numericMode;$('colorRange').hidden=cats;
- $('metric').placeholder=cats?'Legend title, e.g. Leading crop':'Measure, e.g. literacy';
- $('dataHint').textContent=cats?'Create categories, assign colors and select one per territory. CSV accepts Province, Category and an optional Value.':'Enter one value per territory or import a CSV with Province and Value. Recheck the values after editing boundaries.';
- if(solo)$('dataHint').textContent=cats?'Assign one category per district or split unit. Import District, Category and optional Value columns.':'Enter a value per district or split unit. Download a template for the current boundaries.';
- $('dataError').textContent=cats?'Unassigned territories appear gray. Values are optional.':'Blank values appear gray.'
+ $('dataBox').classList.toggle('cats',cats);$('catTools').hidden=!cats;$('ramp').hidden=!cats&&!numericMode;$('colorRange').hidden=!numericMode;
+ $('metric').placeholder=cats?'Legend title, e.g. Leading crop':'Measure, e.g. GDP per capita';
+ $('dataHint').textContent=cats?'Create categories, choose colors and pick one per territory. CSV accepts Province, Category and an optional Value.':'Enter one value per territory (commas allowed) or import a CSV. Use Prefix ($) for per capita maps and pick any color shading below.';
+ if(solo)$('dataHint').textContent=cats?'Assign one category per district or split unit. Import District, Category and optional Value columns.':'Enter a value per district or split unit. Use Prefix ($) for per capita maps and choose any shading ramp below.';
+ if(numericMode)renderRampPreview();
+ updateDataStatus()
 }
 
 function showData(id,preferred){
+ populateRampPresets();
  scopeSheet=chartRows();
  $('dtTitle').textContent=solo?regionName()+' · District data':'Create a data map';
  $('applyData').textContent=solo?'Apply district data':'Apply province data';
@@ -1615,26 +1905,64 @@ function showData(id,preferred){
  $('dataSearch').setAttribute('aria-label',$('dataSearch').placeholder);
  let s=mapSettings();
  $('dataStyle').value=preferred||(s.theme==='color'?'number':s.theme);
+ lastDataStyle=$('dataStyle').value;
  draftCats=(s.categories||[]).map(g=>({...g}));$('catLocale').value=s.catLocale||'en';$('catValues').checked=s.catValues!==false;
  $('showData').checked=s.theme==='color'?true:s.show;
- for(let v of ['low','high','suffix'])$(v).value=s[v];$('metric').value=categoryMode()?s.catTitle||'':s.title;for(let v of ['headline','creator','source'])$(v).value=s[v]||'';
+ draftTitles={num:s.title||'',cat:s.catTitle||'',numCap:s.totalCaption||'',catCap:s.catCaption||''};
+ $('prefix').value=s.prefix||'';$('suffix').value=s.suffix||'';$('numFmt').value=s.numFmt||'plain';
+ $('low').value=s.low||'#f9efaf';$('high').value=s.high||'#047762';
+ $('midOn').checked=!!s.midOn;$('mid').value=s.mid||'#ffffff';$('mid').disabled=!s.midOn;
+ draftRampRev=!!s.rampRev;
+ const preset=inferRampPreset(s);
+ if(solo&&!s.paperStyle&&s.low==='#f9efaf'&&s.high==='#047762'&&!s.rampPreset){
+  $('rampPreset').value='poster';$('low').value='#fcffef';$('high').value='#182f04';$('midOn').checked=true;$('mid').value='#9fdc29'
+ }else{
+  $('rampPreset').value=preset;
+  if(preset!=='custom'&&COLOR_RAMPS[preset]?.stops){
+   const st=COLOR_RAMPS[preset].stops.slice();if(draftRampRev)st.reverse();
+   $('low').value=st[0];$('high').value=st.at(-1);
+   if(st.length>=3){$('midOn').checked=true;$('mid').value=st[Math.floor(st.length/2)]}else{$('midOn').checked=false}
+  }
+ }
+ $('scaleMode').value=s.scaleMode||'continuous';$('scaleSteps').value=String(s.scaleSteps||5);$('centerZero').checked=!!s.centerZero;
+ $('metric').value=categoryMode()?draftTitles.cat:draftTitles.num;
+ for(let v of ['headline','creator','source'])$(v).value=s[v]||'';
  if(solo){
   $('paperStyle').value=s.paperStyle||'poster';$('paperLanguage').value=s.paperLanguage||s.catLocale||'en';$('paperLogo').checked=s.paperLogo!==false;
-  $('paperCaption').value=(categoryMode()?s.catCaption:s.totalCaption)||'';
+  $('paperCaption').value=categoryMode()?draftTitles.catCap:draftTitles.numCap;
   for(const id of ['paperFigure','paperCount','paperNote'])$(id).value=s[id]||'';
-  if(s.creator===undefined)$('creator').value='@IndianGeostrat';
-  if(!s.paperStyle&&s.low==='#f9efaf'&&s.high==='#047762'){$('low').value='#fcffef';$('high').value='#182f04'}
+  if(s.creator===undefined)$('creator').value='@IndianGeostrat'
  }
  $('dataSearch').value='';
  let totals={};for(let d of Object.values(m.D))totals[d.p]=(totals[d.p]||0)+1;
  $('dataRows').innerHTML=(solo?scopeIds():sorted('S')).map(k=>{
  let v=scopeSheet[k],n=esc(v.n);
- return '<tr data-key="'+k+'"><td>'+n+'<small>'+(solo?esc(m.D[k].origin||regionName()):totals[k]+' district'+(totals[k]===1?'':'s'))+'</small></td><td class="catCol"><div class="catPick"><i class="chip"></i><select aria-label="Category for ' +n+ '" class="catSelect"></select></div></td><td class="langCol"><input class="group" maxlength="48" aria-label="Language for '+n+'" value="'+esc(v.lang||'')+'"></td><td class="langCol"><input class="tint" type="color" aria-label="Language color for '+n+'" value="'+(v.lc||v.c)+'"></td><td><input class="value" inputmode="decimal" maxlength="28" aria-label="Value for '+n+'" value="'+esc(v.value||'')+'"></td><td class="extraCount"><input class="paperAmount" maxlength="32" aria-label="Count for '+n+'" value="'+esc(v.count||'')+'"></td></tr>'
+ return '<tr data-key="'+k+'"><td>'+n+'<small>'+(solo?esc(m.D[k].origin||regionName()):totals[k]+' district'+(totals[k]===1?'':'s'))+'</small></td><td class="catCol"><div class="catPick"><i class="chip"></i><select aria-label="Category for ' +n+ '" class="catSelect"></select></div></td><td class="langCol"><input class="group" maxlength="48" aria-label="Language for '+n+'" value="'+esc(v.lang||'')+'"></td><td class="langCol"><input class="tint" type="color" aria-label="Language color for '+n+'" value="'+(v.lc||v.c)+'"></td><td><input class="value" inputmode="decimal" maxlength="32" aria-label="Value for '+n+'" value="'+esc(v.value||'')+'"></td><td class="extraCount"><input class="paperAmount" maxlength="32" aria-label="Count for '+n+'" value="'+esc(v.count||'')+'"></td></tr>'
  }).join('');
  refreshCats();updateDataStyle();
  $('dataBox').showModal();$('gridWrap').scrollTop=0;
  if(id){let r=$('dataRows').querySelector('tr[data-key="'+id+'"]');r.scrollIntoView({block:'center'});r.querySelector(categoryMode()?'.catSelect':$('dataStyle').value==='number'?'.value':'.group').focus()}
 }
+$('styleBtn').onclick=()=>showData(null,mapSettings().theme);
+$('quickDollar').onclick=()=>{$('prefix').value=$('prefix').value==='$'?'':'$';if($('prefix').value==='$'&&$('numFmt').value==='plain')$('numFmt').value='intl';renderRampPreview()};
+$('quickRupee').onclick=()=>{$('prefix').value=$('prefix').value==='₹'?'':'₹';if($('prefix').value==='₹'&&$('numFmt').value==='plain')$('numFmt').value='in';renderRampPreview()};
+$('prefix').oninput=$('suffix').oninput=$('numFmt').onchange=$('scaleMode').onchange=$('scaleSteps').onchange=$('centerZero').onchange=renderRampPreview;
+$('rampPreset').onchange=()=>{
+ const k=$('rampPreset').value;draftRampRev=false;
+ if(k!=='custom'&&COLOR_RAMPS[k]?.stops){
+  const st=COLOR_RAMPS[k].stops;
+  $('low').value=st[0];$('high').value=st.at(-1);
+  if(st.length>=3){$('midOn').checked=true;$('mid').value=st[Math.floor(st.length/2)]}else{$('midOn').checked=false}
+  if(['rdylgn','rdbu'].includes(k)){const vs=draftNumbers();if(vs.length>=2&&Math.min(...vs)<0&&Math.max(...vs)>0)$('centerZero').checked=true}
+ }
+ renderRampPreview()
+};
+$('rampReverse').onclick=()=>{
+ const tmp=$('low').value;$('low').value=$('high').value;$('high').value=tmp;
+ if($('rampPreset').value!=='custom')draftRampRev=!draftRampRev;
+ renderRampPreview()
+};
+$('low').oninput=$('mid').oninput=$('high').oninput=$('midOn').onchange=()=>{$('rampPreset').value='custom';draftRampRev=false;renderRampPreview()};
 function readTable(src,raw=false){
  src=src.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
  let line=src.split('\n')[0],sep=line.includes('\t')?'\t':line.includes(';')?';':',';
@@ -1653,37 +1981,51 @@ function readTable(src,raw=false){
  return rows
 }
 function tableUpdates(src,states){
- let idx=new Map,out=new Map;
+ let idx=new Map,out=new Map,prefixes=new Set,suffixes=new Set;
  const norm=v=>keyFor(v).replace(/[–—]/g,'-');
  for(const [id,v] of Object.entries(states)){
  let k=norm(v.n);idx.set(k,idx.has(k)?null:id)
  }
- for(let row of readTable(src)){
+ for(let rawRow of readTable(src)){
+ let row=rawRow.slice();while(row.length>2&&row.at(-1)==='')row.pop();
  let [name,raw]=row,id=idx.get(norm(name));
  if(row.length!==2&&!(solo&&row.length===3))throw Error('Use a name, a value and optionally a district count.');
  if(!id||out.has(id))throw Error('Unknown or duplicate territory “'+name.slice(0,72)+'”. Check the CSV template.');
- let value=raw.replace(/[০-৯]/g,c=>String(c.charCodeAt(0)-2534));
- if(value.length>28||value&&!numeric(value))throw Error('Use a number without units for '+name+'.');
+ const parsed=stripAffixes(raw);
+ let value=parsed.value;
+ if(value.length>28||value&&!numeric(value))throw Error('Use a number for '+name+'.');
+ if(parsed.prefix)prefixes.add(parsed.prefix);
+ if(parsed.suffix)suffixes.add(parsed.suffix);
  if(solo&&row.length===3&&row[2].length>32)throw Error('Count is too long for '+name);
  out.set(id,solo?{value,count:row[2]}:value)
  }
+ out.prefix=prefixes.size===1?[...prefixes][0]:'';
+ out.suffix=suffixes.size===1?[...suffixes][0]:'';
  return out
 }
 function catTable(src,states,existing){
  let rows=readTable(src,true),header=rows[0].map(keyFor);
  let hasHeader=/^(province|region|state|district|unit|জেলা|প্রদেশ)$/.test(header[0]);
  if(hasHeader)rows.shift();
- let col=hasHeader?header.findIndex(s=>/^(category|group|বিভাগ|শ্রেণি)$/.test(s)):1;
+ let col=hasHeader?header.findIndex(s=>/^(category|categories|category_en|group|বিভাগ|শ্রেণি)$/.test(s)):1;
  if(col<1||col>2||!rows.length)throw Error('Use territory name, category and value columns.');
- let val=hasHeader?header.findIndex(x=>/^(value|মান|number)$/i.test(x)):2,bnCol=hasHeader?header.indexOf('category_bn'):-1,cCol=hasHeader?header.indexOf('color'):-1;
- let cats=existing.map(g=>({...g})),updates=new Map,idx=new Map,seen=new Map;
+ let val=hasHeader?header.findIndex(x=>/^(value|values|amount|gdp|মান|number)$/i.test(x)):2;
+ let bnCol=hasHeader?header.indexOf('category_bn'):-1,cCol=hasHeader?header.indexOf('color'):-1,cntCol=hasHeader?header.indexOf('count'):-1;
+ let cats=existing.map(g=>({...g})),updates=new Map,idx=new Map,seen=new Map,prefixes=new Set,suffixes=new Set;
  const norm=v=>keyFor(v).replace(/[–—]/g,'-');
  for(let [i,d] of Object.entries(states)){let name=norm(d.n);idx.set(name,idx.has(name)?null:i)}
- for(let row of rows){
+ for(let rawRow of rows){
+ let row=rawRow.slice();while(row.length>2&&row.at(-1)==='')row.pop();
  let id=idx.get(norm(row[0]));
- if(!id||updates.has(id)||row.length<2||row.length>5)throw Error('Check the name and columns for '+row[0].slice(0,72)+'.');
- let en=row[col]||'',bn=row[bnCol]||'',color=row[cCol]||'',raw=row[val],value=raw?.replace(/[০-৯]/g,c=>String(c.charCodeAt(0)-2534));
+ if(!id||updates.has(id)||row.length<2||row.length>6)throw Error('Check the name and columns for '+row[0].slice(0,72)+'.');
+ let en=row[col]||'',bn=bnCol>=0?row[bnCol]||'':'',rawColor=cCol>=0?row[cCol]||'':'',color=normalizeHex(rawColor);
+ if(rawColor&&!color)throw Error('Use a hex color such as #36bfa5 for '+(en||bn||row[0])+'.');
+ let raw=val>=0?row[val]:undefined,parsed=stripAffixes(raw),value=raw===undefined?undefined:parsed.value;
  if(value&&(value.length>28||!numeric(value)))throw Error('Check the number for '+row[0]+'.');
+ if(parsed.prefix)prefixes.add(parsed.prefix);
+ if(parsed.suffix)suffixes.add(parsed.suffix);
+ let count=solo&&cntCol>=0?row[cntCol]:undefined;
+ if(count&&count.length>32)throw Error('Count is too long for '+row[0]+'.');
  let category=-1;
  if(en||bn){
  let k=keyFor(en||bn);category=cats.findIndex(g=>[keyFor(g.en),keyFor(g.bn)].includes(k));
@@ -1692,10 +2034,10 @@ function catTable(src,states,existing){
  if(seen.has(category)&&((color&&color!==g.color)||(bn&&bn!==g.bn)))throw Error('Conflicting category settings for '+(en||bn)+'.');
  if(color)g.color=color;if(bn)g.bn=bn;seen.set(category,true)
  }
- updates.set(id,{category,value})
+ updates.set(id,{category,value,count})
  }
  if(!validCats(cats))throw Error('Use up to 60 unique categories, names up to 48 characters and hex colors such as #36bfa5.');
- return {cats,updates}
+ return {cats,updates,prefix:prefixes.size===1?[...prefixes][0]:'',suffix:suffixes.size===1?[...suffixes][0]:''}
 }
 function csvCell(s){
  return '"'+(/^[=+@-]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"'
@@ -1703,7 +2045,7 @@ function csvCell(s){
 $('sheetSave').onclick=()=>{
  let cat=categoryMode(),lines=[(solo?'District':'Province')+(cat?',Category,Value,Category_bn,Color':solo?',Value,Count':',Value')];
  for(let r of dataList()){
- let n=scopeSheet[r.dataset.key].n,v=r.querySelector('.value').value.trim().replace(/[০-৯]/g,c=>String(c.charCodeAt(0)-2534));
+ let n=scopeSheet[r.dataset.key].n,v=stripAffixes(r.querySelector('.value').value).value;
  let g=draftCats[+r.querySelector('.catSelect').value],val=numeric(v)?v:'';
  lines.push(cat?[csvCell(n),csvCell(g?.en||''),val,csvCell(g?.bn||''),g?.color||''].join(','):csvCell(n)+','+val+(solo?','+csvCell(r.querySelector('.paperAmount').value.trim()):''))
  }
@@ -1714,32 +2056,47 @@ $('csvFile').onchange=async e=>{
  let f=e.target.files[0];e.target.value='';if(!f)return;
  try{
  if(f.size>500000)throw Error('Use a CSV or TSV up to 500 KB.');
- const src=await f.text(),head=readTable(src,true)[0];
- const cat=head.some(x=>/^(category|group|বিভাগ|শ্রেণি)$/i.test(x))||(categoryMode()&&!/^(value|মান)$/i.test(head[1]));
- let count=0;
+ const src=await f.text(),allRows=readTable(src,true),head=allRows[0];
+ const hasCatHead=head.some(x=>/^(category|categories|category_en|group|বিভাগ|শ্রেণি)$/i.test(x));
+ const hasValHead=head.some(x=>/^(value|values|amount|gdp|মান|number)$/i.test(x));
+ const sampleIsNum=allRows.slice(1,8).some(r=>r[1]&&numeric(stripAffixes(r[1]).value));
+ const cat=hasCatHead||(!hasValHead&&!sampleIsNum&&categoryMode());
+ let count=0,detectedPrefix='',detectedSuffix='';
  if(cat){
- let {cats,updates}=catTable(src,scopeSheet,draftCats);draftCats=cats;refreshCats();count=updates.size;
+ let res=catTable(src,scopeSheet,draftCats);draftCats=res.cats;refreshCats();count=res.updates.size;detectedPrefix=res.prefix;detectedSuffix=res.suffix;
  for(let r of dataList()){
- let item=updates.get(r.dataset.key);if(!item)continue;
+ let item=res.updates.get(r.dataset.key);if(!item)continue;
  r.querySelector('.catSelect').value=String(item.category);catSwatch(r);
- if(item.value!==undefined)r.querySelector('.value').value=item.value
+ if(item.value!==undefined)r.querySelector('.value').value=item.value;
+ if(solo&&item.count!==undefined)r.querySelector('.paperAmount').value=item.count
  }
  }else{
- const items=tableUpdates(src,scopeSheet);count=items.size;
+ const items=tableUpdates(src,scopeSheet);count=items.size;detectedPrefix=items.prefix;detectedSuffix=items.suffix;
  for(let r of dataList())if(items.has(r.dataset.key)){
   let value=items.get(r.dataset.key);r.querySelector('.value').value=solo?value.value:value;
   if(solo&&value.count!==undefined)r.querySelector('.paperAmount').value=value.count
  }
  }
- $('dataStyle').value=cat?'category':'number';updateDataStyle();
- $('dataError').textContent=count+' rows imported. Apply to update the map.'
+ if(detectedPrefix&&!$('prefix').value){$('prefix').value=detectedPrefix;if(isCurrencyPrefix(detectedPrefix)&&$('numFmt').value==='plain')$('numFmt').value=detectedPrefix==='₹'?'in':'intl'}
+ if(detectedSuffix&&!$('suffix').value)$('suffix').value=detectedSuffix;
+ $('dataStyle').value=cat?'category':'number';lastDataStyle=$('dataStyle').value;updateDataStyle();
+ $('dataError').textContent=count+' rows imported'+(detectedPrefix?' (prefix '+detectedPrefix+')':'')+'. Apply to update the map.'
  }catch(err){$('dataError').textContent=err.message}
 };
 
 function dataList(){return [...$('dataRows').rows]}
-$('dataStyle').onchange=()=>{if(solo)$('paperCaption').value=(categoryMode()?mapSettings().catCaption:mapSettings().totalCaption)||'';$('metric').value=categoryMode()?mapSettings().catTitle||'':mapSettings().title;updateDataStyle()};
+$('dataStyle').onchange=()=>{
+ if(lastDataStyle==='category'){draftTitles.cat=$('metric').value;if(solo)draftTitles.catCap=$('paperCaption').value}
+ else if(lastDataStyle==='number'){draftTitles.num=$('metric').value;if(solo)draftTitles.numCap=$('paperCaption').value}
+ lastDataStyle=$('dataStyle').value;
+ if(solo)$('paperCaption').value=categoryMode()?draftTitles.catCap:draftTitles.numCap;
+ $('metric').value=categoryMode()?draftTitles.cat:draftTitles.num;
+ updateDataStyle()
+};
 $('dataSearch').oninput=()=>{for(let row of dataList())row.hidden=!keyFor(scopeSheet[row.dataset.key].n).includes(keyFor($('dataSearch').value))};
 $('dataRows').oninput=e=>{
+ if(e.target.className==='value'){if($('dataStyle').value==='number')renderRampPreview();updateDataStatus();return}
+ if(e.target.className!=='group'&&e.target.className!=='tint')return;
  let row=e.target.closest('tr'),s=keyFor(row.querySelector('.group').value);
  if(!s)return;
  for(let other of dataList()){
@@ -1749,18 +2106,33 @@ $('dataRows').oninput=e=>{
  }
 };
 $('applyData').onclick=()=>{
- let updates=[];
+ let updates=[],prefixes=new Set,suffixes=new Set;
  for(let r of dataList()){
- let id=+r.dataset.key,input=r.querySelector('.value'),value=input.value.trim().replace(/[০-৯]/g,c=>String(c.charCodeAt(0)-2534));
+ let id=+r.dataset.key,input=r.querySelector('.value'),parsed=stripAffixes(input.value),value=parsed.value;
  if(value&&!numeric(value)){
  $('dataSearch').value='';$('dataSearch').oninput();
- $('dataError').textContent='Enter a number without units for '+scopeSheet[id].n+'.';input.focus();return
+ $('dataError').textContent='Enter a valid number for '+scopeSheet[id].n+'.';input.focus();return
  }
+ if(parsed.prefix)prefixes.add(parsed.prefix);
+ if(parsed.suffix)suffixes.add(parsed.suffix);
+ input.value=value;
  updates.push([id,{...(solo?{count:r.querySelector('.paperAmount').value.trim()}:{}),category:+r.querySelector('.catSelect').value,lang:r.querySelector('.group').value.trim(),lc:r.querySelector('.tint').value,value}])
  }
+ if(prefixes.size===1&&!$('prefix').value){const p=[...prefixes][0];$('prefix').value=p;if(isCurrencyPrefix(p)&&$('numFmt').value==='plain')$('numFmt').value=p==='₹'?'in':'intl'}
+ if(suffixes.size===1&&!$('suffix').value)$('suffix').value=[...suffixes][0];
  checkpoint();
  for(let [i,v] of updates){if(solo)m.D[i].sheet={owner:solo,...v};else Object.assign(m.S[i],v)}
- Object.assign(mapSettings(),{theme:$('dataStyle').value,low:$('low').value,high:$('high').value,categories:draftCats,catLocale:$('catLocale').value,catValues:$('catValues').checked,catTitle:categoryMode()?$('metric').value.trim():mapSettings().catTitle||'',title:categoryMode()?mapSettings().title:$('metric').value.trim(),headline:$('headline').value.trim(),source:$('source').value.trim(),creator:$('creator').value.trim(),suffix:$('suffix').value,show:$('showData').checked});
+ const preset=$('rampPreset').value||'custom';
+ Object.assign(mapSettings(),{
+  theme:$('dataStyle').value,low:$('low').value,mid:$('mid').value,midOn:$('midOn').checked,high:$('high').value,
+  rampPreset:preset,rampRev:preset!=='custom'&&draftRampRev,
+  scaleMode:$('scaleMode').value||'continuous',scaleSteps:Math.max(3,Math.min(7,+$('scaleSteps').value||5)),centerZero:$('centerZero').checked,
+  prefix:$('prefix').value,suffix:$('suffix').value,numFmt:$('numFmt').value||'plain',
+  categories:draftCats,catLocale:$('catLocale').value,catValues:$('catValues').checked,
+  catTitle:categoryMode()?$('metric').value.trim():draftTitles.cat.trim(),
+  title:categoryMode()?draftTitles.num.trim():$('metric').value.trim(),
+  headline:$('headline').value.trim(),source:$('source').value.trim(),creator:$('creator').value.trim(),show:$('showData').checked
+ });
  if(solo&&['number','category'].includes($('dataStyle').value)){
   Object.assign(mapSettings(),{paperStyle:$('paperStyle').value,paperLanguage:$('paperLanguage').value,paperLogo:$('paperLogo').checked,[categoryMode()?'catCaption':'totalCaption']:$('paperCaption').value.trim()});
   for(const id of ['paperFigure','paperCount','paperNote'])mapSettings()[id]=$(id).value.trim()
@@ -1771,7 +2143,7 @@ $('cancelData').onclick=()=>$('dataBox').close();
 $('dataOpen').onclick=()=>showData(null,'number');
 $('categoryOpen').onclick=()=>showData(null,'category');
 $('blankCSV').onclick=()=>{
- const cat=categoryMode(),lines=[(solo?'District':'Province')+(cat?',Value,Category':solo?',Value,Count':',Value')];
+ const cat=categoryMode(),lines=[(solo?'District':'Province')+(cat?',Category,Value':solo?',Value,Count':',Value')];
  for(const k of (solo?scopeIds():sorted('S')))lines.push(csvCell(scopeSheet[k].n)+(cat||solo?',,':','));
  download(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),cat?'category-template.csv':'data-template.csv')
 };
@@ -1948,6 +2320,13 @@ function valid(a,k){
  if(cfg.catTitle!==undefined&&(typeof cfg.catTitle!=='string'||cfg.catTitle.length>48)||cfg.catLocale!==undefined&&!['en','bn'].includes(cfg.catLocale)||cfg.catValues!==undefined&&typeof cfg.catValues!=='boolean')return false;
  for(let v of rows)if(v.category!==undefined&&(!Number.isInteger(v.category)||v.category< -1||v.category>=(cfg.categories?.length||0)))return false;
  if(!['language','number','color','category'].includes(cfg.theme)||typeof cfg.show!=='boolean'||!isHex(cfg.low)||!isHex(cfg.high)||typeof cfg.title!=='string'||cfg.title.length>48||typeof cfg.suffix!=='string'||cfg.suffix.length>12)return false;
+ if(cfg.prefix!==undefined&&(typeof cfg.prefix!=='string'||cfg.prefix.length>12))return false;
+ if(cfg.mid!==undefined&&cfg.mid!==''&&!isHex(cfg.mid))return false;
+ if(cfg.midOn!==undefined&&typeof cfg.midOn!=='boolean'||cfg.rampRev!==undefined&&typeof cfg.rampRev!=='boolean'||cfg.centerZero!==undefined&&typeof cfg.centerZero!=='boolean')return false;
+ if(cfg.rampPreset!==undefined&&(typeof cfg.rampPreset!=='string'||cfg.rampPreset.length>32))return false;
+ if(cfg.numFmt!==undefined&&!['plain','intl','in'].includes(cfg.numFmt))return false;
+ if(cfg.scaleMode!==undefined&&!['continuous','quantile','interval'].includes(cfg.scaleMode))return false;
+ if(cfg.scaleSteps!==undefined&&(!Number.isInteger(cfg.scaleSteps)||cfg.scaleSteps<3||cfg.scaleSteps>7))return false;
  for(let v of rows)if((v.lang!==undefined&&(typeof v.lang!=='string'||v.lang.length>48))||(v.lc!==undefined&&!isHex(v.lc))||(v.value!==undefined&&(typeof v.value!=='string'||v.value.length>28||v.value&&!numeric(v.value))))return false;
  for(let [prop,len] of [['headline',100],['source',100],['creator',64]])if(cfg[prop]!==undefined&&(typeof cfg[prop]!=='string'||cfg[prop].length>len))return false;
  return true
