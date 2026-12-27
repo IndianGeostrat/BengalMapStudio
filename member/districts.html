@@ -408,7 +408,7 @@ const membership=(()=>{
   if(!a){print('payState',say('Checking access…','সদস্যতা দেখা হচ্ছে…'));return}
   const expiry=a.until?new Date(a.until*1000).toLocaleDateString(bn?'bn-IN':'en-IN',{day:'numeric',month:'long',year:'numeric'}):'';
   const remaining=bn?String(a.remaining).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):a.remaining;
-  print('payState',a.unavailable?say('Status unavailable. Check your account before paying.','সদস্যতা দেখা যাচ্ছে না। টাকা দেওয়ার আগে অ্যাকাউন্ট দেখুন।'):a.paid?say('Unlimited exports through ','সীমাহীন ডাউনলোডের শেষ দিন ')+expiry:a.locked?say('A subscription is in progress. Open My account before paying.','সদস্যতা প্রক্রিয়াধীন। টাকা দেওয়ার আগে অ্যাকাউন্ট দেখুন।'):say(remaining+' of 10 free exports left · ₹50 / month','১০টির মধ্যে '+remaining+'টি ফ্রি ডাউনলোড বাকি · মাসে ₹৫০'));
+  print('payState',a.unavailable?say('Status unavailable. Check your account before paying.','সদস্যতা দেখা যাচ্ছে না। টাকা দেওয়ার আগে অ্যাকাউন্ট দেখুন।'):a.complimentary?say('Unlimited exports · No expiry','সীমাহীন ডাউনলোড · মেয়াদ নেই'):a.paid?say('Unlimited exports through ','সীমাহীন ডাউনলোডের শেষ দিন ')+expiry:a.locked?say('A subscription is in progress. Open My account before paying.','সদস্যতা প্রক্রিয়াধীন। টাকা দেওয়ার আগে অ্যাকাউন্ট দেখুন।'):say(remaining+' of 10 free exports left · ₹50 / month','১০টির মধ্যে '+remaining+'টি ফ্রি ডাউনলোড বাকি · মাসে ₹৫০'));
   print('payIntro',say('Scan with a UPI app. Check the recipient and ₹50 amount before paying for one month. If the amount is blank, enter ₹50.','ইউপিআই অ্যাপে স্ক্যান করুন। এক মাসের জন্য পেমেন্ট করার আগে প্রাপকের নাম ও টাকার অঙ্ক (₹৫০) যাচাই করুন। টাকার ঘর খালি থাকলে ₹৫০ লিখুন।'));
   print('paySave',say('Save PNG','PNG সংরক্ষণ'));
   print('payVector',say('Save SVG','SVG সংরক্ষণ'));

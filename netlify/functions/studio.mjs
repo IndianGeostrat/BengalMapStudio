@@ -25,7 +25,7 @@ export default async function studio(req){
    const raw=await req.text()
    if(raw.length>160000)return json({error:'Project too large.'},413)
    const body=JSON.parse(raw),id=user.id
-   const service=createService(getStore({name:'studio-accounts-v1',consistency:'strong'}),razorpay(process.env))
+   const service=createService(getStore({name:'studio-accounts-v1',consistency:'strong'}),razorpay(process.env),user)
    switch(body.action){
     case 'districtExport':{
      const {requestId,digest,kind}=body

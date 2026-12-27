@@ -27,6 +27,7 @@ async function accountDialog(){
    return '<li><b>'+code+'</b><span>'+digits(price)+'</span><span class="'+(available?'liveRate':'')+'">'+(available?T('Available','চালু'):T('Unavailable','চালু নেই'))+'</span></li>'
  }).join('')
  let body='<p>'+esc(m.email)+'</p><div class="plans"><strong>'+esc(active?T('Unlimited exports','সীমাহীন রপ্তানি'):digits(m.remaining)+T(' of 10 free exports left','টি অবশিষ্ট • মোট ১০টি'))+'</strong>'
+ if(m.complimentary)body+='<p>'+T('Complimentary access · No expiry','বিনামূল্যে ব্যবহার · মেয়াদ নেই')+'</p>'
  if(m.unavailable)body+='<p>Subscription status temporarily unavailable. Refresh before exporting.</p>'
  else if(m.manual)body+='<p>'+T('UPI pass valid until ','ইউপিআই পাসের মেয়াদ ')+new Date(m.until*1000).toLocaleString()+'</p>'
  else if(!active&&canStart){
