@@ -20,7 +20,7 @@ export default async function studio(req){
    if(!user?.id||!user.email)return req.method==='GET'?Response.redirect(new URL(loginPath,req.url),303):json({error:'Please log in again.'},401)
    if(req.method==='GET'){
      const nonce=crypto.randomUUID()
-     return new Response((districtView?districts:editor).replace('<script>','<script nonce="'+nonce+'">').replace('__IDENTITY__',encodeURIComponent(user.id)),{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; img-src 'self' data: blob:; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})
+     return new Response((districtView?districts:editor).replace('<script>','<script nonce="'+nonce+'">').replace('__IDENTITY__',encodeURIComponent(user.id)),{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; img-src 'self' data: blob:; style-src 'unsafe-inline'; connect-src 'self'"+(districtView?" https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/ https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/main/releaseData/gbOpen/":"")+"; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})
    }
    const raw=await req.text()
    if(raw.length>160000)return json({error:'Project too large.'},413)
