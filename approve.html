@@ -1,6 +1,6 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Approve monthly access · Bengal Map Studio</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Approve monthly access · Indian Map Studio</title>
 <style>[hidden]{display:none!important}*{box-sizing:border-box}body{background:#edf4f1;color:#173631;font:16px/1.5 system-ui;margin:0}main{margin:4vh auto;background:white;max-width:600px;padding:clamp(16px,5vw,34px);border-radius:22px;box-shadow:0 14px 34px #1f534410}h1{font-size:28px;line-height:1.14;letter-spacing:-.7px;margin:18px 0 10px}b{color:#036855}p,ol{font-size:14px}label{display:block;font-size:14px;font-weight:600;margin-top:15px}input[type=text],textarea{display:block;width:100%;border:1px solid #8ea9a0;border-radius:8px;padding:12px;font-size:14px;margin:6px 0}button,a{display:inline-block;font:600 14px system-ui;cursor:pointer;border:1px solid #b0c9c1;background:#f3f9f5;color:#095647;margin:8px 4px 0 0;padding:10px 14px;border-radius:9px;text-decoration:none}.primary{color:white;background:#066658}#msg{color:#854619;font-weight:600}section{border-top:1px solid #ccdcd6}li{margin-bottom:6px}button:disabled{opacity:.6}small{display:block;color:#476760}textarea{font:12px/1.4 monospace}</style>
-<main><b>Bengal Map Studio · Owner tools</b><h1>Approve one month of exports</h1>
+<main><b>Indian Map Studio · Owner tools</b><h1>Approve one month of exports</h1>
 <p>For a ₹50 monthly pass, paste the buyer’s access ID and one unused code from your private list. The month starts at the approval time shown below. Only a repository contributor can publish the record.</p>
 <label for="id">Customer access ID</label><input id="id" type="text" maxlength="60" placeholder="BMS-…" autocomplete="off" spellcheck="false">
 <small>Never enter a transaction reference, name, phone number or bank details here.</small>
@@ -89,7 +89,7 @@ async function check(prepare){
    $('msg').textContent=number+'Already approved until '+new Date(item.end).toLocaleString()+'.';
    if(voucher){
     const formatted='BMS1-'+voucherCode(voucher).match(/.{5}/g).join('-');
-    customerText='Bengal Map Studio • Your monthly code is '+formatted+'. Open https://indiangeostrat.github.io/BengalMapStudio/ in the same browser you used to send your access ID. Select ₹50 / month, paste the code and select Redeem code. Keep your code and access ID private.';
+    customerText='Indian Map Studio • Your monthly code is '+formatted+'. Open https://indiangeostrat.github.io/BengalMapStudio/ in the same browser you used to send your access ID. Select ₹50 / month, paste the code and select Redeem code. Keep your code and access ID private.';
     $('sendCode').hidden=false;
    }
    return

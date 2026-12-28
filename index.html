@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bengal Map Studio</title>
+<title>Indian Map Studio</title>
 <style>
 *{box-sizing:border-box} :root{--green:#00674f;--ink:#172f2c;--border:#dde5e2;--muted:#627672;--wash:#edf6f2;color:var(--ink);font:14px "Segoe UI","Nirmala UI",sans-serif}
 body{margin:0;background:#f2f5f4}button,input,select,textarea{font:inherit;color:inherit;min-width:0}button,select,input[type=color],input[type=checkbox]{cursor:pointer}button{border:1px solid var(--border);border-radius:9px;background:white;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;padding:0 12px;white-space:nowrap;transition:background .15s}button:hover{background:#eff6f3;border-color:#b7cfc5}button:disabled{opacity:.36;cursor:default}.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover{background:#00543f}.ghost{border-color:transparent;background:none;padding:0 7px}button svg,.ico{width:17px;height:17px;flex:none}input:not([type=checkbox],[type=color],[type=range]),textarea,select{border:1px solid #d6e0dc;background:white;padding:9px 10px;border-radius:8px;width:100%;font-size:14px}textarea{resize:vertical}input[type=range],input[type=checkbox]{accent-color:var(--green)}input[type=checkbox]{width:16px;height:16px}input[type=color]{border:1px solid #cad7d2;background:white;border-radius:8px;padding:3px;width:100%;height:37px}input::-webkit-color-swatch{border:0;border-radius:4px}input::-webkit-color-swatch-wrapper{padding:0}:focus-visible{outline:2px solid #008569;outline-offset:1px}
@@ -46,9 +46,9 @@ dialog:has(#mergeNow){width:min(540px,96vw);max-height:94dvh;overflow:auto}#memb
 #memberList label{font-size:13px;padding:5px;min-height:31px}.memberList input{margin:0}#jointValue[hidden]{display:none}
 #selectionSize{font-size:13px;color:#116952}#mergeInfo{font-size:12px}
 @media(max-width:520px){dialog:has(#mergeNow){padding:14px}#memberList{grid-template-columns:1fr 1fr}#memberList label{font-size:12px;gap:5px}.entityTools button,#visibility{font-size:12px}}
-</style></head><body>
-<header><div class="brand"><img class="logo" id="brandLogo" alt="">Bengal Map Studio</div><div class="tools" id="tools"></div></header>
-<main><aside><div id="atlasBox"></div><div id="themebox"></div><nav id="nav"></nav><div id="panel"></div><div class="foot" id="foot"></div></aside>
+#imsStyle{display:flex;align-items:center;gap:8px;padding:7px 18px;border-bottom:1px solid #d8e5e2;font-size:12px;font-weight:650;color:#35544e}#imsStyle button{padding:3px 2px;box-shadow:none;flex:1;min-width:0;height:25px;border-radius:6px;background:white;border:1px solid #d2e4df}#imsStyle button:hover{border-color:#107768;transform:translateY(-1px)}#imsStyle i{display:block;border-radius:3px;height:100%}</style></head><body>
+<header><div class="brand"><img class="logo" id="brandLogo" alt="">Indian Map Studio</div><div class="tools" id="tools"></div></header>
+<main><aside><div id="atlasBox"></div><div id="themebox"></div><div id="imsStyle"></div><nav id="nav"></nav><div id="panel"></div><div class="foot" id="foot"></div></aside>
 <div id="stage"><div class="toolbar"><div class="btitle"><i></i><span id="live"></span><span class="sample" id="sample"></span></div><div class="row" id="viewtools"></div></div><div id="viewport"><div id="area"><div id="paper"></div></div></div><div id="hint"></div></div></main>
 <div id="tooltip" hidden></div><div id="toast" hidden></div><dialog id="dialog"></dialog><input type="file" id="file" hidden>
 <style>
@@ -76,9 +76,9 @@ dialog:has(#mergeNow){width:min(540px,96vw);max-height:94dvh;overflow:auto}#memb
 <small id="payHelp"></small></div>
 <div id="payOrder">
 <p id="payIntro"></p>
-<div class="pay-center"><img class="pay-image" alt="UPI QR for Bengal Map Studio · ₹50" src="./upi-50.png">
-<a id="paySave" download="Bengal-Map-Studio-UPI-50.png" href="./upi-50.png">Save PNG</a>
-<a id="payVector" download="Bengal-Map-Studio-UPI-50.svg" href="./upi-50.svg">SVG</a></div>
+<div class="pay-center"><img class="pay-image" alt="UPI QR for Indian Map Studio · ₹50" src="./upi-50.png">
+<a id="paySave" download="Indian-Map-Studio-UPI-50.png" href="./upi-50.png">Save PNG</a>
+<a id="payVector" download="Indian-Map-Studio-UPI-50.svg" href="./upi-50.svg">SVG</a></div>
 <p id="paySteps"></p><code id="payID"></code><p><a id="pinEmail" href="mailto:indiangeostrat@gmail.com">indiangeostrat@gmail.com</a> · <a href="https://x.com/IndianGeostrat" target="_blank" rel="noopener noreferrer">X @IndianGeostrat</a></p><small id="payTip"></small>
 <div class="pay-row"><button id="payCopy">Copy ID</button><a href="https://x.com/IndianGeostrat" target="_blank" rel="noopener noreferrer">@IndianGeostrat ↗</a><button class="pay-primary" id="payCheck">Check access</button></div>
 </div>
@@ -174,7 +174,7 @@ const membership=(()=>{
   print('paySave',say('Save PNG','PNG সংরক্ষণ'));
   print('payVector',say('Save SVG','SVG সংরক্ষণ'));
   print('paySteps',say('Send the UPI transaction reference and this access ID by email or private X message. We’ll send a studio PIN after verification.','ইমেলে বা এক্সে @IndianGeostrat-কে ব্যক্তিগত বার্তায় ইউপিআই লেনদেনের রেফারেন্স ও নিচের আইডি পাঠান।'));
-  print('payID',id?display(id):'');el('pinEmail').href='mailto:indiangeostrat@gmail.com?subject=Bengal%20Map%20Studio%20monthly%20pass&body='+encodeURIComponent('Access ID '+(id?display(id):'')+String.fromCharCode(10)+'UPI transaction reference ');
+  print('payID',id?display(id):'');el('pinEmail').href='mailto:indiangeostrat@gmail.com?subject=Indian%20Map%20Studio%20monthly%20pass&body='+encodeURIComponent('Access ID '+(id?display(id):'')+String.fromCharCode(10)+'UPI transaction reference ');
   print('payTip',say('Save your ID privately. After verification, enter your monthly code above. For ID-only approvals select Check access. Do not pay twice.','আইডি গোপন রাখুন। টাকা পাওয়া যাচাই হলে উপরে মাসিক কোড দিন। শুধু আইডি অনুমোদিত হলে সদস্যতা দেখুন। দুবার টাকা দেবেন না।'));
   print('payCopy',say('Copy ID','আইডি কপি'));print('payCheck',say('Check access','সদস্যতা দেখুন'));
   print('payRestoreTitle',say('Restore access with a saved ID','সদস্যতা ফেরান · পুরনো আইডি ব্যবহার করুন'));
@@ -416,8 +416,9 @@ const poster=()=>s.theme!=='square',cat=()=>s.theme==='categories',whole=n=>digi
 function newData(demo){
 let groups=demo?[['Rice','ধান'],['Wheat','গম'],['Tea','চা'],['Fruit','ফল'],['Pulses','ডাল'],['Maize','ভুট্টা'],['Jute','পাট'],['Spices','মশলা']].map((a,i)=>[...a,inks[i]]):[];
 return {groups,assign:demo?united?D.map((_,i)=>(i*5+3)%8):[2,2,2,1,2,2,2,0,0,1,3,3,3,7,7,1,3,7,4,1,1,1,1,1,6,3,4,0,0,0,5,5,5,0,0,4,5,4,4]:D.map(()=>-1),counts:demo?D.map((d,i)=>String(Math.round((d[5]*1023+i*4849)%214357))):D.map(()=>''),captions:[['','','',''],['','','','']]}}
-function newStyle(demo){return {...newData(demo),theme:demo?'shaded':'square',showLogo:true,showCounts:true,showCategory:true,alternate:demo?[...palettes[0]]:[...lime],accent:'#7db000',orange:'#f47808',showTotal:true}}
+function newStyle(demo){return {...newData(demo),imsTitle:'#166bc9',theme:demo?'shaded':'square',showLogo:true,showCounts:true,showCategory:true,alternate:demo?[...palettes[0]]:[...lime],accent:'#7db000',orange:'#f47808',showTotal:true}}
 function validateStyle(x){
+ if(x.imsTitle!==undefined&&(typeof x.imsTitle!=="string"||!/^#[a-f0-9]{6}$/i.test(x.imsTitle)))throw Error();
  const extra=newStyle(false);
  for(let k in extra)if(!Object.hasOwn(x,k))x[k]=extra[k];
  const line=v=>typeof v==='string'&&v.length<=240,colour=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v),list=(v,n)=>Array.isArray(v)&&v.length===n;
@@ -438,7 +439,7 @@ function head(title,sub,src,credit,sourceLabel,creatorLabel){
   if(best)lines=[words.slice(0,best).join(' '),words.slice(best).join(' ')];
  }
  if(lines.length)out+='<path d="M107 216V460" stroke="'+accent+'" stroke-width="17"/>';
- lines.forEach((line,i)=>out+=txt(143,lines.length===1?380:304+147*i,line,119,s.showLogo?1510:1920,750,'#166bc9','start'));
+ lines.forEach((line,i)=>out+=txt(143,lines.length===1?380:304+147*i,line,119,s.showLogo?1510:1920,750,s.imsTitle||'#166bc9','start'));
  if(s.showLogo)out+='<image x="1726" y="65" width="352" height="352" href="'+emblem+'"/>';
  if(cat()){
   out+='<g font-style="italic">'+txt(1732,united?628:707,headline||(s.demo?T('Leading crop','প্রধান ফসল'):''),49,692,500,'#252a35');
@@ -527,7 +528,7 @@ function atlasUI(){
  const title=T('Map','মানচিত্র');
  $('atlasBox').innerHTML='<div class="maptabs" role="group" aria-label="'+title+'">'+
   ['bengal','india'].map((id,i)=>'<button type="button" id="geo-'+id+'" aria-pressed="'+(s.geo===id)+'">'+(i?T('United India','অখণ্ড ভারত'):T('United Bengal','অখণ্ড বাংলা'))+'</button>').join('')+'</div>'+
-  '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:9px 1px 3px;font-size:12px;font-weight:650"><a href="districts.html?v=levels48" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Districts','জেলা')+' ↗</a><a href="districts.html?province=choose&amp;v=levels48" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Single province','একটি প্রদেশ')+' ↗</a><a href="districts.html?preset=linguistic&amp;levels=1&amp;v=levels48" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Map levels','মানচিত্রের স্তর')+' ↗</a><a href="districts.html?preset=linguistic&amp;v=levels48" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Linguistic','ভাষাভিত্তিক')+' ↗</a><a href="districts.html?preset=linguistic&amp;data=1&amp;v=levels48" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Data map','তথ্যচিত্র')+' ↗</a><a href="districts.html?preset=linguistic&amp;data=category&amp;v=levels48" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Category map','বিভাগভিত্তিক মানচিত্র')+' ↗</a></div>'+
+  '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:9px 1px 3px;font-size:12px;font-weight:650"><a href="districts.html?preset=standard&amp;v=survey50" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Districts','জেলা')+' ↗</a><a href="districts.html?province=choose&amp;v=survey50" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Single province','একটি প্রদেশ')+' ↗</a><a href="districts.html?preset=linguistic&amp;levels=1&amp;v=survey50" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Map levels','মানচিত্রের স্তর')+' ↗</a><a href="districts.html?preset=linguistic&amp;v=survey50" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Linguistic · 50','ভাষাভিত্তিক · ৫০')+' ↗</a><a href="districts.html?preset=linguistic&amp;data=1&amp;v=survey50" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Data map','তথ্যচিত্র')+' ↗</a><a href="districts.html?preset=linguistic&amp;data=category&amp;v=survey50" target="_blank" rel="noopener" style="color:#086d60;text-decoration:none">'+T('Category map','বিভাগভিত্তিক মানচিত্র')+' ↗</a></div>'+
   (united?'<div class="kview"><label for="kashmir">'+T('Kashmir','কাশ্মীর')+'</label><select id="kashmir"><option value="one">'+T('One region','একটি অঞ্চল')+'</option><option value="parts">'+T('Show 7 parts','৭টি অংশ দেখান')+'</option></select></div><div class="ubRow"><label><input type="checkbox" id="ubMode" '+(s.unitedBengal?'checked':'')+'>'+T('Use United Bengal','অখণ্ড বাংলা দেখান')+'</label>'+(s.unitedBengal?button('ubBounds',T('Boundary','সীমানা')+(s.extent?' +'+digits(s.extent.toString(2).split('1').length-1):'')):'')+'</div>':'');
  for(const id of ['bengal','india'])bind('geo-'+id,()=>switchAtlas(id));
  if(united){
@@ -574,6 +575,20 @@ function visibilityDialog(){
 function themeUI(){
  atlasUI();
  $('themebox').innerHTML='<label for="theme">'+T('Map style','মানচিত্রের ধরন')+'</label><select id="theme">'+[['shaded',T('Shaded poster','শেড পোস্টার')],['categories',T('Category poster','বিভাগের পোস্টার')],['square',T('Classic square','বর্গাকার')]].map(([id,t])=>'<option value="'+id+'" '+(s.theme===id?'selected':'')+'>'+t+'</option>').join('')+'</select>';
+ const sets=[
+  ['Bay','উপসাগর','#00574c','#c05c2c','ocean',['#fff2ce','#58b6a7','#024944'],['#00796e','#fc9546','#4565ab','#f5c041','#bb4770','#6fbcb2','#7d528b','#5a9840']],
+  ['Gazette','গেজেট','#342c26','#a44024','paper',['#fff1cf','#e88d57','#822b2f'],['#35678c','#b87523','#b44746','#648160','#6b5280','#c06c8d','#418698','#885237']],
+  ['Indigo','নীল','#382668','#1c638a','white',['#f8eeff','#8c9ce9','#282669'],['#44327a','#008c91','#e3b341','#7986db','#ea7657','#a64684','#637743','#ba7dd1']],
+  ['Marigold','গাঁদা','#852d12','#b15e00','paper',['#fffac9','#f7ae35','#9a2606'],['#d76a00','#068075','#ae4763','#e8ba33','#3b7fc4','#657731','#8567cd','#2e4259']],
+  ['Rose','গোলাপ','#852445','#97532f','white',['#ffefef','#e8798d','#751043'],['#a93864','#efa639','#427a96','#339979','#ab7bc5','#d77959','#475693','#664537']]
+ ];
+ $('imsStyle').innerHTML='<span>'+T('Palette','রঙ')+'</span>'+sets.map(([en,bn,t,a,p,ramp,group],i)=>'<button type="button" id="styleSet'+i+'" aria-label="'+T(en,bn)+'" title="'+T(en,bn)+'"><i style="background:linear-gradient(90deg,'+(cat()?group.slice(0,5):ramp).join(',')+')"></i></button>').join('');
+ sets.forEach(([en,bn,title,accent,paper,ramp,group],i)=>$('styleSet'+i).onclick=()=>{
+   record();s.paper=paper;s.imsTitle=title;
+   if(cat()){s.orange=accent;s.groups.forEach((g,j)=>g[2]=group[j%group.length])}
+   else{s.accent=accent;s.colors=[...ramp]}
+   render()
+ });
  $('theme').onchange=()=>{record();let next=$('theme').value;
  if((next==='square')!==(s.theme==='square'))[s.colors,s.alternate]=[s.alternate,s.colors];
  if(s.demo)for(let i=0;i<2;i++)if(['District scores','জেলাভিত্তিক স্কোর','Regional scores','অঞ্চলভিত্তিক স্কোর','Leading crop by region','অঞ্চলভিত্তিক প্রধান ফসল','Leading crop by district','জেলাভিত্তিক প্রধান ফসল'].includes(s.text[i][1]))s.text[i][1]=next==='categories'?(united?['Leading crop by region','অঞ্চলভিত্তিক প্রধান ফসল']:['Leading crop by district','জেলাভিত্তিক প্রধান ফসল'])[i]:(united?['Regional scores','অঞ্চলভিত্তিক স্কোর']:['District scores','জেলাভিত্তিক স্কোর'])[i];
