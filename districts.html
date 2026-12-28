@@ -252,7 +252,7 @@ SOFTWARE.
  <label class="row"><input id="paperLogo" type="checkbox" checked>Show logo</label></div>
  <details id="pressBox"><summary>Design · colours, type &amp; borders</summary>
 <div class="pressSet">
-<label>Art direction<select id="pressLook"><option value="base">Studio classic</option><option value="bay">Bay of Bengal</option><option value="paper">Gazette</option><option value="indigo">Indigo</option><option value="mango">Marigold</option><option value="rose">Rose</option></select></label>
+<label>Art direction<select id="pressLook"><option value="base">Studio classic</option><option value="bay">Bay of Bengal</option><option value="paper">Gazette</option><option value="indigo">Indigo</option><option value="mango">Marigold</option><option value="rose">Rose</option><option value="harbour">Harbour</option><option value="orchid">Orchid</option><option value="cedar">Cedar</option></select></label>
 <label>Title type<select id="pressFace"><option value="sans">Modern sans</option><option value="serif">Book serif</option><option value="heavy">Extra bold</option></select></label>
 <label>Border<select id="pressWeight"><option value="fine">Hairline</option><option value="normal">Fine</option><option value="bold">Bold</option></select></label>
 <label>Title<input type="color" id="pressTitle"></label><label>Accent<input type="color" id="pressAccent"></label><label>Outline<input type="color" id="pressBorder"></label>
@@ -262,6 +262,9 @@ SOFTWARE.
 <option value="mean">Average · unweighted</option><option value="sum">Total</option><option value="median">Median</option><option value="min">Minimum</option><option value="max">Maximum</option><option value="weighted">Average by count</option><option value="lead">Leading category</option><option value="coverage">Areas with data</option><option value="custom">Custom figure</option><option value="none">Hide</option></select></label>
 <label><span id="scaleCaption" title="Label size">District scale</span> <output id="labelPercent"></output><input id="labelScale" type="range" min="60" max="135" step="5" value="100" aria-label="Label size"></label>
 <label><input id="showLegend" type="checkbox" checked> Show colour scale</label>
+<label><input id="highCard" type="checkbox" checked> Highest</label>
+<label><input id="lowCard" type="checkbox" checked> Lowest</label>
+<label class="catOnly" title="Category counts also appear automatically when values are absent or hidden"><input id="rankGroups" type="checkbox"> Compare category counts</label>
 <label><input id="smartLabels" type="checkbox" checked> Callouts for small areas</label>
 </div><div id="scaleLimits" class="row numOnly" style="flex-wrap:wrap;margin-top:3px"><b style="font-size:12px">Colour scale</b><input aria-label="Scale minimum" maxlength="20" inputmode="decimal" id="limitMin" placeholder="Min · auto" style="width:105px"><input aria-label="Scale maximum" maxlength="20" inputmode="decimal" id="limitMax" placeholder="Max · auto" style="width:105px"><small>Leave both blank for automatic limits</small></div><div id="posterFields" class="credits">
  <label id="calloutCaption">Total label<input id="paperCaption" maxlength="48" placeholder="Total figure"></label>
@@ -1875,6 +1878,9 @@ function posterWords(str,max){
 }
 
 const pressStyles={
+ harbour:['#113a55','#007871','#163e51','#f2fafc','heavy'],
+ orchid:['#4a256b','#b0316a','#412451','#fcf7ff','sans'],
+ cedar:['#244834','#9d4916','#324a3a','#faf9f0','serif'],
  base:['#176dca','#e76b11','#1d2830','#ffffff','sans'],
  bay:['#00574c','#ce5324','#163f44','#f3faf7','heavy'],
  paper:['#342c26','#a44024','#655241','#fdf7e9','serif'],
@@ -2033,6 +2039,37 @@ $('dataBox').addEventListener('change',updateOverall);
 $('calcOverall').onchange=updateOverall;
 $('labelScale').oninput=updateOverall;
 
+// Return both extremes, including ties. Blank cells never count as zero.
+function extremes(entries,high,low,byGroup,T,number,amount){
+ if(!entries.length||!high&&!low)return [];
+ const vals=entries.map(e=>e.n),lo=Math.min(...vals),hi=Math.max(...vals);
+ const ends=[];
+ function add(top,tie){
+  const best=top?hi:lo,rows=entries.filter(e=>e.n===best),first=rows[0];
+  let label=tie?T('All tied','সব সমান'):byGroup?(top?T('Most common','সর্বাধিক প্রচলিত'):T('Least common','সর্বনিম্ন প্রচলিত')):(top?T('Highest','সর্বোচ্চ'):T('Lowest','সর্বনিম্ন'));
+  if(entries.length===1)label=byGroup?T('Only category','একমাত্র বিভাগ'):T('Only value','একমাত্র মান');
+  const name=rows.length===2?rows.map(v=>v.name).join(' · '):first.name+(rows.length>1?' +'+number(rows.length-1):'');
+  ends.push({top,label,name,value:byGroup?number(best):amount(best),c:first.c,all:rows.map(v=>v.name).join(' · '),byGroup});
+ }
+ if(hi===lo)add(true,true);else{if(high)add(true,false);if(low)add(false,false)}
+ return ends
+}
+
+function dataHighlights(s,rows,ids){
+ if(!['number','category'].includes(s.theme))return [];
+ const bn=s.paperLanguage==='bn',cat=s.theme==='category',freq=new Map(),list=[];
+ for(const i of ids){
+  const r=rows[i],c=colors.fills[i]||'#dee7ea';
+  if(cat){
+   const g=s.categories?.[r.category];if(!g)continue;
+   if(!freq.has(r.category))freq.set(r.category,{name:catName(g,s.catLocale),n:0,c});
+   freq.get(r.category).n++
+  }
+  if(numeric(r.value))list.push({name:r.n,n:Number(cleanNum(r.value)),c})
+ }
+ const groups=cat&&(s.rankGroups||s.catValues===false||!list.length);
+ return extremes(groups?[...freq.values()]:list,s.highCard!==false,s.lowCard!==false,groups,(a,b)=>bn?b:a,n=>bn?String(n).replace(/[0-9]/g,x=>'০১২৩৪৫৬৭৮৯'[x]):String(n),v=>formatValue(String(v),s))
+}
 function provincePoster(){
  const s=mapSettings(),cat=s.theme==='category',bn=s.paperLanguage==='bn',T=(a,b)=>bn?b:a;
  const rows=solo?chartRows():shownStates(),geo=solo?G.D:G.S,ids=Object.keys(rows).map(Number),W=900,H=1200;
@@ -2126,7 +2163,13 @@ function provincePoster(){
   }
   if(s.sample)summary+=textAt(848,hasScore||hasDetail?69:21,T('Sample data','নমুনা তথ্য'),14,124,750,'#a34213','end')
  }
- const y0=bandTop+bandH+3,y1=legendTop-(creator?99:48),height=y1-y0;
+ const rank=dataHighlights(s,rows,ids);
+ const y0=bandTop+bandH+3,y1=legendTop-(creator?99:48)-(rank.length?74:0),height=y1-y0;
+ rank.forEach(({label,name,value,c,byGroup,all},i)=>{
+  const w=rank.length===2?409:832,x=34+i*(w+14),v=byGroup?value+' '+T(value==='1'?'area':'areas','অঞ্চল'):value;
+  foot+='<g transform="translate('+x+' '+(y1+4)+')"><title>'+esc(label+' · '+all+' · '+v)+'</title><rect width="'+w+'" height="61" rx="11" fill="'+blue+'" fill-opacity=".067"/><rect x="14" y="12" width="14" height="14" rx="4" stroke="#1c384c" stroke-opacity=".3" fill="'+c+'"/>';
+  foot+=textAt(36,24,label,15,w*.53,650,blue)+textAt(14,49,name,21,w*.63-17,760,ink)+textAt(w-14,42,v,29,w*.36-12,840,blue,'end')+'</g>'
+ });
  // Reserve clean white margins for perimeter callouts on dense district maps.
  const names=$('names').checked;
  const gw=g.x1-g.x0,gh=g.y1-g.y0;
@@ -2327,6 +2370,15 @@ function socialArt(){
  let w=1940/cols,a=55+i%cols*w,b=yy+lh*(1+Math.floor(i/cols));
  legend+='<rect x="'+a+'" y="'+(b-lh*.6)+'" width="'+lh*.61+'" height="'+lh*.61+'" rx="4" fill="'+c+'" stroke="#73858a"/>'+txt(a+lh*.82,b,v,lh*.63,w-lh)
  })
+ }
+ const rank=dataHighlights(s,rows,ids);
+ if(rank.length){
+  const h=wide?82:122;foot+=h;
+  rank.forEach(({label,name,value,c,all,byGroup},i)=>{
+   const w=rank.length===2?958:1938,x=55+i*(w+22),y=H-foot,v=byGroup?value+' '+(s.paperLanguage==='bn'?'অঞ্চল':value==='1'?'area':'areas'):value;
+   legend+='<g transform="translate('+x+' '+y+')"><title>'+esc(label+' · '+all+' · '+v)+'</title><rect width="'+w+'" height="'+(h-12)+'" rx="16" fill="'+ink+'" fill-opacity=".08"/><circle cx="32" cy="'+(h-12)/2+'" r="13" fill="'+c+'" stroke="'+ink+'" stroke-opacity=".4"/>';
+   legend+=txt(58,h*.34,label,wide?24:32,w*.54,accent)+txt(58,h*.74,name,wide?30:44,w*.65-74)+txt(w-31,h*.62,v,wide?46:64,w*.34-22,ink,'end',820)+'</g>'
+  })
  }
  const k=Math.min(1984/dx,(H-top-foot-20)/dy),tx=(W-k*dx)/2-k*x,ty=top+(H-top-foot-20-k*dy)/2-k*y;
  for(const i of ids){
@@ -2538,6 +2590,7 @@ function showData(id,preferred){
  }
  showPress(s);$('limitMin').value=s.limitMin||'';$('limitMax').value=s.limitMax||'';
  demoDraft=!!s.sample;$('labelScale').value=String(s.labelScale||100);$('showLegend').checked=s.showLegend!==false;$('smartLabels').checked=s.callouts!==false;
+ $('highCard').checked=s.highCard!==false;$('lowCard').checked=s.lowCard!==false;$('rankGroups').checked=!!s.rankGroups;
  $('calcOverall').value=(categoryMode()===(s.theme==='category')&&s.summary)|| (s.paperFigure?'custom':categoryMode()?'lead':'mean');
  $('dataSearch').value='';
  let totals={};for(let d of Object.values(m.D))totals[d.p]=(totals[d.p]||0)+1;
@@ -2755,7 +2808,7 @@ $('applyData').onclick=()=>{
  if(['number','category'].includes($('dataStyle').value)){
   const style=$('paperStyle').value;
   for(const k of ['pressLook','pressWeight','pressFace','pressTitle','pressAccent','pressBorder'])mapSettings()[k]=$(k).value;
-  Object.assign(mapSettings(),{limitMin,limitMax,summary:$('calcOverall').value,labelScale:+$('labelScale').value,showLegend:$('showLegend').checked,callouts:$('smartLabels').checked,sample:demoDraft,social:['wide','square','night'].includes(style)?style:''});
+  Object.assign(mapSettings(),{limitMin,limitMax,summary:$('calcOverall').value,labelScale:+$('labelScale').value,showLegend:$('showLegend').checked,highCard:$('highCard').checked,lowCard:$('lowCard').checked,rankGroups:$('rankGroups').checked,callouts:$('smartLabels').checked,sample:demoDraft,social:['wide','square','night'].includes(style)?style:''});
   Object.assign(mapSettings(),{paperStyle:style==='poster'?'poster':'map',paperLanguage:$('paperLanguage').value,paperLogo:$('paperLogo').checked,[categoryMode()?'catCaption':'totalCaption']:$('paperCaption').value.trim()});
   for(const id of ['paperFigure','paperCount','paperNote'])mapSettings()[id]=$(id).value.trim()
  }
@@ -2939,6 +2992,7 @@ function valid(a,k){
  const id=x=>Number.isInteger(x)&&x>0&&x<size;
  let cfg=opts(a),isHex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
  function validData(cfg,rows){
+ if(['highCard','lowCard','rankGroups'].some(k=>cfg[k]!==undefined&&typeof cfg[k]!=='boolean'))return false;
  if(['pressTitle','pressAccent','pressBorder'].some(k=>cfg[k]!==undefined&&!isHex(cfg[k]))||cfg.pressLook!==undefined&&!Object.hasOwn(pressStyles,cfg.pressLook)||cfg.pressFace!==undefined&&!Object.hasOwn(pressFonts,cfg.pressFace)||cfg.pressWeight!==undefined&&!['normal','fine','bold'].includes(cfg.pressWeight))return false;
  if(['limitMin','limitMax'].some(k=>cfg[k]!==undefined&&(typeof cfg[k]!=='string'||cfg[k].length>20)))return false;
  if(cfg.summary!==undefined&&!summaries.includes(cfg.summary)||cfg.labelScale!==undefined&&(!Number.isFinite(cfg.labelScale)||cfg.labelScale<60||cfg.labelScale>135)||['sample','showLegend','callouts'].some(k=>cfg[k]!==undefined&&typeof cfg[k]!=='boolean'))return false;
