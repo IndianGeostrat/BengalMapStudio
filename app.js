@@ -1,4 +1,4 @@
-/* Bengal Map Studio — 100% Standalone Offline Choropleth Engine */
+/* Indian Map Studio — 100% Standalone Offline Choropleth Engine */
 (function () {
   "use strict";
 
@@ -197,7 +197,7 @@
   // UI Translation strings
   const I18N = {
     en: {
-      appTitle: "Bengal Map Studio",
+      appTitle: "Indian Map Studio",
       appSub: "Offline Choropleth Maker · 39 Enhanced Districts",
       btnOpen: "Open .json",
       btnSave: "Save .json",
@@ -306,7 +306,7 @@
       stageHint: "Click any district to edit · Drag any label to move · Scroll to zoom"
     },
     bn: {
-      appTitle: "বেঙ্গল ম্যাপ স্টুডিও",
+      appTitle: "ইন্ডিয়ান ম্যাপ স্টুডিও",
       appSub: "অফলাইন ডেটা ম্যাপ মেকার · ৩৯টি স্পষ্ট জেলা",
       btnOpen: "খুলুন .json",
       btnSave: "সংরক্ষণ .json",
