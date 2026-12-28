@@ -162,7 +162,7 @@ td input{width:100%}td small{display:block;font-size:11px}
 <p id="surveyTip" class="hint"></p>
 <details><summary>About the boundaries</summary>
 <p>These 50 states interpret language groups in Grierson’s <a href="https://dsal.uchicago.edu/books/lsi/index.html" target="_blank" rel="noopener">Linguistic Survey of India (1903–28)</a>. The survey classified languages. The state names and borders here are an editable proposal. Period names may differ from present-day names.</p>
-<p>North Assam, Bodo, Naga, Kuki-Chin and Khasi groupings use district approximations. Mixed districts, including in the Terai and eastern Ceylon, show one illustrative assignment. Neighbouring countries use historical language names where available. The survey did not cover all these areas.</p>
+<p>North Assam, Bodo, Naga, Kuki-Chin and Khasi groupings use district approximations. Mixed districts, including in the Terai and eastern Ceylon, show one illustrative assignment. Neighbouring countries use historical language names where available. The survey did not cover all these areas. See also the <a href="https://www.burmalibrary.org/sites/burmalibrary.org/files/obl/docs22/1931_Census_of_India-Vol-XI-Burma1-tpo.pdf#page=197" target="_blank" rel="noopener">1931 Burma census</a>.</p>
 <p>Administrative outlines use different dates. Afghanistan, Bhutan and Burma use <a href="https://github.com/BenPortner/geojson-atlas" target="_blank" rel="noopener">Natural Earth Admin 1</a>, clipped to this map. The Maldives use enlarged atoll and city markers. Use Browse map levels for smaller units where available.</p>
 </details></section><details id="visibility"><summary id="visTitle">Show or hide provinces</summary><div class="row between"><small>Checked provinces are visible</small><button class="link" id="showAll">Show all</button></div><div id="provinceList"></div></details><div id="directoryLegend" hidden>Proposed linguistic regions · Edit borders in District assignments.</div><button id="assignments" class="link">District assignments <span>↗</span></button>
 <div class="row" id="makeMap"><button class="subtle stretch" id="dataOpen">Data map</button><button class="subtle stretch" id="categoryOpen">Category map</button><button class="link" id="newStart">+ New state</button></div>
@@ -202,9 +202,9 @@ td input{width:100%}td small{display:block;font-size:11px}
 <p><b>Reference material</b> · Linguistic Survey of India for <a href="https://censusindia.gov.in/nada/index.php/catalog/45240/download/48950/LSI_UTTAR_PRADESH.pdf" target="_blank" rel="noopener">UP</a>, <a href="https://censusindia.gov.in/nada/index.php/catalog/45247/download/48954/LSI_BIHAR.pdf" target="_blank" rel="noopener">Bihar</a> and <a href="https://censusindia.gov.in/nada/index.php/catalog/34830/download/38518/LSI_RAJASTHAN_PART-I.pdf" target="_blank" rel="noopener">Rajasthan</a>, <a href="https://dewas.nic.in/en/dialect/" target="_blank" rel="noopener">Dewas district</a>, <a href="https://bor.uk.gov.in/districts/" target="_blank" rel="noopener">Uttarakhand Board of Revenue</a> and Pakistan’s 2023 mother tongue tables for <a href="https://www.pbs.gov.pk/wp-content/uploads/census_tables/tables/table_11_kp_districts.pdf" target="_blank" rel="noopener">Khyber Pakhtunkhwa</a> and <a href="https://www.pbs.gov.pk/wp-content/uploads/census_tables/tables/table_11_balochistan_districts.pdf" target="_blank" rel="noopener">Balochistan</a>.</p>
 </div><div class="notes" id="planNotes" hidden>
 <p><b>United India</b> is a hypothetical language-based map. The 50-state default uses editable, approximate districts. Lanka in southern Hojai links the two Mikir uplands. The notes below describe the earlier Extended layout. Classic and Adivasistan keep the previous district groupings. Edits and visibility are stored separately for each layout.</p>
-<p><b>Earlier Extended layout.</b> Afghanistan includes Pashtunistan. Nepal includes Sikkim and its hill areas. Burma includes Magland (Bohmong Circle). Bhutan and the Maldives are separate. The Maldives are shown using representative island group markers, enlarged for visibility. They do not indicate land area.</p>
+<p><b>Optional units</b> · 34 Afghan provinces, 75 Nepalese districts, 25 Ceylonese districts, 20 Bhutanese districts, 14 Burmese states and regions plus two Rohang townships, and 21 Maldivian markers. The historical language grouping is a proposal. Boundaries are administrative approximations.</p><p><b>Earlier Extended layout.</b> Afghanistan includes Pashtunistan. Nepal includes Sikkim and its hill areas. Burma includes Magland (Bohmong Circle). Bhutan and the Maldives are separate. The Maldives are shown using representative island group markers, enlarged for visibility. They do not indicate land area.</p>
 <p><b>Language approximations.</b> Bihar includes the Nepali districts of Saptari, Siraha, Dhanusha and Mahottari. Tamilnadu includes Ceylon’s Northern and Eastern provinces. These are whole-district choices for a scenario. Some districts are multilingual and Tamil-speaking communities also live outside these provinces. Use District assignments to edit the borders.</p>
-<p><b>Map detail.</b> Nepal uses the older 75-district layer and Ceylon uses 25 districts. The added portions of Burma, Afghanistan, Bhutan and the Maldives each use one editable unit. Original subdivision coverage is unchanged.</p>
+<p><b>Map detail.</b> Nepal uses the older 75-district layer and Ceylon uses 25 districts. Only in the earlier Extended (48) layout do Burma, Afghanistan, Bhutan and the Maldives each use one editable unit. Original subdivision coverage is unchanged.</p>
 <p><b>Extended map sources.</b> Simplified and joined outlines from <a href="https://www.naturalearthdata.com/">Natural Earth 1:50m</a>, Nepal districts by <a href="https://github.com/mesaugat/geoJSON-Nepal">Saugat Acharya</a>, Ceylon from <a href="https://github.com/shaneAdhi/sri-lanka-district-map">geoBoundaries gbOpen LKA ADM2</a> (<a href="https://www.geoboundaries.org/">Runfola et al.</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), Maldives marker locations based on <a href="https://github.com/georgique/world-geojson/blob/master/countries/maldives.json">world-geojson</a>. See Nepal’s <a href="https://censusnepal.cbs.gov.np/results/files/result-folder/Language%20in%20Nepal.pdf">2021 language report</a>.</p>
 <details><summary>Nepal district licence</summary><pre>The MIT License (MIT)
 
@@ -1801,6 +1801,7 @@ function catSwatch(row){
  row.querySelector('.chip').style.background=draftCats[+sel.value]?.color||'#e2e8ea'
 }
 function refreshCats(remap){
+ if($('pressBox').open)pressProof();
  const html='<option value="-1">Unassigned</option>'+draftCats.map((g,i)=>'<option value="'+i+'">'+esc(catName(g,$('catLocale').value))+'</option>').join('');
  for(const r of dataList()){
  let sel=r.querySelector('.catSelect'),old=sel.value===''?(scopeSheet[r.dataset.key].category??-1):+sel.value;
@@ -1859,11 +1860,11 @@ function posterControls(){
 function updatePosterFields(){
  const cat=categoryMode(),number=$('dataStyle').value==='number',on=cat||number;
  $('posterPrefs').hidden=!on;
- const active=on&&$('paperStyle').value==='poster';
+ const active=on&&$('paperStyle').value!=='map';
  $('pressBox').hidden=!on||$('paperStyle').value==='map';$('scaleLimits').hidden=!number; $('posterFields').hidden=!active;$('summaryTools').hidden=!on||$('paperStyle').value==='map';
  $('calcOverall').querySelector('[value="lead"]').disabled=!cat;$('calcOverall').querySelector('[value="weighted"]').disabled=cat;
  if(!cat&&$('calcOverall').value==='lead')$('calcOverall').value='mean';if(cat&&$('calcOverall').value==='weighted')$('calcOverall').value='lead';
- $('paperLanguage').disabled=$('paperLogo').disabled=!active;
+ $('paperLanguage').disabled=!active;$('paperLogo').disabled=$('paperStyle').value!=='poster';
  $('calloutCaption').firstChild.nodeValue='Overall label';
  $('paperCaption').placeholder='Automatic';
  $('dataBox').classList.toggle('posterCounts',!!number);
@@ -2014,7 +2015,7 @@ function seedSheet(isDemo,ask=true){
   $('paperStyle').value='poster';$('showData').checked=true;$('catValues').checked=true;$('showLegend').checked=true;
   if(!cat){$('rampPreset').value='poster';$('rampPreset').onchange();$('scaleMode').value='continuous'}
  }else if(demoDraft){$('source').value='';$('headline').value=regionName()}
- demoDraft=isDemo;updateDataStyle();updateOverall()
+ demoDraft=isDemo;updateDataStyle();updateOverall();pressProof()
 }
 $('limitMin').oninput=$('limitMax').oninput=renderRampPreview;
 $('districtRollup').onclick=()=>{
@@ -2057,15 +2058,16 @@ function provincePoster(){
  const logo=s.paperLogo!==false,headline=s.headline||regionName(),capW=logo?646:781;
  const source=T('Source','উৎস'),srcW=measure(source)*22+12;
  if(s.source)header+=textAt(36,53,source,22,srcW,700,'#154e90')+textAt(36+srcW,53,s.source,22,capW-srcW+14,700,'#cb3e41');
- let lines=posterWords(headline,capW/45);
+ const normalFace=meter.font;meter.font='800 100px '+press.face;
+ let lines=posterWords(headline,(capW-14)/45);
  if(lines.length>2){
   let words=headline.split(/\s+/),mid=1;
   for(let j=1;j<words.length;j++)if(Math.abs(measure(words.slice(0,j).join(' '))-measure(headline)/2)<Math.abs(measure(words.slice(0,mid).join(' '))-measure(headline)/2))mid=j;
   lines=[words.slice(0,mid).join(' '),words.slice(mid).join(' ')]
  }
- const top=s.source?84:50,headerH=lines.length===1?68:118,titleSize=Math.min(49,capW/Math.max(...lines.map(measure),1));
+ const top=s.source?84:50,headerH=lines.length===1?68:118,titleSize=Math.min(49,(capW-14)/Math.max(...lines.map(measure),1));
  header+='<rect x="39" y="'+top+'" width="7" height="'+headerH+'" fill="'+accent+'"/>';
- header+='<g font-family="'+press.face+'">';lines.forEach((line,i)=>header+=textAt(60,top+(lines.length===1?35:29)+i*57+titleSize*.34,line,titleSize,capW,800,blue));header+='</g>';
+ header+='<g font-family="'+press.face+'">';lines.forEach((line,i)=>header+=textAt(60,top+(lines.length===1?35:29)+i*57+titleSize*.34,line,titleSize,capW-14,800,blue));header+='</g>';meter.font=normalFace;
  if(logo)header+='<image x="728" y="32" width="138" height="138" xlink:href="'+document.querySelector('header .logo img').getAttribute('src')+'"/>';
  const entries=colors.legend;
  let legendH=0,legend='';
@@ -2147,7 +2149,7 @@ function provincePoster(){
  const boxX0=550,boxY1=y0+boxH+18;
  const mapX0=ox+g.x0*k,mapX1=ox+g.x1*k,mapY0=oy+g.y0*k,mapY1=oy+g.y1*k;
  // Draw crisp district borders and a slightly bolder outer silhouette.
- let shapes='',labels='',guides='';
+ let shapes='',labels='',guides='',waterLabels='';
  const innerCallouts=[],candidates=[];
  const borderStroke=press.border;
  const mapCx=(mapX0+mapX1)/2,mapCy=(mapY0+mapY1)/2;
@@ -2161,7 +2163,10 @@ function provincePoster(){
   const count=s.show&&!cat&&r.count?'('+r.count+')':'';
   if(!solo&&isIslandMarker(shape)){
    const water=islandRows(shape,r.n,''),a=ox+shape.x0*k-6,b=oy+k*islandY(shape);
-   [...water,category,value,count].filter(Boolean).forEach((v,j)=>labels+=textAt(a,b+12*j,v,11,Math.min(a-16,1350*k),j>=water.length?800:640,ink,'end'));continue
+   const parts=[...water,category,value,count].filter(Boolean),limit=Math.min(a-16,1350*k);
+   const width=Math.min(limit,Math.max(...parts.map(measure))*11.4);
+   waterLabels+='<rect x="'+(a-width-3)+'" y="'+(b-11)+'" width="'+(width+6)+'" height="'+(parts.length*12+3)+'" rx="3" fill="'+press.bg+'"/>';
+   parts.forEach((v,j)=>waterLabels+=textAt(a,b+12*j,v,11,limit,j>=water.length?800:640,ink,'end'));continue
   }
   let best;
   const title=r.n,words=title.split(/\s+/),variants=[[title]];
@@ -2295,7 +2300,7 @@ function provincePoster(){
   it.drawBlock(it.pos,ly,it.sz,ink,'middle',it.cw)
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 1200" width="3072" height="4096" font-family="'+font+'" role="img" aria-label="'+esc(headline)+'"><title>'+esc(headline)+'</title><rect width="900" height="1200" fill="'+press.bg+'"/>'+header+
- '<g transform="translate('+ox+' '+oy+') scale('+k+')" stroke-linejoin="round" fill-rule="evenodd">'+shapes+'<path d="'+g.path+'" stroke="'+press.border+'" stroke-width="'+1.65*press.w/k+'" fill="none"/></g>'+guides+labels+
+ '<g transform="translate('+ox+' '+oy+') scale('+k+')" stroke-linejoin="round" fill-rule="evenodd">'+shapes+'<path d="'+g.path+'" stroke="'+press.border+'" stroke-width="'+1.65*press.w/k+'" fill="none"/></g>'+guides+labels+waterLabels+
  '<g transform="translate(0 '+bandTop+')">'+summary+'</g>'+foot+'</svg>'
 }
 function socialArt(){
@@ -2310,12 +2315,13 @@ function socialArt(){
  }
  const rollup=['category','number'].includes(s.theme)?bengalSummary(s,ids.map(i=>rows[i])):{};
  const summaryCard=rollup.value?rollup.label+' · '+rollup.value:'';
- const headline=s.headline||(!wide?regionName():''),sub=s.caption||'',cards=[s.compareA||summaryCard,s.compareB||(s.sample?'Sample data':'')].filter(Boolean);
+ const headline=s.headline||(!wide?regionName():''),sub=s.caption||'',cards=[s.compareA||summaryCard,s.compareB||(!s.sample&&s.theme==='category'&&s.paperNote)||(s.sample?(s.paperLanguage==='bn'?'নমুনা তথ্য':'Sample data'):'')].filter(Boolean);
  const top=wide?(headline||sub||cards.length?128:16):213;
  let parts='',legend='',head='',marks='',names='';
  if(headline||sub||cards.length){
- let space=cards.length?1190:1910;
- head='<rect x="42" y="36" width="12" height="'+(wide?72:130)+'" fill="'+(s.pressAccent||'#ff8234')+'"/><g font-family="'+press.face+'">'+txt(80,wide?76:105,headline,wide?60:82,space,night?ink:s.pressTitle||ink)+'</g>'+txt(80,wide?112:166,sub,wide?31:47,space,accent);
+ let space=cards.length?1170:1890;const normalFace=meter.font;meter.font='750 100px '+press.face;
+ const titleText=txt(80,wide?76:105,headline,wide?60:82,space,night?ink:s.pressTitle||ink);meter.font=normalFace;
+ head='<rect x="42" y="36" width="12" height="'+(wide?72:130)+'" fill="'+(s.pressAccent||'#ff8234')+'"/><g font-family="'+press.face+'">'+titleText+'</g>'+txt(80,wide?112:166,sub,wide?31:47,space,accent);
  cards.forEach((v,i)=>head+=txt(1992,(wide?64:80)+i*(wide?46:72),v,wide?39:54,675,i?accent:night?'#ffb270':'#ce5117','end'))
  }
  const entries=s.showLegend===false?[]:colors.legend||[],cols=Math.min(5,entries.length||1),nr=Math.ceil(entries.length/cols),lh=Math.min(wide?46:63,300/Math.max(1,nr));
@@ -2447,6 +2453,7 @@ function updateQuickSymbols(){
  $('quickRupee').classList.toggle('on',p==='₹')
 }
 function renderRampPreview(){
+ if($('pressBox').open)pressProof();
  updateQuickSymbols();
  const cfg=readRampDraft(),vals=draftNumbers();
  const hasNegPos=vals.length>=2&&Math.min(...vals)<0&&Math.max(...vals)>0;
