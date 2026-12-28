@@ -95,7 +95,7 @@ td input{width:100%}td small{display:block;font-size:11px}
 #scopeBox label{font-size:13px;font-weight:700;color:#095e52}
 #provincePick{width:100%;min-width:0;background:white}
 #scopeBox .hint{margin:0;line-height:1.4}
-#scopeHead{overflow-wrap:anywhere}
+#scopeHead{overflow-wrap:anywhere;min-width:0;line-height:1.18;text-wrap:balance}#reset{flex:none;white-space:nowrap}
 #scopeBox [hidden],.singleProvince #reset,.singleProvince #directoryLegend,.singleProvince #assignments,.singleProvince #newStart,.singleProvince #statesBtn,.singleProvince #splitRow,.singleProvince .hillrow,.singleProvince #circleWarn,.singleProvince label:has(#ub),.singleProvince #layoutHelp{display:none!important}
 .singleProvince #themeRow{grid-template-columns:1fr}
 .singleProvince #box .tabs{grid-template-columns:1fr 1fr}
@@ -131,7 +131,7 @@ td input{width:100%}td small{display:block;font-size:11px}
 <div class="row"><button id="payLaunch">₹50 / month</button><a href="./" id="home">Studio</a><button id="load">Open</button><input id="file" type="file" accept=".json" hidden><button id="save">Save project</button><button id="svg">SVG</button><button id="png" class="go">Export PNG</button></div></header>
 <main><aside>
 <section>
-<div class="row between"><h1 id="scopeHead">United India</h1><button class="link" id="reset">Reset view edits</button></div>
+<div class="row between"><h1 id="scopeHead">United India</h1><button class="link" id="reset" title="Reset view edits" aria-label="Reset view edits">Reset</button></div>
 <p class="hint" id="stats"></p>
 <div class="tabs" id="presets"><button id="standard">Standard</button><button id="fifty" title="United India and Extended United India">Linguistic</button></div>
 <div id="scopeBox">
