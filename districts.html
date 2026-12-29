@@ -238,7 +238,7 @@ SOFTWARE.
 <div id="gBuild" class="row"><input id="gName" placeholder="New state name" maxlength="96" aria-label="State name"><input type="color" aria-label="State color" value="#82babc" id="gColor"><input id="gLang" maxlength="48" placeholder="Language (optional)" aria-label="State language"></div>
 <small id="gStatus" role="status">Choose districts from any state. They stay editable after you move them.</small>
 </dialog><dialog id="posterDialog" aria-labelledby="paperName">
-<div class="row between"><strong id="paperName">Poster preview</strong><button id="paperClose">Close</button></div>
+<div class="row between"><strong id="paperName">Poster preview</strong><select id="xDetail" aria-label="X close-up" style="max-width:42%;min-width:0" hidden></select><button id="paperClose">Close</button></div>
 <div id="posterPage"><div id="posterSheet"></div></div>
 <div class="row between"><button id="paperEdit">Edit data &amp; title</button><button id="paperZoom">Zoom in</button><div class="row"><button id="paperSvg">SVG</button><button id="paperPng" class="go">Export PNG</button></div></div>
 </dialog><dialog id="dataBox" aria-labelledby="dtTitle">
@@ -252,7 +252,7 @@ SOFTWARE.
  <label class="row"><input id="paperLogo" type="checkbox" checked>Show logo</label></div>
  <details id="pressBox"><summary>Design · colours, type &amp; borders</summary>
 <div class="pressSet">
-<label>Art direction<select id="pressLook"><option value="base">Studio classic</option><option value="bay">Bay of Bengal</option><option value="paper">Gazette</option><option value="indigo">Indigo</option><option value="mango">Marigold</option><option value="rose">Rose</option><option value="harbour">Harbour</option><option value="orchid">Orchid</option><option value="cedar">Cedar</option></select></label>
+<label>Art direction<select id="pressLook"><option value="base">Studio classic</option><option value="signal">X Focus</option><option value="bay">Bay of Bengal</option><option value="paper">Gazette</option><option value="indigo">Indigo</option><option value="mango">Marigold</option><option value="rose">Rose</option><option value="harbour">Harbour</option><option value="orchid">Orchid</option><option value="cedar">Cedar</option></select></label>
 <label>Title type<select id="pressFace"><option value="sans">Modern sans</option><option value="serif">Book serif</option><option value="heavy">Extra bold</option></select></label>
 <label>Border<select id="pressWeight"><option value="fine">Hairline</option><option value="normal">Fine</option><option value="bold">Bold</option></select></label>
 <label>Title<input type="color" id="pressTitle"></label><label>Accent<input type="color" id="pressAccent"></label><label>Outline<input type="color" id="pressBorder"></label>
@@ -273,7 +273,7 @@ SOFTWARE.
  <label class="catOnly">Explanation<input id="paperNote" maxlength="180" placeholder="Optional context for the map"></label>
  </div>
 </section><div class="credits"><label>Map title<input id="headline" maxlength="100" placeholder="Title in English or বাংলা"></label><label>Source<input id="source" maxlength="100" placeholder="Dataset and year"></label><label>Created by<input id="creator" maxlength="64" placeholder="Name or handle"></label></div>
-<div class="row" id="catTools" hidden><button id="addCat" class="go">+ Category</button><button id="manageCat">Edit categories</button><button id="useLang">Use languages</button><select id="catPalette" aria-label="Category palette"><option value="coast">Coast</option><option value="orchard">Orchard</option><option value="print">Vintage</option><option value="clear">Contrast</option></select><button id="paletteBtn">Apply palette</button><select id="catLocale" aria-label="Category language"><option value="en">English</option><option value="bn">বাংলা</option></select><label class="row"><input id="catValues" type="checkbox">Values</label></div>
+<div class="row" id="catTools" hidden><button id="addCat" class="go">+ Category</button><button id="manageCat">Edit categories</button><button id="useLang">Use languages</button><select id="catPalette" aria-label="Category palette"><option value="coast">Coast</option><option value="orchard">Orchard</option><option value="print">Vintage</option><option value="clear">Contrast</option><option value="estuary">Estuary</option><option value="atlas">Atlas</option><option value="citrus">Citrus</option><option value="prism">Prism</option></select><button id="paletteBtn">Apply palette</button><select id="catLocale" aria-label="Category language"><option value="en">English</option><option value="bn">বাংলা</option></select><label class="row"><input id="catValues" type="checkbox">Values</label></div>
 <div class="row" id="ramp"><input id="metric" class="stretch" maxlength="48" aria-label="Measure title" placeholder="Measure, e.g. GDP per capita"><span id="quickSymbols"><input id="prefix" list="prefixList" maxlength="12" aria-label="Value prefix" placeholder="Prefix"><button type="button" id="quickDollar" title="Add $ before numbers (per capita maps)">$</button><button type="button" id="quickRupee" title="Add ₹ before numbers">₹</button></span><input id="suffix" list="suffixList" maxlength="12" aria-label="Unit suffix" placeholder="Unit"><select id="numFmt" aria-label="Number format" title="Number formatting"><option value="plain">12345</option><option value="intl">1,234</option><option value="in">1,23,456</option></select><datalist id="prefixList"><option value="$"><option value="₹"><option value="€"><option value="£"><option value="৳"><option value="PKR "><option value="USD "><option value="+"></datalist><datalist id="suffixList"><option value="%"><option value="k"><option value="M"><option value="B"><option value=" Cr"><option value=" L"><option value="/km²"><option value=" yr"></datalist></div>
 <div id="colorRange">
  <div class="row"><label for="rampPreset">Shading</label><select id="rampPreset" aria-label="Color shading palette"></select><label for="scaleMode">Scale</label><select id="scaleMode" aria-label="Color scale method"><option value="continuous">Smooth gradient</option><option value="quantile">Quantiles (equal count)</option><option value="interval">Equal intervals</option></select><select id="scaleSteps" aria-label="Number of classes" hidden><option value="3">3 classes</option><option value="4">4 classes</option><option value="5" selected>5 classes</option><option value="6">6 classes</option><option value="7">7 classes</option></select><button type="button" id="rampReverse" title="Reverse color order" aria-label="Reverse color shading">⇄</button></div>
@@ -401,6 +401,7 @@ SOFTWARE.
 <button id="payRedeem">Restore access</button></details>
 <small id="payTerms"></small></dialog>
 <script src="survey50.js?v=1928a"></script>
+<script src="studio-closeups.js?v=1"></script>
 <script>
 "use strict";
 function nextMonth(ts){
@@ -984,6 +985,7 @@ function formatNumberStr(raw,s,tickDecimals=null){
 }
 const formatValue=(raw,s)=>formatNumberStr(raw,s,null);
 const COLOR_RAMPS={
+ ...studioDetails.ramps,
  'gold-teal':{name:'Gold → Teal',stops:['#f9efaf','#047762']},
  'poster':{name:'Lime poster',stops:['#fcffef','#9fdc29','#182f04']},
  'viridis':{name:'Viridis (colorblind-safe)',stops:['#440154','#3b528b','#21918c','#5ec962','#fde725']},
@@ -1449,7 +1451,7 @@ function updateScope(){syncNeighbours();
  $('nameText').textContent=solo?'District & local names':'Province names';
  $('find').placeholder=solo?'Find a district or local unit':'Search by name or state';
  $('scopeHelp').textContent=solo?'Edit districts and local units here. Return to all provinces to change state borders. Save project keeps both views.':'Choose one province to work on its districts, data and exports.';
- for(let id of ['theme','dataStyle'])$(id).querySelector('option[value="color"]').textContent=solo?'District colors':'Province colors';
+ for(let id of ['theme','dataStyle'])$(id).querySelector('option[value="color"]').textContent=solo?'Political map · districts':'Political map · provinces';
  $('fit').setAttribute('aria-label',$('fit').title=solo?'Fit province':'Fit whole map');
  map.setAttribute('aria-label','Interactive '+regionName()+' map');
  if(solo){const n=scopeIds().length;$('stats').textContent=n===1?'1 district or local unit':n+' districts & local units'}
@@ -1878,6 +1880,7 @@ function posterWords(str,max){
 }
 
 const pressStyles={
+ signal:['#0a5b61','#007b69','#1c313c','#ffffff','heavy'],
  harbour:['#113a55','#007871','#163e51','#f2fafc','heavy'],
  orchid:['#4a256b','#b0316a','#412451','#fcf7ff','sans'],
  cedar:['#244834','#9d4916','#324a3a','#faf9f0','serif'],
@@ -1890,6 +1893,7 @@ const pressStyles={
 };
 const pressFonts={sans:'Segoe UI, Nirmala UI, Arial, sans-serif',serif:'Georgia, Nirmala UI, Times New Roman, serif',heavy:'Arial Black, Nirmala UI, Segoe UI, sans-serif'};
 const colorStories={
+ ...studioDetails.sets,
  coast:['#006D77','#F9844A','#5366B9','#F3C753','#D25078','#64C3BC','#8A5989','#8BC76B','#384866','#BC7645'],
  orchard:['#276B44','#A6CE39','#F1BA3C','#B43A54','#558BC1','#008F83','#8055AC','#F08260'],
  print:['#31688E','#D49B36','#B34A45','#658267','#66477F','#BD6B9C','#52A6BA','#915735'],
@@ -2070,10 +2074,10 @@ function dataHighlights(s,rows,ids){
  const groups=cat&&(s.rankGroups||s.catValues===false||!list.length);
  return extremes(groups?[...freq.values()]:list,s.highCard!==false,s.lowCard!==false,groups,(a,b)=>bn?b:a,n=>bn?String(n).replace(/[0-9]/g,x=>'০১২৩৪৫৬৭৮৯'[x]):String(n),v=>formatValue(String(v),s))
 }
-function provincePoster(){
+function provincePoster(sheetView=null){
  const s=mapSettings(),cat=s.theme==='category',bn=s.paperLanguage==='bn',T=(a,b)=>bn?b:a;
- const rows=solo?chartRows():shownStates(),geo=solo?G.D:G.S,ids=Object.keys(rows).map(Number),W=900,H=1200;
- const gs=ids.map(i=>geo[i]),g=solo?G.S[solo]:{x0:Math.min(...gs.map(g=>g.x0)),x1:Math.max(...gs.map(g=>g.x1)),y0:Math.min(...gs.map(g=>g.y0)),y1:Math.max(...gs.map(g=>g.y1)),path:'',segs:gs.flatMap(g=>g.segs)};
+ const rows=solo?chartRows():shownStates(),geo=solo?G.D:G.S,all=Object.keys(rows).map(Number),ids=sheetView?.ids||all,W=900,H=1200;
+ const gs=ids.map(i=>geo[i]),g=solo&&!sheetView?G.S[solo]:{x0:Math.min(...gs.map(g=>g.x0)),x1:Math.max(...gs.map(g=>g.x1)),y0:Math.min(...gs.map(g=>g.y0)),y1:Math.max(...gs.map(g=>g.y1)),path:'',segs:gs.flatMap(g=>g.segs)};
  const press=pressConfig(s),blue=press.title,accent=s.pressAccent||posterAccentColor(s,cat),ink='#131b22';
  function textAt(x,y,v,size,width,weight=500,fill=ink,align='start',italic=false){
   if(!v)return '';
@@ -2113,7 +2117,7 @@ function provincePoster(){
   }
  }else{
   const vals=Object.values(rows).filter(v=>numeric(v.value)).map(v=>Number(cleanNum(v.value)));
-  const info=computeNumericScale(vals,s),dec=smartDecimals(info.hi-info.lo),nodata=vals.length<ids.length;
+  const info=computeNumericScale(vals,s),dec=smartDecimals(info.hi-info.lo),nodata=vals.length<all.length;
   let span=nodata?595:824;
   if(vals.length){
    if(info.single){
@@ -2163,7 +2167,11 @@ function provincePoster(){
   }
   if(s.sample)summary+=textAt(848,hasScore||hasDetail?69:21,T('Sample data','নমুনা তথ্য'),14,124,750,'#a34213','end')
  }
- const rank=dataHighlights(s,rows,ids);
+ const rank=dataHighlights(s,rows,all);
+ if(s.pressLook==='signal'){
+  header=studioDetails.masthead(bandTop-9,accent,blue)+header.replace(/(<text [^>]*?fill=")#[0-9a-f]{6}/gi,(_,str)=>str+'#f4ffff');
+ }
+ if(sheetView){summary+=studioDetails.strip(sheetView,bandH,blue,textAt,bn);bandH+=43}
  const y0=bandTop+bandH+3,y1=legendTop-(creator?99:48)-(rank.length?74:0),height=y1-y0;
  rank.forEach(({label,name,value,c,byGroup,all},i)=>{
   const w=rank.length===2?409:832,x=34+i*(w+14),v=byGroup?value+' '+T(value==='1'?'area':'areas','অঞ্চল'):value;
@@ -2173,7 +2181,7 @@ function provincePoster(){
  // Reserve clean white margins for perimeter callouts on dense district maps.
  const names=$('names').checked;
  const gw=g.x1-g.x0,gh=g.y1-g.y0;
- const useMargins=names&&ids.length>=16&&s.callouts!==false;
+ const useMargins=names&&(ids.length>=16||!!sheetView)&&s.callouts!==false;
  const mLeft=useMargins?122:24,mRight=useMargins?122:24,mTop=useMargins?52:14,mBot=useMargins?64:14;
  const availW=W-mLeft-mRight,availH=height-mTop-mBot;
  const k=Math.max(0.001,Math.min(availW/gw,availH/gh));
@@ -2204,7 +2212,7 @@ function provincePoster(){
   const title=r.n,words=title.split(/\s+/),variants=[[title]];
   for(let j=1;j<words.length;j++)variants.push([words.slice(0,j).join(' '),words.slice(j).join(' ')]);
   for(const group of variants){
-   const lrows=group.map(v=>[v,1,550]);
+   const lrows=group.map(v=>[v,1,sheetView||s.pressLook==='signal'?730:620]);
    if(category)lrows.push([category,1.12,750]);
    if(value)lrows.push([value,cat?1.15:1.48,800]);
    if(count)lrows.push([count,.76,500]);
@@ -2225,7 +2233,7 @@ function provincePoster(){
     dy+=f*1.14
    }
   }
-  if(best.size>=6.2||!useMargins){
+  if(best.size>=(sheetView?11:s.pressLook==='signal'?9:7.4)||!useMargins){
    innerCallouts.push({x,y,best,drawBlock,c,size:best.size});
    continue
   }
@@ -2250,8 +2258,8 @@ function provincePoster(){
   // Prefer true perimeter districts (fewest blockers) and closest side.
   sides.sort((a,b)=>(a.b*45+a.d)-(b.b*45+b.d));
   const pick=sides[0];
-  if(pick&&pick.b<=6&&pick.d<240){
-   const baseSz=Math.min(10.0,Math.max(7.6,96/Math.max(4,best.w)));
+  if(pick&&(sheetView||pick.b<=6&&pick.d<240)){
+   const baseSz=Math.min(sheetView?14:11.8,Math.max(9,101/Math.max(4,best.w)));
    const cw=Math.min(106,best.w*baseSz+6),ch=best.h*baseSz+3;
    candidates.push({x,y,best,drawBlock,c,cw,ch,sz:baseSz,side:pick.side,score:pick.b*45+pick.d+best.size*12,size:best.size})
   }else{
@@ -2331,7 +2339,7 @@ function provincePoster(){
   drawLeader(it.x,it.y,it.pos,Math.min(labelTop-6,Math.max(it.y+6,mapY1+6)),it.pos,labelTop);
   it.drawBlock(it.pos,ly,it.sz,ink,'middle',it.cw)
  }
- return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 1200" width="3072" height="4096" font-family="'+font+'" role="img" aria-label="'+esc(headline)+'"><title>'+esc(headline)+'</title><rect width="900" height="1200" fill="'+press.bg+'"/>'+header+
+ return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 1200" width="3072" height="4096" font-family="'+font+'" role="img" aria-label="'+esc(headline)+'"><title>'+esc(headline)+'</title><rect width="900" height="1200" fill="'+press.bg+'"/>'+header+(sheetView?studioDetails.surroundings(ids,geo,rows,y0,height,ox,oy,k,press.border):'')+
  '<g transform="translate('+ox+' '+oy+') scale('+k+')" stroke-linejoin="round" fill-rule="evenodd">'+shapes+'<path d="'+g.path+'" stroke="'+press.border+'" stroke-width="'+1.65*press.w/k+'" fill="none"/></g>'+guides+labels+waterLabels+
  '<g transform="translate(0 '+bandTop+')">'+summary+'</g>'+foot+'</svg>'
 }
@@ -2433,6 +2441,7 @@ $('showAll').onclick=()=>changeVisibility(0,true);
 $('heat').onchange=()=>{checkpoint();mapSettings().heat=$('heat').checked;layer();refresh()};
 function previewPoster(){
  if(!posterEligible()&&!socialOn())return;
+ studioDetails.prepare();
  $('posterSheet').style.aspectRatio=socialOn()?(mapSettings().social==='wide'?'4096/2160':'1'):'3/4';
  $('posterSheet').innerHTML=socialOn()?socialArt():provincePoster();
  $('posterPage').classList.remove('large');$('paperZoom').textContent='Zoom in';
@@ -3059,7 +3068,7 @@ $('file').onchange=async e=>{
 function imageFile(png,poster=exploreLevel==='P'&&posterActive(),preview=false){
  let w,h,src;
  if((preview||exploreLevel==='P')&&socialOn()){w=4096;h=mapSettings().social==='wide'?2160:4096;src=new Blob([socialArt()],{type:'image/svg+xml;charset=utf-8'})}else if(poster){
-  w=3072;h=4096;src=new Blob([provincePoster()],{type:'image/svg+xml;charset=utf-8'})
+  w=3072;h=4096;src=new Blob([provincePoster(preview?studioDetails.selected():null)],{type:'image/svg+xml;charset=utf-8'})
  }else{
  if(localReady)drawLocal();let doc=map.cloneNode(true);doc.querySelector('#selected').remove();doc.querySelector('#neighbors').remove();
  let r=canvas.getBoundingClientRect();w=Math.round(4096*r.width/Math.max(r.width,r.height)),h=Math.round(4096*r.height/Math.max(r.width,r.height));
