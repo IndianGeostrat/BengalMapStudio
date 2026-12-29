@@ -832,6 +832,14 @@ function cityKey(ids,colors,values,fg){
   const t=y+j*h,l=x+67,serial=digits(j+1),cx=i===25?671:D[i][2],cy=i===25?1321:D[i][3],c=colors[i];
   const symbol=(xx,yy,r)=>'<circle cx="'+xx+'" cy="'+yy+'" r="'+(r+2.5)+'" fill="#fff" stroke="#142837" stroke-width="1.8"/><circle cx="'+xx+'" cy="'+yy+'" r="'+r+'" fill="'+c+'" stroke="#142837" stroke-width="1.2"/><g pointer-events="none">'+txt(xx,yy+r*.47,serial,r*1.35,r*1.6,850,ink(c))+'</g>';
   out+='<g data-i="'+i+'" fill="'+fg+'"><title>'+esc(name(i))+'</title>'+symbol(cx,cy,i===25?14:16)+symbol(x+25,t+32,22);
+  // Keep the district name next to Calcutta's circle as well as in the city key.
+  if(requiredCity(i)&&s.names){
+   const size=Math.min(30,Math.max(21,27*Number(s.scale)/100));
+   out+='<g id="calcutta-label" stroke="#fff" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke fill">';
+   out+=txt(cx+82,cy+(s.dual?-23:8),name(i),size,116,830,'#0b2533');
+   if(s.dual)out+=txt(cx+82,cy+3,entityName(i,1-s.lang),Math.min(size,22),116,700,'#0b2533');
+   out+='</g>'
+  }
   let rows=[];
   if(s.names){rows.push([name(i),38,750]);if(s.dual)rows.push([entityName(i,1-s.lang),27,570])}
   if(cat()&&s.showCategory&&s.groups[s.assign[i]])rows.push([groupName(s.groups[s.assign[i]]),28,630]);
