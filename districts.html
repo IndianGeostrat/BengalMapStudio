@@ -403,7 +403,19 @@ SOFTWARE.
 <button id="payRedeem">Restore access</button></details>
 <small id="payTerms"></small></dialog>
 <script src="survey50.js?v=1928a"></script>
+<style>
+#calc47{font-size:13px;border:1px solid #c9ded7;border-radius:12px;padding:10px 11px;margin:0 0 12px;background:#f9fcfa;color:#1d443c}
+#calc47 .calSwitch{display:grid;grid-template-columns:1.16fr 1fr .86fr;gap:3px;margin:7px 0 0;padding:3px;background:#e0ede8;border-radius:9px}
+#calc47 .calSwitch button{box-shadow:none;border:0;padding:7px 0;font-size:12px;font-weight:680;color:#355a55;background:transparent;white-space:nowrap;border-radius:7px}
+#calc47 .calSwitch button:hover{background:#f3f9f6}
+#calc47 .calSwitch [aria-pressed=true]{background:#106253;color:white}
+#calc47 summary,#calc47 a{font-weight:650;color:#12695e;font-size:12px;cursor:pointer}
+#calc47 details,#calc47 select{font-size:12px;margin:7px 0 0;line-height:1.46;width:100%}
+#calc47 p{font-size:12px;line-height:1.44;margin:7px 0}
+#calAlert{color:#923d08}
+</style>
 <script src="studio-closeups.js?v=inside47"></script>
+<script src="calcutta-1947.js?v=c47a"></script>
 <script>
 "use strict";
 function nextMonth(ts){
@@ -882,7 +894,7 @@ function pole(g){
  heap.push(best);
  while(heap.length){
  let c=heap.pop();if(c.d>best.d)best=c;
- if(c.bound-best.d<=(best.d>0?.22:.002))continue;
+ if(c.bound-best.d<=(best.d>0?Math.min(.22,Math.max(.004,(x1-x0+y1-y0)/350)):.002))continue;
  let h=c.h/2;
  for(let dx of [-h,h])for(let dy of [-h,h]){
  let q=cell(c.x+dx,c.y+dy,h);if(q.bound<=best.d)continue;
@@ -1298,7 +1310,7 @@ function standardBengal(){
  b.D[708].p=P;b.D[954].p=add('Maghland','#f69fb6');b.D[978].p=tripura;
  circleLayout(b,true);cleanup(b);return b
 }
-function getBase(key){if(key==='10'||key==='11')return standardBengal();if(key.endsWith("HF"))return surveyMap(key[0]==="1");let b=fresh(key[0]==='1',key[1]==='1'||key.endsWith('F'));if(key.endsWith('XF')||key.endsWith('RF'))return referenceMap(b,key.endsWith('XF'));
+function getBase(key){if(Calcutta47.modeOf(key))return Calcutta47.make(getBase(Calcutta47.root(key)),Calcutta47.modeOf(key));if(key==='10'||key==='11')return standardBengal();if(key.endsWith("HF"))return surveyMap(key[0]==="1");let b=fresh(key[0]==='1',key[1]==='1'||key.endsWith('F'));if(key.endsWith('XF')||key.endsWith('RF'))return referenceMap(b,key.endsWith('XF'));
  if(key.endsWith('JF'))return fifty(b,true);
  return key.endsWith('F')?fifty(b):key.endsWith('L')?linguistic(b):b}
 
@@ -1444,7 +1456,7 @@ function chartRows(){
  return rows
 }
 function regionName(){return solo?m.S[solo].n:m.referenceLayout==='extended'?'Extended United India':'United India'}
-function updateScope(){syncNeighbours();
+function updateScope(){Calcutta47.sync();syncNeighbours();
  $('provincePick').innerHTML='<option value="0">All provinces</option>'+sorted('S').filter(visibleProvince).map(i=>'<option value="'+i+'">'+esc(m.S[i].n)+'</option>').join('');
  $('provincePick').value=String(solo);
  document.body.classList.toggle('singleProvince',!!solo);
@@ -1489,7 +1501,7 @@ function localInScope(r){
  if(r[3]/3>g.x1||r[5]/3<g.x0||r[4]/3>g.y1||r[6]/3<g.y0)return false;
  const p=pole(localGeo(r));return distance(g,p.x,p.y)>=0
 }
-function use(){exploreLevel="P";if(solo){if(m===boards[key]?.m)m.pin.D=(scopeReturn?.pins||[]).filter(k=>m.D[k]);solo=0;scopeReturn=null;autoFit=false;z=1;localOff()}endAction();
+function use(era=''){exploreLevel="P";if(solo){if(m===boards[key]?.m)m.pin.D=(scopeReturn?.pins||[]).filter(k=>m.D[k]);solo=0;scopeReturn=null;autoFit=false;z=1;localOff()}endAction();
  for(let [id,flag] of [['standard',!ling],['fifty',ling==='F']]){
  $(id).classList.toggle('on',flag);$(id).setAttribute('aria-pressed',flag)
  }
@@ -1499,6 +1511,7 @@ function use(){exploreLevel="P";if(solo){if(m===boards[key]?.m)m.pin.D=(scopeRet
  let alternate=key[0]+(key[1]==='1'?'0':'1')+key.slice(2);
  if(boards[alternate]?.m.rev===2)key=alternate
  }
+ if(era==='C'||era==='W')key+=era;
  boards[key]??={m:getBase(key),past:[],next:[]};
  m=boards[key].m;$('splitRow').hidden=m.rev===2;chosen=[];$('find').value='';render()
 }
@@ -1555,11 +1568,13 @@ function labels(){
  let a=[],aBoxes=[],blocked=[],settings=mapSettings(),all=$('names').checked;
  for(let L of (solo?['D']:['D','S'])){
  let ids=solo?(all?scopeIds():m.pin.D.filter(inScope)):L==='S'&&all?Object.keys(m.S):m.pin[L];
+ if(!solo&&L==='D'&&mode==='D'&&all&&z>=3&&Calcutta47.modeOf(key))ids=[...new Set([...ids,...[568,569,565].filter(i=>m.D[i])])];
  if(!solo&&L==='D'&&mode==='D'&&all&&z>=3&&m.cuts?.length)ids=[...new Set([...ids,...Object.keys(m.D).map(Number).filter(i=>m.D[i].origin)])];
  for(let k of ids){
  let g=G[L][k];if(!g||!visibleArea(L,k)||solo&&!inScope(k))continue;
  if(L==='D'&&m.D[k].origin&&!m.pin.D.includes(+k)&&(g.x1<cx-canvas.clientWidth*unit/2||g.x0>cx+canvas.clientWidth*unit/2||g.y1<cy-canvas.clientHeight*unit/2||g.y0>cy+canvas.clientHeight*unit/2))continue;
- let p=pole(g),name=m[L][k].n,detail=(solo||L==='S')&&settings.show?colors.details[k]:'';
+ let p=pole(g);if(L==='D'){let q=Calcutta47.nearby(k,g,p);if(q!==p){p=q;g={...g,pole:q,layout:null}}}let name=m[L][k].n,detail=(solo||L==='S')&&settings.show?colors.details[k]:'';
+ if(L==='D'&&!detail&&m.D[k].level==='wards')name=Calcutta47.label(k,g,name,unit,measure);
  let layout=fitLabel(g,name,detail,measure),sz=Math.min(layout.cap,unit*(L==='S'?19:16)*(settings.labelScale||100)/100);
  let w=layout.w*sz/2,h=layout.h*sz/2;
  if(!(sz>0))continue;
@@ -1644,7 +1659,7 @@ function edit(){
  let dst=dist?v.p:0;
  let near=dist?new Set(sorted('S').filter(p=>connected(m,adj,p,chosen))):new Set;
  let parents=sorted('S').sort((a,b)=>Number(near.has(b))-Number(near.has(a)));
- let local=dist&&chosen.every(i=>m.D[i].origin),unitName=local?(chosen.every(i=>m.D[i].level==='blocks')?'block':'subdivision'):'district';
+ let local=dist&&chosen.every(i=>m.D[i].origin),unitName=local?(chosen.every(i=>m.D[i].level==='blocks')?'block':chosen.every(i=>m.D[i].level==='wards')?'ward':chosen.every(i=>m.D[i].level==='precinct')?'precinct':'subdivision'):'district';
  let actions=solo?(n===1?'<button class="subtle" id="editUnit">Edit data for this unit</button>':''):dist?
  '<details id="mk"><summary>+ New state from selection</summary><div id="maker"><div class="row"><input id="newName" class="stretch" maxlength="96" placeholder="State name" aria-label="New province name"><input type="color" aria-label="New province color" id="newColor" value="#61b691"></div><input id="newLang" maxlength="48" placeholder="Language (optional)" aria-label="New province language"><button id="create" class="go">Create state</button><small>Keep the individual districts editable.</small></div></details>'+
  '<label class="stack">Join a state, UT, province or territory<select id="to">'+parents.map(i=>'<option value="'+i+'" '+(dst===i?'selected':'')+'>'+esc(m.S[i].n)+(near.has(i)?' · adjacent':'')+'</option>').join('')+'</select></label><button class="subtle" id="move">Reassign '+unitName+(n>1?'s':'')+'</button>':
@@ -1711,7 +1726,7 @@ $('circles').onchange=()=>{
 $('ub').onchange=()=>{if(!ling)use()};$('split').onchange=()=>{use();if($('split').checked){pickMode('D');let a=sorted('D').filter(k=>['Darjeeling Hills','Siliguri'].includes(m.D[k].n));if(a.length)focusOn(a)}};
 $('lines').onchange=layer;$('hide').onclick=()=>{$('names').checked=false;if(solo)m.pin.D=m.pin.D.filter(i=>!inScope(i));else m.pin={S:[],D:[]};labels()};
 $('undo').onclick=()=>historyStep('past','next');$('redo').onclick=()=>historyStep('next','past');
-$('reset').onclick=()=>{if(confirm('Reset all edits in this view? You can undo this.')){checkpoint();boards[key].m=getBase(key);use()}};
+$('reset').onclick=()=>{if(confirm('Reset all edits in this view? You can undo this.')){checkpoint();boards[key].m=getBase(key);use(Calcutta47.modeOf(key));if(Calcutta47.modeOf(key))Calcutta47.zoomTo()}};
 $('info').onclick=()=>$('about').showModal();$('close').onclick=()=>$('about').close();
 
 function credit(s){
@@ -2817,7 +2832,7 @@ $('newStart').onclick=()=>showGroups(true);$('assignments').onclick=()=>showGrou
 
 function baseUnit(){return Math.max(vb.w/canvas.clientWidth,vb.h/Math.max(100,canvas.clientHeight-(canvas.clientWidth<620?54:0)))}
 function view(){
- z=Math.max(1,Math.min(210,z));unit=baseUnit()/z;
+ z=Math.max(1,Math.min(Calcutta47.modeOf(key)?4800:510,z));unit=baseUnit()/z;
  let w=canvas.clientWidth*unit,h=canvas.clientHeight*unit;
  cx=Math.min(vb.x+vb.w/2,Math.max(vb.x-vb.w/2,cx));cy=Math.min(vb.y+vb.h/2,Math.max(vb.y-vb.h/2,cy));
  if(z===1){cx=vb.x;cy=vb.y}
@@ -2829,7 +2844,7 @@ function focusOn(ids){autoFit=false;
  cx=x+w/2;cy=y+h/2;z=.7*baseUnit()/Math.max(w/canvas.clientWidth,h/canvas.clientHeight);view()
 }
 function zoom(f,x=0,y=0){autoFit=false;
- let prev=unit;z=Math.max(1,Math.min(210,z*f));let diff=prev-baseUnit()/z;cx+=diff*x;cy+=diff*y;view()
+ let prev=unit;z=Math.max(1,Math.min(Calcutta47.modeOf(key)?4800:510,z*f));let diff=prev-baseUnit()/z;cx+=diff*x;cy+=diff*y;view()
 }
 $('fit').onclick=fitScope;$('plus').onclick=()=>zoom(1.6);$('minus').onclick=()=>zoom(1/1.6);
 map.onwheel=e=>{e.preventDefault();let r=map.getBoundingClientRect();zoom(Math.exp(-Math.max(-200,Math.min(200,e.deltaY))*.003),e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)};
@@ -2861,7 +2876,7 @@ function validateCuts(a,start){
  let n=start,length=baseEdges(a).length;
  for(const c of a.cuts){
   if(!Number.isInteger(c.id)||c.id<=0||c.id>=start||typeof c.name!=='string'||c.name.length>96||
-     !['blocks','subdistricts'].includes(c.kind)||c.start!==n||!Number.isInteger(c.count)||c.count<2||c.count>1600)return false;
+     !['blocks','subdistricts','calcutta'].includes(c.kind)||c.start!==n||!Number.isInteger(c.count)||c.count<2||c.count>1600)return false;
   n+=c.count-1;
   if(!Array.isArray(c.drop)||!Array.isArray(c.add)||!c.drop.length||!c.add.length||new Set(c.drop).size!==c.drop.length||
      !c.drop.every(i=>Number.isInteger(i)&&i>=0&&i<length))return false;
@@ -2872,11 +2887,12 @@ function validateCuts(a,start){
   length+=c.add.length-c.drop.length
  }
  if(n!==a.A.length||n>20000||a.A.slice(start).some(x=>!x))return false;
- for(const v of Object.values(a.D))if(v.origin!==undefined&&(typeof v.origin!=='string'||v.origin.length>96||!['blocks','subdistricts'].includes(v.level)))return false;
+ for(const v of Object.values(a.D))if(v.origin!==undefined&&(typeof v.origin!=='string'||v.origin.length>96||!['blocks','subdistricts','wards','precinct'].includes(v.level)))return false;
  return true
 }
 
 function valid(a,k){
+ k=Calcutta47.root(k);
  if(Object.values(a.D).some(d=>d.division!==undefined&&(typeof d.division!=='string'||d.division.length>72)))return false;
  if(['circles','belts'].some(prop=>a[prop]!==undefined&&typeof a[prop]!=='boolean'))return false;
  if(a.sameBengal!==undefined&&(a.sameBengal!==true||!/^1[01]$/.test(k)||a.rev!==2))return false;
@@ -2945,19 +2961,19 @@ $('file').onchange=async e=>{
  try{
  if(f.size>75000000)throw Error();
  let t=JSON.parse(await f.text()),next={};
- if(t.format!==format||!['S','D'].includes(t.mode)||typeof t.key!=='string'||!/^[01]{2}(?:[JXRH]F|[LF])?$/.test(t.key))throw Error();
- for(let [k,b] of Object.entries(t.boards)){if(!/^[01]{2}(?:[JXRH]F|[LF])?$/.test(k)||!valid(b,k))throw Error();if(b.cuts?.length){let units=build(b,'D');if(Object.keys(units).length!==Object.keys(b.D).length)throw Error();build(b,'S')}next[k]={m:b,past:[],next:[]}}
+ if(t.format!==format||!['S','D'].includes(t.mode)||typeof t.key!=='string'||!/^[01]{2}(?:[JXRH]F|[LF])?[CW]?$/.test(t.key))throw Error();
+ for(let [k,b] of Object.entries(t.boards)){if(!/^[01]{2}(?:[JXRH]F|[LF])?[CW]?$/.test(k)||!valid(b,k)||!Calcutta47.consistent(k,b))throw Error();if(b.cuts?.length){let units=build(b,'D');if(Object.keys(units).length!==Object.keys(b.D).length)throw Error();build(b,'S')}next[k]={m:b,past:[],next:[]}}
  if(!next[t.key])throw Error();
  if(Object.values(boards).some(b=>b.past.length)&&!confirm('Open this project and replace the current edits?'))return;
- for(const [boardId,b] of Object.entries(next))if(boardId.endsWith('JF')&&b.m.S[29]?.n==='Jharkhand'&&b.m.S[29].lang==='Multilingual')Object.assign(b.m.S[29],{n:'Adivasistan',lang:'Kherwari',lc:'#7575c7'});boards=next;legacyKey=t.key.endsWith('F')&&!next[t.key].m.referenceLayout?t.key:'';$('scenario').value=next[t.key].m.referenceLayout==='extended'?'EH':'HF';ling=t.key.endsWith('F')?'F':t.key.endsWith('L');mode=t.mode;$('names').checked=t.names!==false;$('ub').checked=t.key[0]==='1';$('split').checked=t.key[1]==='1';$('lines').checked=!!t.lines;use();z=1;view();if(Number.isInteger(t.solo)&&m.S[t.solo]){const names=$('names').checked,lines=$('lines').checked;mode='S';$('lines').checked=false;switchScope(t.solo);$('names').checked=names;$('lines').checked=lines;layer();labels()}note('Project opened')
+ for(const [boardId,b] of Object.entries(next))if(boardId.endsWith('JF')&&b.m.S[29]?.n==='Jharkhand'&&b.m.S[29].lang==='Multilingual')Object.assign(b.m.S[29],{n:'Adivasistan',lang:'Kherwari',lc:'#7575c7'});boards=next;const bk=Calcutta47.root(t.key),era=Calcutta47.modeOf(t.key);legacyKey=bk.endsWith('F')&&!next[t.key].m.referenceLayout?bk:'';$('scenario').value=next[t.key].m.referenceLayout==='extended'?'EH':'HF';ling=bk.endsWith('F')?'F':bk.endsWith('L');mode=t.mode;$('names').checked=t.names!==false;$('ub').checked=t.key[0]==='1';$('split').checked=t.key[1]==='1';$('lines').checked=!!t.lines;use(era);z=1;view();if(Number.isInteger(t.solo)&&m.S[t.solo]){const names=$('names').checked,lines=$('lines').checked;mode='S';$('lines').checked=false;switchScope(t.solo);$('names').checked=names;$('lines').checked=lines;layer();labels()}if(era)Calcutta47.zoomTo();note('Project opened')
  }catch{note('Choose a valid United India district project JSON file.')}
 };
-async function imageFile(png,poster=exploreLevel==='P'&&posterActive(),preview=false){
+async function imageFile(png,poster=exploreLevel==='P'&&posterActive(),preview=false,crop=false){
  let w,h,src;
- if((preview||exploreLevel==='P')&&socialOn()){w=4096;h=mapSettings().social==='wide'?2160:4096;src=new Blob([socialArt()],{type:'image/svg+xml;charset=utf-8'})}else if(poster){
+ if(!crop&&(preview||exploreLevel==='P')&&socialOn()){w=4096;h=mapSettings().social==='wide'?2160:4096;src=new Blob([socialArt()],{type:'image/svg+xml;charset=utf-8'})}else if(poster){
   w=3072;h=4096;src=new Blob([provincePoster(preview?studioDetails.selected():null)],{type:'image/svg+xml;charset=utf-8'})
  }else{
- if(localReady)drawLocal();let doc=map.cloneNode(true);doc.querySelector('#selected').remove();doc.querySelector('#neighbors').remove();
+ if(localReady)drawLocal();let doc=map.cloneNode(true);Calcutta47.description(doc);doc.querySelector('#selected').remove();doc.querySelector('#neighbors').remove();
  let r=canvas.getBoundingClientRect();w=Math.round(4096*r.width/Math.max(r.width,r.height)),h=Math.round(4096*r.height/Math.max(r.width,r.height));
  doc.setAttribute('width',w);doc.setAttribute('height',h);
  for(let path of doc.querySelectorAll('path')){path.removeAttribute('vector-effect');path.setAttribute('stroke-width',Number(path.getAttribute('stroke-width')||1)*unit)}
@@ -3056,6 +3072,7 @@ function subBar(){
  $('circleWarn').hidden=!m.cuts?.length
 }
 function splitAllowed(board,k){
+ if([568,569,570].includes(+k)&&board.cuts?.some(c=>c.kind==='calcutta'))return false;
  if(!board.D[k]||board.D[k].origin||board.extended&&+k>=extraStart)return false;
  if(!board.cuts)return true;
  return !board.cuts.some(c=>board.A[c.id]===k||board.A.slice(c.start,c.start+c.count-1).includes(k))
@@ -3349,19 +3366,21 @@ async function loadAtlasDetail(id,choice=''){
 $('atlasDetail').onchange=()=>{let id=+$('atlasDistrict').value;if(id){loadAtlasDetail(id,$('atlasDetail').value);atlasFocus()}};
 $('atlasLocal').onchange=()=>{let item=detailShapes[+$('atlasLocal').value-1];if(item)atlasZoom([item.g]);else atlasFocus()};
 
-use();view();new ResizeObserver(()=>solo&&autoFit?fitScope():view()).observe(canvas);
+Calcutta47.mount();use();view();new ResizeObserver(()=>solo&&autoFit?fitScope():view()).observe(canvas);
 const requestedProvince=keyFor(new URLSearchParams(location.search).get('province'));
 if(requestedProvince){
  const p=sorted('S').find(k=>keyFor(m.S[k].n)===requestedProvince);
  if(p)switchScope(p);else {$('provincePick').focus();$('scopeBox').scrollIntoView({block:'nearest'})}
 }
 $('quickSub').onclick=()=>{subStart();$('box').scrollIntoView({block:'nearest'})};
+const calStart=query.get('calcutta');if(['city','1947','wards'].includes(calStart))Calcutta47.change(calStart==='wards'?'W':'C');
 const dataMode=new URLSearchParams(location.search).get('data');
 if(m.survey&&query.get('admin')==='1'){$('atlasBox').open=true;atlasLevel('D',false)}else if(query.get('levels')==='1'){$('atlasBox').open=true;atlasLevel('V',false)}
 if(!dataMode&&new URLSearchParams(location.search).get('edit')==='subdivisions')subStart();
 if(dataMode==='1'||dataMode==='category'){showData(null,dataMode==='category'?'category':'number');if(query.get('sample')==='1')seedSheet(true,false)}
 const historyPanel=$('archive47');
-$('history47').onclick=()=>{historyPanel.showModal();if(!$('archiveFrame').getAttribute('src'))$('archiveFrame').src='bengal-1947.html?view='+encodeURIComponent(query.get('view')||'district')};
+$('history47').onclick=()=>{historyPanel.showModal();if(!$('archiveFrame').getAttribute('src'))$('archiveFrame').src='bengal-1947.html?v=c47a&view='+encodeURIComponent(query.get('view')||'district')};
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===$('archiveFrame').contentWindow&&e.data==='ims:leave1947')historyPanel.close()});
-if(query.get('history')==='1947')$('history47').click();
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==$('archiveFrame').contentWindow||!['ims:calCity','ims:calWards'].includes(e.data))return;historyPanel.close();Calcutta47.change(e.data==='ims:calCity'?'C':'W')});
+if(query.get('history')==='1947'&&!calStart)$('history47').click();
 </script></body></html>

@@ -28,7 +28,9 @@ hr{border:0;border-top:1px solid #d4e3df;margin:15px 0}.guide{background:#e5f1ee
 </style>
 <header><b>United Bengal · 1947</b><small>INDIAN MAP STUDIO &nbsp; / &nbsp; HISTORICAL REFERENCE</small></header>
 <nav aria-label="Explore a boundary">
-<button data-mode="district">Districts</button><button data-mode="division">Subdivisions</button><button data-mode="thana">Thanas</button><button data-mode="city">Calcutta</button><button data-mode="line">1947 partition</button>
+<button data-mode="district">Districts</button><button data-mode="division">Subdivisions</button><button data-mode="thana">Thanas</button><button data-mode="city">Calcutta inset</button><button data-mode="line">1947 partition</button>
+<button id="toCity" style="color:#07594d;background:#e5f3eb;border-color:#afcec5">Edit Calcutta limits</button>
+<button id="toWards" style="color:white;background:#106253;border-color:#106253">Edit 32 wards</button>
 </nav>
 <main><div id="frame"><div id="stage" tabindex="0" aria-label="Scrollable historical plate"></div><div id="status" role="status">Loading plate…</div></div>
 <aside>
@@ -123,5 +125,11 @@ stage.ondblclick=()=>resize(1.6);
 stage.onkeydown=e=>{if(e.key==='+'||e.key==='=')resize(1.25);else if(e.key==='-')resize(.8)};
 window.addEventListener('resize',()=>resize(1));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&parent!==window)parent.postMessage('ims:leave1947',location.origin)});
+function editCity(wards){
+ if(parent!==window&&location.origin!=='null')parent.postMessage(wards?'ims:calWards':'ims:calCity',location.origin);
+ else location.href='districts.html?calcutta='+(wards?'wards':'city')
+}
+$('toCity').onclick=()=>editCity(false);
+$('toWards').onclick=()=>editCity(true);
 const start=new URLSearchParams(location.search).get('view');choose(Object.hasOwn(views,start)?start:'district');
 </script></html>
