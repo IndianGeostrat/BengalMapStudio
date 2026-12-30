@@ -81,3 +81,5 @@
  #orbCountryList{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
  #orbCountryList button{min-height:36px}
 }
+#orbCountryList.orbNeighbours{grid-template-columns:repeat(2,minmax(0,1fr))}
+#orbCountryList.orbNeighbours button[data-country="0"]{grid-column:1/-1}

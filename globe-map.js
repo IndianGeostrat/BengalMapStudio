@@ -121,12 +121,49 @@ function centre(shapes,focus) {
 const countryNames={"AFG":"Afghanistan","BGD":"Bangladesh","BTN":"Bhutan","IND":"India","MDV":"Maldives","MMR":"Myanmar","NPL":"Nepal","PAK":"Pakistan","LKA":"Sri Lanka"};
 const countries=Object.fromEntries(Object.entries(countryNames).map(([code,n],i)=>[i+1,{code,n}]));
 
-function countryView(atlas,selected) {
+
+// Dissolve shared district edges before projection, so United India has
+// one outline even when international borders are enabled. The outer six
+// countries keep the extended layout's shared arcs and island markers.
+// Iran uses the same Natural Earth rings as the surrounding world.
+function neighbourRegions(){
+  const names={"UI":"United India","AF":"Afghanistan","BT":"Bhutan","MM":"Burma","IRN":"Iran","MV":"Maldives","NP":"Nepal","LK":"Sri Lanka"};
+  const codes=Object.keys(names);
+  const full=getBase('10HF');
+  const grouped=full.A.map((d,i)=>{
+    if(!d)return 0;
+    const country=outsideCore(i)?full.S[full.D[d].p].ext:'UI';
+    const id=codes.indexOf(country)+1;
+    if(!id)throw Error('Unassigned district '+i);
+    return id;
+  });
+  const outlines=build({...full,A:grouped},'D');
+  const regions={};
+  for(const [i,code] of codes.entries()){
+    const id=i+1;
+    const region=regions[id]={code,n:names[code]};
+    if(code==='IRN')continue;
+    const rings=outlines[id].path.split('M').slice(1).map(part=>{
+      const xy=part.slice(0,-1).split(/[ L]/).map(Number);
+      for(let j=0;j<xy.length;j+=2){xy[j]=lon(xy[j]);xy[j+1]=lat(xy[j+1])}
+      return new Float64Array(xy);
+    });
+    region.polys=[rings];
+  }
+  return regions;
+}
+
+function polygonsFor(atlas,region) {
+  if(region.polys)return region.polys;
+  const [start,count]=atlas.index[region.code];
+  return atlas.land.slice(start,start+count);
+}
+
+function countryView(atlas,selected,regions=countries) {
   const shapes={};
   let west=180,east=-180,south=90,north=-90;
-  for(const [id,region] of Object.entries(countries)) {
-    const [start,count]=atlas.index[region.code];
-    const polys=shapes[id]=atlas.land.slice(start,start+count);
+  for(const [id,region] of Object.entries(regions)) {
+    const polys=shapes[id]=polygonsFor(atlas,region);
     if(selected.length&&!selected.includes(+id))continue;
     for(const polygon of polys)for(const ring of polygon)for(let i=0;i<ring.length;i+=2){
       west=Math.min(west,ring[i]);east=Math.max(east,ring[i]);
@@ -136,11 +173,12 @@ function countryView(atlas,selected) {
   return {shapes,center:[(west+east)/2,(north+south)/2]};
 }
 
-function countryIds(requested) {
+function countryIds(requested,regions=countries) {
   const names=String(requested||'').split(',').map(keyFor);
-  return Object.keys(countries).filter(i=>{
-    const {n,code}=countries[i];
-    return names.includes(keyFor(n))||names.includes(keyFor(code));
+  return Object.keys(regions).filter(i=>{
+    const {n,code}=regions[i];
+    const aliases=code==='MM'||code==='MMR'?['burma','myanmar','mmr']:code==='LK'?['ceylon','lka']:[];
+    return [keyFor(n),keyFor(code),...aliases].some(name=>names.includes(name));
   }).map(Number);
 }
 
@@ -150,7 +188,7 @@ function areaLabel(model,selected) {
 
 function drawing(atlas,model,selected) {
   const {regions,isCountry}=model;
-  const {shapes,center}=isCountry?countryView(atlas,selected):
+  const {shapes,center}=isCountry?countryView(atlas,selected,regions):
     {shapes:model.shapes,center:centre(model.shapes,selected[0])};
   const project=camera(...center);
   const areas=Object.keys(regions).sort((a,b)=>Number(selected.includes(+a))-Number(selected.includes(+b))).map(i=>{
@@ -158,14 +196,14 @@ function drawing(atlas,model,selected) {
     return '<path data-globe="'+i+'" d="'+path+'"><title>'+esc(regions[i].n)+'</title></path>';
   }).join('');
   let locator='';
-  if(isCountry) {
+  if(isCountry&&!model.neighbours) {
     const id=Object.keys(regions).find(i=>regions[i].code==='MDV');
     const [x,y]=project(...countryView(atlas,[+id]).center);
     locator='<circle id="imsOrbLocator" data-globe="'+id+'" cx="'+num(C+R*x)+'" cy="'+num(C+R*y)+'" fill="transparent"><title>Maldives</title></circle>';
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="4096" viewBox="0 0 2000 2000" role="img">'+
     '<title>'+esc(selected.length?areaLabel(model,selected)+' in '+model.label:model.label)+'</title>'+
-    '<desc>Orthographic projection. '+(isCountry?'Country outlines from Natural Earth.':'Scenario boundaries from Indian Map Studio. World map from Natural Earth.')+'</desc>'+
+    '<desc>Orthographic projection. '+(isCountry&&!model.neighbours?'Country outlines from Natural Earth.':'Scenario boundaries from Indian Map Studio. World map from Natural Earth.')+'</desc>'+
     '<defs><clipPath id="imsOrbClip"><circle cx="1000" cy="1000" r="997"/></clipPath>'+
     '<radialGradient id="imsOrbSea" cx="45%" cy="36%" r="68%"><stop stop-color="#fff"/><stop offset=".62" stop-color="#fcfcfc"/><stop offset="1" stop-color="#e3e4e6"/></radialGradient>'+
     '<radialGradient id="imsOrbEdge"><stop offset=".80" stop-color="#303849" stop-opacity="0"/><stop offset=".985" stop-color="#303849" stop-opacity=".035"/><stop offset="1" stop-color="#303849" stop-opacity=".14"/></radialGradient></defs>'+
@@ -200,9 +238,7 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="globePanel" aria-labe
         <label id="orbProvinceField" class="orbField">Highlight<select id="orbFocus"></select></label>
         <div id="orbCountries" hidden>
           <div id="orbCountryTitle">Highlight countries</div>
-          <div id="orbCountryList" role="group" aria-labelledby="orbCountryTitle">
-            <button type="button" data-country="0">All nine</button>
-          </div>
+          <div id="orbCountryList" role="group" aria-labelledby="orbCountryTitle"></div>
         </div>
         <p id="orbHint">Choose a province or tap it on the globe.</p>
         <div class="orbSection">
@@ -230,14 +266,14 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="globePanel" aria-labe
 
 // Resolve the editor's actual board when it exists. Looking at the other
 // layout must never reset the open map, its undo stack or its selection.
-const layouts={'00HF':'United India','10HF':'Extended United India',countries:'South Asian countries'};
+const layouts={'00HF':'United India','10HF':'Extended United India',countries:'United India & neighbours',modern:'South Asia · present day'};
 const scales=[1,1.25,1.5,2,2.5,3,4,6,8];
 const preview=$('orbPreview'), panel=$('globePanel'), layout=$('orbLayout'), focusPick=$('orbFocus');
 let atlas, atlasJob, model, choices, currentKey, revision=0, zoom=0, busy=false;
 const cache=new Map();
 
 function world() {
-  if(!atlasJob) atlasJob=fetch('./globe-world.json?v=2').then(r=>{
+  if(!atlasJob) atlasJob=fetch('./globe-world.json?v=3').then(r=>{
     if(!r.ok) throw Error('World map unavailable');
     return r.json();
   }).then(data=>{
@@ -260,10 +296,16 @@ function boardFor(k) {
 
 const pickedCountries=new Set();
 const countryButtons=$('orbCountryList');
-for(const [i,region] of Object.entries(countries)){
-  const btn=document.createElement('button');
-  btn.type='button';btn.dataset.country=i;btn.textContent=region.n;
-  countryButtons.append(btn);
+function countryMenu(){
+  countryButtons.replaceChildren();
+  countryButtons.classList.toggle('orbNeighbours',!!model.neighbours);
+  const all=model.neighbours?'All eight':'All nine';
+  const entries=[['0',{n:all}],...Object.entries(model.regions)];
+  for(const [id,region] of entries) {
+    const btn=document.createElement('button');
+    btn.type='button';btn.dataset.country=id;btn.textContent=region.n;
+    countryButtons.append(btn);
+  }
 }
 function highlights() {
   if(model.isCountry)return [...pickedCountries].sort((a,b)=>a-b);
@@ -273,12 +315,12 @@ function highlights() {
 function syncCountries() {
   // The empty selection represents the full group so a single tap can
   // go straight from the regional view to one country.
-  if(pickedCountries.size===Object.keys(countries).length)pickedCountries.clear();
+  if(pickedCountries.size===Object.keys(model.regions).length)pickedCountries.clear();
   for(const button of countryButtons.children) {
     const i=+button.dataset.country;
     button.setAttribute('aria-pressed',String(i?pickedCountries.has(i):!pickedCountries.size));
   }
-  $('orbHint').textContent='Select one or more countries here or on the globe. Tap again to remove.';
+  $('orbHint').textContent=model.neighbours?'United India is one area. Select any combination of countries.':'Select one or more countries here or on the globe. Tap again to remove.';
   repaint();
 }
 
@@ -286,7 +328,7 @@ function toggleCountry(i) {
   if(!i){pickedCountries.clear();zoom=0}
   else if(pickedCountries.has(i))pickedCountries.delete(i);
   else pickedCountries.add(i);
-  if(!pickedCountries.size||pickedCountries.size===Object.keys(countries).length)zoom=0;
+  if(!pickedCountries.size||pickedCountries.size===Object.keys(model.regions).length)zoom=0;
   syncCountries();
 }
 countryButtons.onclick=event=>{
@@ -295,15 +337,22 @@ countryButtons.onclick=event=>{
 };
 
 function loadLayout(wanted) {
-  const isCountry=layout.value==='countries';
-  $('orbCountries').hidden=$('orbLocatorLine').hidden=!isCountry;
+  const neighbours=layout.value==='countries';
+  const isCountry=neighbours||layout.value==='modern';
+  $('orbCountries').hidden=!isCountry;
+  $('orbLocatorLine').hidden=layout.value!=='modern';
   $('orbProvinceField').hidden=isCountry;
   $('orbRestTitle').textContent=isCountry?'Other countries':'Other provinces';
   $('orbBorderTitle').textContent=isCountry?'Country borders':'Province borders';
   if(isCountry) {
-    model={isCountry:true,regions:countries,label:'South Asia'};
+    if(!cache.has(layout.value))cache.set(layout.value,{
+      isCountry,neighbours,regions:neighbours?neighbourRegions():countries,
+      label:neighbours?layouts.countries:'South Asia'
+    });
+    model=cache.get(layout.value);
+    countryMenu();
     pickedCountries.clear();
-    for(const i of countryIds(wanted))pickedCountries.add(i);
+    for(const i of countryIds(wanted,model.regions))pickedCountries.add(i);
     syncCountries();
     return;
   }
@@ -389,9 +438,12 @@ function openGlobe(requested) {
   choices={...layouts};
   if(currentKey==='current')choices.current=ling?'Custom layout':'Standard map';
   layout.replaceChildren(...Object.entries(choices).map(([id,label])=>new Option(label,id)));
-  layout.value=query.get('layout')==='countries'?'countries':currentKey;
+  const modeName=query.get('layout');
+  layout.value=['modern','countries'].includes(modeName)?modeName:currentKey;
+  if(modeName==='countries'&&/(^|,)\s*(india|bangladesh|pakistan|ind|bgd|pak)\s*(,|$)/i.test(requested||''))layout.value='modern';
   const selected=solo||(mode==='S'&&chosen.length===1?chosen[0]:0);
   let wanted=m.S[selected]?.n || (currentKey==='current'?'United Bengal':'Bengal');
+  if(layout.value==='countries'||layout.value==='modern')wanted='';
   if(requested)wanted=keyFor(requested)==='all'?'':requested;
   zoom=0;
   panel.showModal();
@@ -447,7 +499,7 @@ panel.addEventListener('close',()=>{
 });
 panel.addEventListener('keydown',event=>event.stopPropagation());
 layout.onchange=()=>{
-  const wanted=model.isCountry||layout.value==='countries'?'':model.regions[focusPick.value]?.n;
+  const wanted=model.isCountry||['countries','modern'].includes(layout.value)?'':model.regions[focusPick.value]?.n;
   zoom=0;
   loadLayout(wanted);
 };
