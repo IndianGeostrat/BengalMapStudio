@@ -407,7 +407,7 @@ SOFTWARE.
 #calc47{font-size:13px;border:1px solid #c9ded7;border-radius:12px;padding:10px 11px;margin:0 0 12px;background:#f9fcfa;color:#1d443c}
 #calc47 .calSwitch{display:grid;grid-template-columns:1.16fr 1fr .86fr;gap:3px;margin:7px 0 0;padding:3px;background:#e0ede8;border-radius:9px}
 #calc47 .calSwitch button{box-shadow:none;border:0;padding:7px 0;font-size:12px;font-weight:680;color:#355a55;background:transparent;white-space:nowrap;border-radius:7px}
-#calc47 .calSwitch button:hover{background:#f3f9f6}
+#calc47 .calSwitch button:not([aria-pressed=true]):hover{background:#f3f9f6}
 #calc47 .calSwitch [aria-pressed=true]{background:#106253;color:white}
 #calc47 summary,#calc47 a{font-weight:650;color:#12695e;font-size:12px;cursor:pointer}
 #calc47 details,#calc47 select{font-size:12px;margin:7px 0 0;line-height:1.46;width:100%}
@@ -415,7 +415,7 @@ SOFTWARE.
 #calAlert{color:#923d08}
 </style>
 <script src="studio-closeups.js?v=inside47"></script>
-<script src="calcutta-1947.js?v=c47par1"></script>
+<script src="calcutta-1947.js?v=c47par2"></script>
 <script>
 "use strict";
 function nextMonth(ts){
@@ -1566,6 +1566,7 @@ function measure(s){let p=meter.measureText(s);return Math.max(p.width,p.actualB
 function labels(){
  if(atlasPaint())return;
  let a=[],aBoxes=[],blocked=[],settings=mapSettings(),all=$('names').checked;
+ const overview=all&&z>=3?Calcutta47.overview?.():null;
  for(let L of (solo?['D']:['D','S'])){
  let ids=solo?(all?scopeIds():m.pin.D.filter(inScope)):L==='S'&&all?Object.keys(m.S):m.pin[L];
  if(!solo&&L==='D'&&mode==='D'&&all&&z>=3&&Calcutta47.modeOf(key))ids=[...new Set([...ids,...[568,569,565].filter(i=>m.D[i]&&!m.D[i].origin)])];
@@ -1575,7 +1576,14 @@ function labels(){
  if(L==='D'&&m.D[k].origin&&!m.pin.D.includes(+k)&&(g.x1<cx-canvas.clientWidth*unit/2||g.x0>cx+canvas.clientWidth*unit/2||g.y1<cy-canvas.clientHeight*unit/2||g.y0>cy+canvas.clientHeight*unit/2))continue;
  let p=pole(g);if(L==='D'){let q=Calcutta47.nearby(k,g,p);if(q!==p){p=q;g={...g,pole:q,layout:null}}}let name=m[L][k].n,detail=(solo||L==='S')&&settings.show?colors.details[k]:'';
  if(L==='D'&&!detail&&m.D[k].level==='wards')name=Calcutta47.label(k,g,name,unit,measure);
- let layout=fitLabel(g,name,detail,measure),sz=Math.min(layout.cap,unit*(L==='S'?19:16)*(settings.labelScale||100)/100);
+ let layout;
+ if(L==='D'&&overview?.has(+k)){
+  const group=overview.get(+k);if(!group)continue;
+  const lines=group.name.split(' '),cap=Math.min(13*unit,11);
+  layout={cap,lines,w:Math.max(...lines.map(measure)),h:1.21*lines.length};
+  p={x:group.x-(group.name==='Barrackpore'?layout.w*cap*.42:0),y:group.y}
+ }else layout=fitLabel(g,name,detail,measure);
+ let sz=Math.min(layout.cap,unit*(L==='S'?19:16)*(settings.labelScale||100)/100);
  let w=layout.w*sz/2,h=layout.h*sz/2;
  if(!(sz>0))continue;
  if(L==='S'&&blocked.some(b=>Math.abs(p.x-b.x)<w+b.w&&Math.abs(p.y-b.y)<h+b.h))continue;

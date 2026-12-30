@@ -365,7 +365,7 @@ const Calcutta47=(()=>{
   const choices=groups.filter(([group])=>visibleGroups.has(parganas+' · '+group));
   $('parJump').hidden=!choices.length;
   $('parJump').innerHTML='<option value="">Find subdivision…</option>'+choices.map(([n])=>'<option>'+esc(n)+'</option>').join('');
-  $('calText').textContent=legacy?'Saved district outline. Splitting clears its district value.': 'Approximate city limits and local outlines. Select 24 Parganas to see the whole district.'+(v==='W'?' Choose a ward to see its name.':'');
+  $('calText').textContent=legacy?'Saved district outline. Splitting clears its district value.': 'Approximate outlines. Select 24 Parganas for all six subdivisions. Zoom in for local names.'+(v==='W'?' Choose a ward to see its name.':'');
   const selected=$('calJump').value;
   $('calJump').innerHTML='<option value="">All wards · Fit Calcutta</option>'+members().map(i=>'<option value="'+i+'">'+esc(m.D[i].n)+'</option>').join('');
   if(members().includes(+selected))$('calJump').value=selected
@@ -381,7 +381,10 @@ const Calcutta47=(()=>{
   const gs=ids.map(i=>G.D[i]),x=Math.min(...gs.map(g=>g.x0)),y=Math.min(...gs.map(g=>g.y0)),
    w=Math.max(...gs.map(g=>g.x1))-x,h=Math.max(...gs.map(g=>g.y1))-y;
   autoFit=false;cx=x+w/2;cy=y+h/2;
-  z=(id?.61:modeOf(key)==='W'?.88:modeOf(key)==='C'?.55:.7)*baseUnit()/Math.max(w/Math.max(1,canvas.clientWidth-24),h/Math.max(1,canvas.clientHeight-62));
+  const narrow=!id&&modeOf(key)==='C'&&canvas.clientWidth<canvas.clientHeight;
+  if(narrow)cx+=3.8;
+  const scale=id?.61:modeOf(key)==='W'?.88:modeOf(key)==='C'?(narrow?.49:.55):.7;
+  z=scale*baseUnit()/Math.max(w/Math.max(1,canvas.clientWidth-24),h/Math.max(1,canvas.clientHeight-62));
   view()
  }
  function change(era){
@@ -407,16 +410,38 @@ const Calcutta47=(()=>{
   'Howrah':[6229.8,3699.6], '24 Parganas':[6245.3,3717.2],
   'Calcutta suburbs':[6243,3720], 'Thakurpukur Mahestola':[6222,3719],
   'Rajarhat':[6253,3697], 'Barrackpur - II':[6245,3689],
-  'Sonarpur':[6257,3722], 'Sonar pur':[6257,3722]
+  'Sonarpur':[6253.25,3729], 'Sonar pur':[6253.25,3729]
  };
  function nearby(i,g,p){
   if(!modeOf(key)||z<68||Math.abs(cx-6237)>24||Math.abs(cy-3705)>24)return p;
   const n=m.D[i]?.n;
   if(!Object.hasOwn(anchors,n))return p;
   const w=canvas.clientWidth*unit/2,h=canvas.clientHeight*unit/2;
-  if(Math.abs(cx-p.x)<w-45*unit&&Math.abs(cy-p.y)<h-16*unit)return p;
+  const overZoom=p.x>cx+w-115*unit&&p.y>cy+h-218*unit;
+  if(!overZoom&&Math.abs(cx-p.x)<w-45*unit&&Math.abs(cy-p.y)<h-16*unit)return p;
   const [x,y]=anchors[n],d=Math.min(distance(g,x,y),w-Math.abs(cx-x),h-Math.abs(cy-y));
   return d>1?{x,y,d}:p
+ }
+ // In a district overview the 52 individual names are too small to read.
+ // Label each subdivision once. Zooming in restores the local names.
+ const centres={
+  'Alipore Sadar':[6298,3785],Barasat:[6286,3657],Barrackpore:[6257,3623],
+  Basirhat:[6338,3711],Bongaon:[6328,3591],'Diamond Harbour':[6232,3857]
+ };
+ function overview(){
+  if(!modeOf(key)||mode!=='D'||unit<.35||unit>2.2||solo)return null;
+  const w=canvas.clientWidth*unit/2,h=canvas.clientHeight*unit/2;
+  if(cx-w>6232||cx+w<6338||cy-h>3591||cy+h<3857)return null;
+  const out=new Map(),areas=parganasUnits();
+  for(const [name] of groups){
+   const ids=areas.filter(i=>m.D[i].origin===parganas+' · '+name&&visibleProvince(m.D[i].p));
+   if(!ids.length||ids.some(i=>m.pin.D.includes(i)))continue;
+   const [x,y]=centres[name];
+   const anchor=ids.find(i=>distance(G.D[i],x,y)>=0);
+   if(!anchor)continue;
+   for(const i of ids)out.set(i,i===anchor?{x,y,name}:null)
+  }
+  return out
  }
  function label(k,g,name,unit,measure){
   if(!m.D[k]?.level||m.D[k].level!=='wards')return name;
@@ -432,5 +457,5 @@ const Calcutta47=(()=>{
   const list=(b.cuts||[]).filter(c=>c.kind==='calcutta'),v=modeOf(k);
   return !v?!list.length:list.length===1&&list[0].id===city&&list[0].count===(v==='W'?34:2)
  }
- return {nearby,consistent,make,root,modeOf,mount,change,zoomTo,sync,label,description}
+ return {overview,nearby,consistent,make,root,modeOf,mount,change,zoomTo,sync,label,description}
 })();
