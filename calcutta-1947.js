@@ -40,8 +40,8 @@ const Calcutta47=(()=>{
    if(at!==events.length-1)throw Error('The river or eastern boundary has been edited.');
    arc(events[at][0],peer,...pieces);return ends
   }
-  const [r32,r1,r2,r5,r7,r12,r33,west]=border(howrah,[
-   [32,'y',6.85],[1,'y',7.55],[2,'y',9.1],[5,'y',11.17],[7,'y',12.63],[12,'y',13.98],[33,'y',17.32],[26,'x',25.75],[0]
+  const [r32,r2,r5,r7,r12,r33,west]=border(howrah,[
+   [32,'y',5.83],[2,'y',9.1],[5,'y',11.17],[7,'y',12.63],[12,'y',13.98],[33,'y',17.32],[26,'x',25.75],[0]
   ]);
   const [top,e31,e30,e29,east]=border(north,[
    [32,'x',43.02],[31,'y',6.35],[30,'y',8.68],[29,'y',13.92],[28,'y',16.58],[0]
@@ -56,14 +56,15 @@ const Calcutta47=(()=>{
   arc(18,0,[45.34,21.24],[46.69,20.93],[47.06,19.44],[47.48,18.92],[48.39,19.01],[48.56,18.62],[48.96,18.12],[49.62,18.25],[49.87,17.7],[49.67,17.29],[49.55,16.69]);
   arc(28,0,[49.55,16.69],[49.69,16.57],east);
   // Northern wards. The only unnumbered polygon is the Maidan / fort.
-  arc(32,31,top,[43,3.02],[43.22,4.6],[43.02,5.24],[42.73,5.81]);
-  arc(31,30,[42.73,5.81],[44.29,5.76],[45.31,6.02],e31);
-  arc(32,30,[42.73,5.81],[41.84,7.52]);
-  arc(32,1,r32,[40.02,6.9],[41.84,7.52]);
-  arc(1,30,[41.84,7.52],[42.77,8.27]);
+  arc(32,31,top,[43,3.02],[43.22,3.91],[43.03,4.26],[42.8,4.48]);
+  arc(31,30,[42.8,4.48],[44.29,4.81],[45.31,5.43],e31);
+  arc(32,30,[42.8,4.48],[42.17,5.14]);
+  arc(32,2,r32,[39.28,5.32]);
+  arc(32,1,[39.28,5.32],[40.3,5.1],[41.05,4.89],[42.17,5.14]);
+  arc(1,30,[42.17,5.14],[42.31,6.03],[42.08,6.46],[42.5,7.17],[42.77,8.27]);
   arc(30,29,[42.77,8.27],[43.73,8.27],[44.53,8.42],[45.71,8.36],e30);
   arc(1,29,[42.77,8.27],[43.2,9.15]);
-  arc(2,1,r1,[39.09,7.86],[38.99,8.07],[38.24,9.04]);
+  arc(2,1,[39.28,5.32],[39.65,6.13],[39.41,7.09],[38.99,8.07],[38.24,9.04]);
   arc(1,3,[38.24,9.04],[41.71,9.56],[42.37,9.42],[42.46,9.02],[43.2,9.15]);
   arc(2,3,[38.24,9.04],[37.73,9.72]);
   arc(2,5,r2,[36.75,9.29],[37.73,9.72]);
@@ -126,9 +127,9 @@ const Calcutta47=(()=>{
   arc(22,21,[37.26,19.77],[36.97,21.79],[36.76,22.95]);
   arc(22,23,[34.36,22.92],[35.81,22.89],[36.76,22.95]);
   arc(23,21,[36.76,22.95],[36.65,23.72]);
-  arc(23,24,[34.36,22.92],[34.09,24.85]);
-  arc(23,27,[34.09,24.85],[35.32,24.94],[35.63,23.88],[36.65,23.72]);
-  arc(24,27,[34.09,24.85],[34.35,26.78],[34.77,28.31]);
+  arc(23,24,[34.36,22.92],[34.04,23.76],[34.24,24.36],[34.19,25.78]);
+  arc(23,27,[34.19,25.78],[35.42,25.65],[36.17,25.23],[36.13,24.03],[36.65,23.72]);
+  arc(24,27,[34.19,25.78],[34.35,26.78],[34.77,28.31]);
   arc(27,21,[36.65,23.72],[39.09,23.49],[40.22,22.83],[42.46,22.47]);
   return cut
  }
@@ -177,7 +178,7 @@ const Calcutta47=(()=>{
     <p>Garden Reach, Behala, Jadavpur and the outer Tollygunge municipality return to undivided 24 Parganas. Ward 27 remains inside Calcutta. Fort William &amp; Maidan is a separate precinct. Port and canal returns have no separate land shapes here.</p>
     <p>Each view keeps its own edits in the project. The historical views start without modern figures for the changed districts. Use the province view to enter data.</p>
     <a href="https://dspace.gipe.ac.in/xmlui/bitstream/handle/10973/37906/GIPE-028116.pdf?isAllowed=y&amp;sequence=3#page=106" target="_blank" rel="noopener">1941 ward table ↗</a> ·
-    <a href="https://neofelis-verlag.de/media/pdf/10/0b/0e/9783958080140_leseprobeEPgn7zuh7yBFX.pdf#page=17" target="_blank" rel="noopener">Earlier ward diagram ↗</a>
+    <a href="https://neofelis-verlag.de/media/pdf/10/0b/0e/9783958080140_leseprobeEPgn7zuh7yBFX.pdf#page=17" target="_blank" rel="noopener">Earlier ward diagram ↗</a> · <a href="https://lalib.wb.gov.in/Elibrary_VirtualPath/2/2_488.pdf#page=198" target="_blank" rel="noopener">Ward descriptions ↗</a>
    </details>
   </div>
   <p id="calAlert" role="status" hidden></p>
@@ -201,7 +202,7 @@ const Calcutta47=(()=>{
   $('calActive').hidden=!v;$('calAlert').hidden=true;
   if(!v)return;
   $('calJump').hidden=v!=='W';
-  $('calText').textContent='Approximate reconstruction · Later extensions return to undivided 24 Parganas.'+(v==='W'?' Fort William & Maidan is unnumbered.':'');
+  $('calText').textContent='Approximate reconstruction · Later extensions return to undivided 24 Parganas.'+(v==='W'?' Zoom in or choose a ward to see its full name.':'');
   const selected=$('calJump').value;
   $('calJump').innerHTML='<option value="">All wards · Fit Calcutta</option>'+members().map(i=>'<option value="'+i+'">'+esc(m.D[i].n)+'</option>').join('');
   if(members().includes(+selected))$('calJump').value=selected
