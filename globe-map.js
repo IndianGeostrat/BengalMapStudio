@@ -125,9 +125,9 @@ const countries=Object.fromEntries(Object.entries(countryNames).map(([code,n],i)
 // Dissolve shared district edges before projection, so United India has
 // one outline even when international borders are enabled. The outer six
 // countries keep the extended layout's shared arcs and island markers.
-// Iran uses the same Natural Earth rings as the surrounding world.
+// Iran and Tibet use the Natural Earth country and admin-1 rings.
 function neighbourRegions(){
-  const names={"UI":"United India","AF":"Afghanistan","BT":"Bhutan","MM":"Burma","IRN":"Iran","MV":"Maldives","NP":"Nepal","LK":"Sri Lanka"};
+  const names={"UI":"United India","AF":"Afghanistan","BT":"Bhutan","MM":"Burma","IRN":"Iran","MV":"Maldives","NP":"Nepal","LK":"Sri Lanka","CN-XZ":"Tibet"};
   const codes=Object.keys(names);
   const full=getBase('10HF');
   const grouped=full.A.map((d,i)=>{
@@ -142,7 +142,7 @@ function neighbourRegions(){
   for(const [i,code] of codes.entries()){
     const id=i+1;
     const region=regions[id]={code,n:names[code]};
-    if(code==='IRN')continue;
+    if(code==='IRN'||code==='CN-XZ')continue;
     const rings=outlines[id].path.split('M').slice(1).map(part=>{
       const xy=part.slice(0,-1).split(/[ L]/).map(Number);
       for(let j=0;j<xy.length;j+=2){xy[j]=lon(xy[j]);xy[j+1]=lat(xy[j+1])}
@@ -155,6 +155,7 @@ function neighbourRegions(){
 
 function polygonsFor(atlas,region) {
   if(region.polys)return region.polys;
+  if(region.code==='CN-XZ')return atlas.tibet;
   const [start,count]=atlas.index[region.code];
   return atlas.land.slice(start,start+count);
 }
@@ -177,7 +178,7 @@ function countryIds(requested,regions=countries) {
   const names=String(requested||'').split(',').map(keyFor);
   return Object.keys(regions).filter(i=>{
     const {n,code}=regions[i];
-    const aliases=code==='MM'||code==='MMR'?['burma','myanmar','mmr']:code==='LK'?['ceylon','lka']:[];
+    const aliases=code==='MM'||code==='MMR'?['burma','myanmar','mmr']:code==='LK'?['ceylon','lka']:code==='CN-XZ'?['xizang','tibet autonomous region']:[];
     return [keyFor(n),keyFor(code),...aliases].some(name=>names.includes(name));
   }).map(Number);
 }
@@ -186,14 +187,17 @@ function areaLabel(model,selected) {
   return selected.length?selected.map(i=>model.regions[i].n).join(', '):model.label;
 }
 
-function drawing(atlas,model,selected) {
+function drawing(atlas,model,selected,semi=[]) {
   const {regions,isCountry}=model;
-  const {shapes,center}=isCountry?countryView(atlas,selected,regions):
+  const full=selected.filter(i=>!semi.includes(i));
+  const {shapes,center}=isCountry?countryView(atlas,full.length?full:selected,regions):
     {shapes:model.shapes,center:centre(model.shapes,selected[0])};
   const project=camera(...center);
-  const areas=Object.keys(regions).sort((a,b)=>Number(selected.includes(+a))-Number(selected.includes(+b))).map(i=>{
+  // Keep the studio's own Himalayan frontier visible at both highlight levels.
+  const order=i=>regions[i].code==='CN-XZ'?-1:full.includes(+i)?2:semi.includes(+i)?1:0;
+  const areas=Object.keys(regions).sort((a,b)=>order(a)-order(b)).map(i=>{
     const path=isCountry?worldPath(shapes[i],project):provincePath(shapes[i],project);
-    return '<path data-globe="'+i+'" d="'+path+'"><title>'+esc(regions[i].n)+'</title></path>';
+    return '<path data-globe="'+i+'" d="'+path+'"><title>'+esc(regions[i].n+(regions[i].code==='CN-XZ'?' (Tibet Autonomous Region)':''))+'</title></path>';
   }).join('');
   let locator='';
   if(isCountry&&!model.neighbours) {
@@ -203,7 +207,9 @@ function drawing(atlas,model,selected) {
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="4096" viewBox="0 0 2000 2000" role="img">'+
     '<title>'+esc(selected.length?areaLabel(model,selected)+' in '+model.label:model.label)+'</title>'+
-    '<desc>Orthographic projection. '+(isCountry&&!model.neighbours?'Country outlines from Natural Earth.':'Scenario boundaries from Indian Map Studio. World map from Natural Earth.')+'</desc>'+
+    '<desc>Orthographic projection. '+(isCountry&&!model.neighbours?'Country outlines from Natural Earth.':'Scenario boundaries from Indian Map Studio. World map from Natural Earth.')+
+    (model.neighbours?' Tibet follows the Tibet Autonomous Region outline.':'')+
+    (semi.length?' Semi-highlights include '+esc(areaLabel(model,semi))+'.':'')+'</desc>'+
     '<defs><clipPath id="imsOrbClip"><circle cx="1000" cy="1000" r="997"/></clipPath>'+
     '<radialGradient id="imsOrbSea" cx="45%" cy="36%" r="68%"><stop stop-color="#fff"/><stop offset=".62" stop-color="#fcfcfc"/><stop offset="1" stop-color="#e3e4e6"/></radialGradient>'+
     '<radialGradient id="imsOrbEdge"><stop offset=".80" stop-color="#303849" stop-opacity="0"/><stop offset=".985" stop-color="#303849" stop-opacity=".035"/><stop offset="1" stop-color="#303849" stop-opacity=".14"/></radialGradient></defs>'+
@@ -237,12 +243,17 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="globePanel" aria-labe
         <label class="orbField">Map layout<select id="orbLayout"></select></label>
         <label id="orbProvinceField" class="orbField">Highlight<select id="orbFocus"></select></label>
         <div id="orbCountries" hidden>
-          <div id="orbCountryTitle">Highlight countries</div>
+          <div id="orbCountryTitle">Highlight areas</div>
+          <div id="orbTone" role="group" aria-label="Highlight strength">
+            <button type="button" id="orbFull" aria-pressed="true">Full</button>
+            <button type="button" id="orbSemi" aria-pressed="false">Semi-highlight</button>
+          </div>
           <div id="orbCountryList" role="group" aria-labelledby="orbCountryTitle"></div>
         </div>
         <p id="orbHint">Choose a province or tap it on the globe.</p>
         <div class="orbSection">
           <label class="orbLine">Highlight colour<input id="orbInk" type="color" value="#208139"></label>
+          <label class="orbLine" id="orbMidLine" hidden>Semi-highlight colour<input id="orbMid" type="color" value="#76b87a"></label>
           <label class="orbLine" id="orbRestLine"><span id="orbRestTitle">Other provinces</span><input id="orbRest" type="color" value="#c7dfbe"></label>
           <label class="orbLine">Surrounding land<input id="orbLand" type="color" value="#c5c7cb"></label>
         </div>
@@ -273,12 +284,12 @@ let atlas, atlasJob, model, choices, currentKey, revision=0, zoom=0, busy=false;
 const cache=new Map();
 
 function world() {
-  if(!atlasJob) atlasJob=fetch('./globe-world.json?v=3').then(r=>{
+  if(!atlasJob) atlasJob=fetch('./globe-world.json?v=4').then(r=>{
     if(!r.ok) throw Error('World map unavailable');
     return r.json();
   }).then(data=>{
     const decode=polys=>polys.map(poly=>poly.map(decodeRing));
-    return {land:decode(data.land),lakes:decode(data.lakes),index:data.index};
+    return {land:decode(data.land),lakes:decode(data.lakes),tibet:decode(data.tibet),index:data.index};
   }).catch(error=>{atlasJob=null;throw error});
   return atlasJob;
 }
@@ -294,41 +305,66 @@ function boardFor(k) {
 }
 
 
-const pickedCountries=new Set();
+const pickedCountries=new Set(), semiCountries=new Set();
 const countryButtons=$('orbCountryList');
+let semiMode=false;
+
+function setTone(semi){
+  semiMode=semi;
+  $('orbFull').setAttribute('aria-pressed',String(!semi));
+  $('orbSemi').setAttribute('aria-pressed',String(semi));
+  $('orbHint').textContent=semi?
+    'Tap an area to apply a semi-highlight. Tap it again to clear it.':
+    'Tap an area for a full highlight. Tap it again to clear it.';
+}
+$('orbFull').onclick=()=>setTone(false);
+$('orbSemi').onclick=()=>setTone(true);
+
 function countryMenu(){
   countryButtons.replaceChildren();
   countryButtons.classList.toggle('orbNeighbours',!!model.neighbours);
-  const all=model.neighbours?'All eight':'All nine';
-  const entries=[['0',{n:all}],...Object.entries(model.regions)];
+  const entries=[['0',{n:'All nine'}],...Object.entries(model.regions)];
   for(const [id,region] of entries) {
     const btn=document.createElement('button');
     btn.type='button';btn.dataset.country=id;btn.textContent=region.n;
+    if(region.code==='CN-XZ')btn.title='Tibet Autonomous Region · Natural Earth';
     countryButtons.append(btn);
   }
 }
 function highlights() {
-  if(model.isCountry)return [...pickedCountries].sort((a,b)=>a-b);
+  if(model.isCountry)return [...pickedCountries,...semiCountries].sort((a,b)=>a-b);
   return +focusPick.value?[+focusPick.value]:[];
 }
 
 function syncCountries() {
-  // The empty selection represents the full group so a single tap can
-  // go straight from the regional view to one country.
-  if(pickedCountries.size===Object.keys(model.regions).length)pickedCountries.clear();
+  const count=Object.keys(model.regions).length;
+  if(pickedCountries.size===count)pickedCountries.clear();
+  const allFull=!pickedCountries.size&&!semiCountries.size;
   for(const button of countryButtons.children) {
-    const i=+button.dataset.country;
-    button.setAttribute('aria-pressed',String(i?pickedCountries.has(i):!pickedCountries.size));
+    const id=+button.dataset.country;
+    const full=id?pickedCountries.has(id):allFull;
+    const semi=id?semiCountries.has(id):semiCountries.size===count;
+    button.setAttribute('aria-pressed',semi?'mixed':String(full));
+    button.setAttribute('aria-label',button.textContent+
+      (semi?', semi-highlighted':full?', fully highlighted':''));
   }
-  $('orbHint').textContent=model.neighbours?'United India is one area. Select any combination of countries.':'Select one or more countries here or on the globe. Tap again to remove.';
   repaint();
 }
 
 function toggleCountry(i) {
-  if(!i){pickedCountries.clear();zoom=0}
-  else if(pickedCountries.has(i))pickedCountries.delete(i);
-  else pickedCountries.add(i);
-  if(!pickedCountries.size||pickedCountries.size===Object.keys(model.regions).length)zoom=0;
+  if(!i) {
+    pickedCountries.clear();semiCountries.clear();
+    if(semiMode)for(const id of Object.keys(model.regions))semiCountries.add(+id);
+    zoom=0;
+  }else{
+    const active=semiMode?semiCountries:pickedCountries;
+    const other=semiMode?pickedCountries:semiCountries;
+    other.delete(i);
+    if(active.has(i))active.delete(i);
+    else active.add(i);
+  }
+  const n=pickedCountries.size+semiCountries.size;
+  if(!n||n===Object.keys(model.regions).length)zoom=0;
   syncCountries();
 }
 countryButtons.onclick=event=>{
@@ -336,13 +372,14 @@ countryButtons.onclick=event=>{
   if(btn)toggleCountry(+btn.dataset.country);
 };
 
-function loadLayout(wanted) {
+function loadLayout(wanted,secondary) {
   const neighbours=layout.value==='countries';
   const isCountry=neighbours||layout.value==='modern';
-  $('orbCountries').hidden=!isCountry;
+  pickedCountries.clear();semiCountries.clear();
+  $('orbMidLine').hidden=$('orbCountries').hidden=!isCountry;
   $('orbLocatorLine').hidden=layout.value!=='modern';
   $('orbProvinceField').hidden=isCountry;
-  $('orbRestTitle').textContent=isCountry?'Other countries':'Other provinces';
+  $('orbRestTitle').textContent=neighbours?'Other areas':isCountry?'Other countries':'Other provinces';
   $('orbBorderTitle').textContent=isCountry?'Country borders':'Province borders';
   if(isCountry) {
     if(!cache.has(layout.value))cache.set(layout.value,{
@@ -351,8 +388,11 @@ function loadLayout(wanted) {
     });
     model=cache.get(layout.value);
     countryMenu();
-    pickedCountries.clear();
+    setTone(false);
     for(const i of countryIds(wanted,model.regions))pickedCountries.add(i);
+    for(const i of countryIds(secondary,model.regions)) {
+      pickedCountries.delete(i);semiCountries.add(i);
+    }
     syncCountries();
     return;
   }
@@ -385,7 +425,10 @@ function adjust() {
   $('orbLess').disabled=!zoom;
   $('orbMore').disabled=zoom===scales.length-1;
   $('orbRestLine').hidden=!selected.length;
-  $('orbName').style.setProperty('--dot',$('orbInk').value);
+  const ink=$('orbInk').value, mid=$('orbMid').value, rest=$('orbRest').value;
+  $('orbName').style.setProperty('--dot',semiCountries.size&&!pickedCountries.size?mid:ink);
+  panel.style.setProperty('--orbInk',ink);panel.style.setProperty('--orbMid',mid);
+  const fillFor=id=>semiCountries.has(id)?mid:!selected.length||selected.includes(id)?ink:rest;
   if(!svg)return;
   const w=2000/scale, off=C-w/2;
   svg.setAttribute('viewBox',[off,off,w,w].join(' '));
@@ -395,7 +438,7 @@ function adjust() {
   const areas=$('imsOrbAreas'), borders=$('orbBorders').checked;
   areas.setAttribute('stroke-width',(borders?1.65:1.05)/Math.sqrt(scale));
   for(const path of areas.children) {
-    const colour=(!selected.length||selected.includes(+path.dataset.globe))?$('orbInk').value:$('orbRest').value;
+    const colour=fillFor(+path.dataset.globe);
     path.setAttribute('fill',colour);
     path.setAttribute('stroke',borders?'#ffffff':colour);
   }
@@ -405,13 +448,17 @@ function adjust() {
     locator.setAttribute('display',visible?'inline':'none');
     locator.setAttribute('r',10+5/scale);
     locator.setAttribute('stroke-width',2.8/Math.sqrt(scale));
-    locator.setAttribute('stroke',!selected.length||selected.includes(+locator.dataset.globe)?$('orbInk').value:$('orbRest').value);
+    locator.setAttribute('stroke',fillFor(+locator.dataset.globe));
   }
 }
 
 async function repaint() {
   const stamp=++revision, selected=highlights();
-  $('orbName').textContent=selected.length>2?selected.length+' countries':areaLabel(model,selected);
+  const primary=[...pickedCountries];
+  const caption=selected.length>2?selected.length+' areas':areaLabel(model,selected);
+  $('orbName').textContent=primary.length===1&&semiCountries.size?
+    model.regions[primary[0]].n+' + '+semiCountries.size:caption;
+  $('orbName').title=areaLabel(model,selected);
   preview.setAttribute('aria-busy','true');
   preview.textContent=atlas?'Drawing globe…':'Loading world map…';
   feedback('');
@@ -420,7 +467,7 @@ async function repaint() {
     atlas=atlas||await world();
     await new Promise(resolve=>requestAnimationFrame(resolve));
     if(stamp!==revision||!panel.open)return;
-    preview.innerHTML=drawing(atlas,model,selected);
+    preview.innerHTML=drawing(atlas,model,selected,[...semiCountries]);
     adjust();
   } catch(error) {
     if(stamp!==revision||!panel.open)return;
@@ -447,7 +494,7 @@ function openGlobe(requested) {
   if(requested)wanted=keyFor(requested)==='all'?'':requested;
   zoom=0;
   panel.showModal();
-  loadLayout(wanted);
+  loadLayout(wanted,query.get('semi'));
 }
 
 function saveFile(blob,name) {
@@ -478,7 +525,9 @@ async function exportGlobe(png) {
   if(!svg||busy)return;
   busy=true;exportState();feedback('Preparing your map…');
   const selected=highlights();
-  const clean=(model.label+(selected.length?'-'+areaLabel(model,selected):'')).trim().replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/-+$/,'');
+  const main=selected.filter(i=>!semiCountries.has(i));
+  const secondary=semiCountries.size?'-semi-'+areaLabel(model,[...semiCountries]):'';
+  const clean=(model.label+(main.length?'-'+areaLabel(model,main):'')+secondary).trim().replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/-+$/,'');
   const name=clean+'-globe.'+(png?'png':'svg');
   const stamp=revision;
   try {
@@ -515,7 +564,7 @@ preview.addEventListener('click',event=>{
   focusPick.value=region.dataset.globe;
   focusPick.onchange();
 });
-for(const id of ['orbInk','orbRest','orbLand','orbBorders','orbLines','orbClear','orbLocator'])$(id).oninput=adjust;
+for(const id of ['orbInk','orbMid','orbRest','orbLand','orbBorders','orbLines','orbClear','orbLocator'])$(id).oninput=adjust;
 $('orbLess').onclick=()=>{zoom=Math.max(0,zoom-1);adjust()};
 $('orbMore').onclick=()=>{zoom=Math.min(scales.length-1,zoom+1);adjust()};
 $('orbScale').onclick=()=>{zoom=0;adjust()};

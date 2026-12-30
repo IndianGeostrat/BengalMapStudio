@@ -82,4 +82,9 @@
  #orbCountryList button{min-height:36px}
 }
 #orbCountryList.orbNeighbours{grid-template-columns:repeat(2,minmax(0,1fr))}
-#orbCountryList.orbNeighbours button[data-country="0"]{grid-column:1/-1}
+#orbTone{display:grid;grid-template-columns:2fr 3fr;margin:6px 0 10px;padding:3px;gap:3px;border-radius:9px;background:#eaf2f1}
+#orbTone button{border:1px solid transparent;border-radius:7px;font-size:12px;color:#365856;background:none;display:flex;gap:6px;justify-content:center;align-items:center;padding:7px 3px;min-height:32px}
+#orbTone button[aria-pressed=true]{background:#fff;color:#103e35;border-color:#accbc3;box-shadow:0 1px 3px #23454218}
+#orbTone button::before,#orbCountryList button[aria-pressed=mixed]::before{content:"";display:inline-block;width:11px;height:11px;flex:none;box-sizing:border-box;border-radius:50%;box-shadow:0 0 0 1px #163a3240;background:var(--orbInk,#208139)}
+#orbTone #orbSemi::before,#orbCountryList button[aria-pressed=mixed]::before{background:linear-gradient(90deg,var(--orbMid,#76b87a) 50%,white 50%)}
+#orbCountryList button[aria-pressed=mixed]{background:#e0f1df;background:color-mix(in srgb,var(--orbMid,#76b87a) 23%,white);color:#123d32;border-color:#82b992;border-color:color-mix(in srgb,var(--orbMid,#76b87a) 75%,#466958)}
