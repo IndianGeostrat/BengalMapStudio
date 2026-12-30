@@ -71,3 +71,13 @@
  #globePanel .orbFoot small{display:none}
 }
 @media(max-width:640px) and (max-height:490px){#globePanel .orbBody{min-height:535px}}
+#orbCountryTitle{font-size:13px;font-weight:650}
+#orbCountryList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:7px 0 9px}
+#orbCountryList button{display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 2px;min-height:32px;font-size:12px;font-weight:600;border-color:#c9d9d9;border-radius:7px;background:#f8fbfb;color:#24464e}
+#orbCountryList button:hover{background:#e5f4ef;border-color:#92b9b1}
+#orbCountryList button[aria-pressed=true]{background:#096c5e;color:white;border-color:#096c5e}
+#orbCountryList button[aria-pressed=true]::before{content:"✓";font-size:12px}
+@media(max-width:640px){
+ #orbCountryList{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+ #orbCountryList button{min-height:36px}
+}
