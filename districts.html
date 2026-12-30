@@ -411,11 +411,11 @@ SOFTWARE.
 #calc47 .calSwitch [aria-pressed=true]{background:#106253;color:white}
 #calc47 summary,#calc47 a{font-weight:650;color:#12695e;font-size:12px;cursor:pointer}
 #calc47 details,#calc47 select{font-size:12px;margin:7px 0 0;line-height:1.46;width:100%}
-#calc47 p{font-size:12px;line-height:1.44;margin:7px 0}
+#calc47 [hidden]{display:none!important}#calc47 p{font-size:12px;line-height:1.44;margin:7px 0}
 #calAlert{color:#923d08}
 </style>
 <script src="studio-closeups.js?v=inside47"></script>
-<script src="calcutta-1947.js?v=c47b"></script>
+<script src="calcutta-1947.js?v=c47par1"></script>
 <script>
 "use strict";
 function nextMonth(ts){
@@ -1568,7 +1568,7 @@ function labels(){
  let a=[],aBoxes=[],blocked=[],settings=mapSettings(),all=$('names').checked;
  for(let L of (solo?['D']:['D','S'])){
  let ids=solo?(all?scopeIds():m.pin.D.filter(inScope)):L==='S'&&all?Object.keys(m.S):m.pin[L];
- if(!solo&&L==='D'&&mode==='D'&&all&&z>=3&&Calcutta47.modeOf(key))ids=[...new Set([...ids,...[568,569,565].filter(i=>m.D[i])])];
+ if(!solo&&L==='D'&&mode==='D'&&all&&z>=3&&Calcutta47.modeOf(key))ids=[...new Set([...ids,...[568,569,565].filter(i=>m.D[i]&&!m.D[i].origin)])];
  if(!solo&&L==='D'&&mode==='D'&&all&&z>=3&&m.cuts?.length)ids=[...new Set([...ids,...Object.keys(m.D).map(Number).filter(i=>m.D[i].origin)])];
  for(let k of ids){
  let g=G[L][k];if(!g||!visibleArea(L,k)||solo&&!inScope(k))continue;
@@ -3072,7 +3072,7 @@ function subBar(){
  $('circleWarn').hidden=!m.cuts?.length
 }
 function splitAllowed(board,k){
- if([568,569,570].includes(+k)&&board.cuts?.some(c=>c.kind==='calcutta'))return false;
+ if(+k===569&&board.cuts?.some(c=>c.kind==='calcutta'))return false;
  if(!board.D[k]||board.D[k].origin||board.extended&&+k>=extraStart)return false;
  if(!board.cuts)return true;
  return !board.cuts.some(c=>board.A[c.id]===k||board.A.slice(c.start,c.start+c.count-1).includes(k))
