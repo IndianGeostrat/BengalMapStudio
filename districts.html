@@ -134,6 +134,7 @@ td input{width:100%}td small{display:block;font-size:11px}
 <div class="row between"><h1 id="scopeHead">United India</h1><button class="link" id="reset" title="Reset view edits" aria-label="Reset view edits">Reset</button></div>
 <p class="hint" id="stats"></p>
 <div class="tabs" id="presets"><button id="standard">Standard</button><button id="fifty" title="United India and Extended United India">Linguistic</button></div>
+<button type="button" id="history47" style="width:100%;display:flex;align-items:center;justify-content:space-between;color:#164236;padding:9px 11px;background:#eaf4ee;margin:7px 0 10px;border:1px solid #bdd7cb"><b>United Bengal · 1947</b><span style="font-size:12px">Boundary atlas ↗</span></button>
 <div id="scopeBox">
 <div class="row between"><label for="provincePick">Work on one province</label><button class="link" hidden id="provinceBack">All provinces</button></div>
 <select id="provincePick"><option value="0">All provinces</option></select><p class="hint" id="scopeHelp"></p></div>
@@ -164,7 +165,7 @@ td input{width:100%}td small{display:block;font-size:11px}
 <p>Administrative outlines use different dates. Afghanistan, Bhutan and Burma use <a href="https://github.com/BenPortner/geojson-atlas" target="_blank" rel="noopener">Natural Earth Admin 1</a>, clipped to this map. The Maldives use enlarged atoll and city markers. Use Browse map levels for smaller units where available.</p>
 </details></section><details id="visibility"><summary id="visTitle">Show or hide provinces</summary><div class="row between"><small>Checked provinces are visible</small><button class="link" id="showAll">Show all</button></div><div id="provinceList"></div></details><div id="directoryLegend" hidden>Proposed linguistic regions · Edit borders in District assignments.</div><button id="assignments" class="link">District assignments <span>↗</span></button>
 <div class="row" id="makeMap"><button class="subtle stretch" id="dataOpen">Data map</button><button class="subtle stretch" id="categoryOpen">Category map</button><button class="link" id="newStart">+ New state</button></div>
-<div style="margin:9px 0"><div class="row"><select id="social" style="flex:1;min-width:0" aria-label="4K export theme"><option value="">Original layout</option><option value="square">Social · 4K square</option><option value="wide">Atlas · 4K wide</option><option value="night">Midnight · 4K square</option></select><button id="artView">View 4K</button></div><details style="margin-top:6px;font-size:13px"><summary>Social captions &amp; colors</summary><input id="caption" placeholder="Subtitle · বাংলা / English" maxlength="100"><input id="compareA" placeholder="First region and figure" maxlength="50"><input id="compareB" placeholder="Second region and figure" maxlength="50"><label><input id="heat" type="checkbox"> Coral → cream → teal numeric scale</label></details></div><div id="scoreBadge" hidden></div><div id="posterBar" hidden><select id="posterChoice" aria-label="Export layout"><option value="poster">United Bengal · 3:4</option><option value="map">Map only</option></select><button id="posterShow">Preview poster</button></div><div id="themeRow"><select id="theme" aria-label="Map coloring"><option value="color">Province colors</option><option value="language">Language groups</option><option value="number">Numeric shading</option><option value="category">Category map</option></select><button id="recolor" title="Recolor provinces so neighbors stand apart. Undo restores previous colors." aria-label="Recolor neighboring provinces">Recolor</button><button id="styleBtn" hidden title="Edit colors, shading, prefix and data" aria-label="Edit map style and data">Edit style</button></div>
+<div style="margin:9px 0"><div class="row"><select id="social" style="flex:1;min-width:0" aria-label="Social export layout"><option value="">Original layout</option><option value="square">Social · square</option><option value="wide">Atlas · wide</option><option value="night">Midnight · square</option></select><button id="artView">Preview</button></div><label class="switch"><span>8K PNG · off for 4K</span><input type="checkbox" id="ultra"></label><details style="margin-top:6px;font-size:13px"><summary>Social captions &amp; colors</summary><input id="caption" placeholder="Subtitle · বাংলা / English" maxlength="100"><input id="compareA" placeholder="First region and figure" maxlength="50"><input id="compareB" placeholder="Second region and figure" maxlength="50"><label><input id="heat" type="checkbox"> Coral → cream → teal numeric scale</label></details></div><div id="scoreBadge" hidden></div><div id="posterBar" hidden><select id="posterChoice" aria-label="Export layout"><option value="poster">United Bengal · 3:4</option><option value="map">Map only</option></select><button id="posterShow">Preview poster</button></div><div id="themeRow"><select id="theme" aria-label="Map coloring"><option value="color">Political · province colors</option><option value="language">Language groups</option><option value="number">Numeric shading</option><option value="category">Category map</option></select><button id="recolor" title="Recolor provinces so neighbors stand apart. Undo restores previous colors." aria-label="Recolor neighboring provinces">Recolor</button><button id="styleBtn" hidden title="Edit colors, shading, prefix and data" aria-label="Edit map style and data">Edit style</button></div>
 <label class="switch" id="nameSwitch"><span id="nameText">Province names</span><input id="names" type="checkbox" checked></label>
 <label id="languageRow" class="switch" hidden>Show language under name<input id="langLabels" type="checkbox"></label><label id="bengalSwitch" class="switch"><span id="bengalLabel">United Bengal</span><input id="ub" type="checkbox"></label>
 <label class="switch" id="splitRow">Split Siliguri &amp; Darjeeling Hills<input id="split" type="checkbox"></label>
@@ -247,12 +248,12 @@ SOFTWARE.
 <div class="row"><label for="dataStyle">Map</label><select id="dataStyle"><option value="language">Language groups</option><option value="number">Numeric shading</option><option value="category">Category map</option><option value="color">Province colors</option></select>
 <label class="row"><input type="checkbox" id="showData">Show data under names</label></div>
 <div id="bengalTools"><button type="button" id="demoSheet">Load sample</button><button type="button" id="emptySheet">Clear data</button><button type="button" id="districtRollup" title="Use saved district values to fill empty province rows">Use district averages</button><span id="sampleFlag" hidden>Sample data</span><output id="scoreNow" aria-live="polite"></output></div><section id="posterPrefs" hidden>
- <div class="row"><label for="paperStyle">Export layout</label><select id="paperStyle"><option value="poster">United Bengal · 4K poster</option><option value="map">Map only</option><option value="square">Social · square</option><option value="night">Midnight · square</option><option value="wide">Atlas · wide</option></select>
+ <div class="row"><label for="paperStyle">Export layout</label><select id="paperStyle"><option value="poster">United Bengal · portrait</option><option value="map">Map only</option><option value="square">Social · square</option><option value="night">Midnight · square</option><option value="wide">Atlas · wide</option></select>
  <label for="paperLanguage">Captions</label><select id="paperLanguage"><option value="en">English</option><option value="bn">বাংলা</option></select>
  <label class="row"><input id="paperLogo" type="checkbox" checked>Show logo</label></div>
  <details id="pressBox"><summary>Design · colours, type &amp; borders</summary>
 <div class="pressSet">
-<label>Art direction<select id="pressLook"><option value="base">Studio classic</option><option value="signal">X Focus</option><option value="bay">Bay of Bengal</option><option value="paper">Gazette</option><option value="indigo">Indigo</option><option value="mango">Marigold</option><option value="rose">Rose</option><option value="harbour">Harbour</option><option value="orchid">Orchid</option><option value="cedar">Cedar</option></select></label>
+<label>Art direction<select id="pressLook"><option value="tide">Tide · colour ribbon</option><option value="clay">Terracotta</option><option value="base">Studio classic</option><option value="signal">X Focus</option><option value="bay">Bay of Bengal</option><option value="paper">Gazette</option><option value="indigo">Indigo</option><option value="mango">Marigold</option><option value="rose">Rose</option><option value="harbour">Harbour</option><option value="orchid">Orchid</option><option value="cedar">Cedar</option></select></label>
 <label>Title type<select id="pressFace"><option value="sans">Modern sans</option><option value="serif">Book serif</option><option value="heavy">Extra bold</option></select></label>
 <label>Border<select id="pressWeight"><option value="fine">Hairline</option><option value="normal">Fine</option><option value="bold">Bold</option></select></label>
 <label>Title<input type="color" id="pressTitle"></label><label>Accent<input type="color" id="pressAccent"></label><label>Outline<input type="color" id="pressBorder"></label>
@@ -265,7 +266,7 @@ SOFTWARE.
 <label><input id="highCard" type="checkbox" checked> Highest</label>
 <label><input id="lowCard" type="checkbox" checked> Lowest</label>
 <label class="catOnly" title="Category counts also appear automatically when values are absent or hidden"><input id="rankGroups" type="checkbox"> Compare category counts</label>
-<label><input id="smartLabels" type="checkbox" checked> Callouts for small areas</label>
+<label><input id="smartLabels" type="checkbox" checked> Contrast outline on labels</label>
 </div><div id="scaleLimits" class="row numOnly" style="flex-wrap:wrap;margin-top:3px"><b style="font-size:12px">Colour scale</b><input aria-label="Scale minimum" maxlength="20" inputmode="decimal" id="limitMin" placeholder="Min · auto" style="width:105px"><input aria-label="Scale maximum" maxlength="20" inputmode="decimal" id="limitMax" placeholder="Max · auto" style="width:105px"><small>Leave both blank for automatic limits</small></div><div id="posterFields" class="credits">
  <label id="calloutCaption">Total label<input id="paperCaption" maxlength="48" placeholder="Total figure"></label>
  <label id="customNumber">Overall figure <button type="button" id="autoAvg" class="link" style="font-size:11px;padding:0 3px" title="Fill with average of entered values">Avg</button><input id="paperFigure" maxlength="28" placeholder="e.g. $2,682"></label>
@@ -273,7 +274,7 @@ SOFTWARE.
  <label class="catOnly">Explanation<input id="paperNote" maxlength="180" placeholder="Optional context for the map"></label>
  </div>
 </section><div class="credits"><label>Map title<input id="headline" maxlength="100" placeholder="Title in English or বাংলা"></label><label>Source<input id="source" maxlength="100" placeholder="Dataset and year"></label><label>Created by<input id="creator" maxlength="64" placeholder="Name or handle"></label></div>
-<div class="row" id="catTools" hidden><button id="addCat" class="go">+ Category</button><button id="manageCat">Edit categories</button><button id="useLang">Use languages</button><select id="catPalette" aria-label="Category palette"><option value="coast">Coast</option><option value="orchard">Orchard</option><option value="print">Vintage</option><option value="clear">Contrast</option><option value="estuary">Estuary</option><option value="atlas">Atlas</option><option value="citrus">Citrus</option><option value="prism">Prism</option></select><button id="paletteBtn">Apply palette</button><select id="catLocale" aria-label="Category language"><option value="en">English</option><option value="bn">বাংলা</option></select><label class="row"><input id="catValues" type="checkbox">Values</label></div>
+<div class="row" id="catTools" hidden><button id="addCat" class="go">+ Category</button><button id="manageCat">Edit categories</button><button id="useLang">Use languages</button><select id="catPalette" aria-label="Category palette"><option value="lagoon">Lagoon</option><option value="monsoon">Monsoon</option><option value="ember">Ember</option><option value="tundra">Tundra</option><option value="plum">Plum</option><option value="delta">Delta</option><option value="coast">Coast</option><option value="orchard">Orchard</option><option value="print">Vintage</option><option value="clear">Contrast</option><option value="estuary">Estuary</option><option value="atlas">Atlas</option><option value="citrus">Citrus</option><option value="prism">Prism</option></select><button id="paletteBtn">Apply palette</button><select id="catLocale" aria-label="Category language"><option value="en">English</option><option value="bn">বাংলা</option></select><label class="row"><input id="catValues" type="checkbox">Values</label></div>
 <div class="row" id="ramp"><input id="metric" class="stretch" maxlength="48" aria-label="Measure title" placeholder="Measure, e.g. GDP per capita"><span id="quickSymbols"><input id="prefix" list="prefixList" maxlength="12" aria-label="Value prefix" placeholder="Prefix"><button type="button" id="quickDollar" title="Add $ before numbers (per capita maps)">$</button><button type="button" id="quickRupee" title="Add ₹ before numbers">₹</button></span><input id="suffix" list="suffixList" maxlength="12" aria-label="Unit suffix" placeholder="Unit"><select id="numFmt" aria-label="Number format" title="Number formatting"><option value="plain">12345</option><option value="intl">1,234</option><option value="in">1,23,456</option></select><datalist id="prefixList"><option value="$"><option value="₹"><option value="€"><option value="£"><option value="৳"><option value="PKR "><option value="USD "><option value="+"></datalist><datalist id="suffixList"><option value="%"><option value="k"><option value="M"><option value="B"><option value=" Cr"><option value=" L"><option value="/km²"><option value=" yr"></datalist></div>
 <div id="colorRange">
  <div class="row"><label for="rampPreset">Shading</label><select id="rampPreset" aria-label="Color shading palette"></select><label for="scaleMode">Scale</label><select id="scaleMode" aria-label="Color scale method"><option value="continuous">Smooth gradient</option><option value="quantile">Quantiles (equal count)</option><option value="interval">Equal intervals</option></select><select id="scaleSteps" aria-label="Number of classes" hidden><option value="3">3 classes</option><option value="4">4 classes</option><option value="5" selected>5 classes</option><option value="6">6 classes</option><option value="7">7 classes</option></select><button type="button" id="rampReverse" title="Reverse color order" aria-label="Reverse color shading">⇄</button></div>
@@ -289,6 +290,7 @@ SOFTWARE.
 <p class="hint">Enter a name in either language or both. Each color applies to every territory in that category. Use ↑ ↓ to order the legend.</p>
 <div class="catPalRow"><label for="catPalettePick" style="font-size:12px;font-weight:600">Palette</label><select id="catPalettePick" aria-label="Category color palette"><option value="vibrant">Vibrant (distinct)</option><option value="poster">Poster bold</option><option value="cb">Colorblind-safe</option><option value="pastel">Soft pastel</option><option value="earth">Earth tones</option><option value="blues">Blues</option><option value="greens">Greens</option><option value="oranges">Oranges</option><option value="reds">Reds</option></select><button type="button" id="catApplyPal">Apply palette</button></div>
 <div id="catRows"></div><div class="row between"><button id="catPlus">+ Category</button><button class="go" id="catDone">Use categories</button></div><small id="catError" role="status"></small></dialog>
+<dialog id="archive47" aria-label="United Bengal boundary atlas" style="width:96vw;max-width:1480px;height:94dvh;max-height:96dvh;padding:0;overflow:hidden"><form method="dialog" style="height:48px;display:flex;gap:10px;padding:5px 14px;align-items:center;background:#123f3c"><a href="bengal-1947.html" target="_blank" rel="noopener" style="margin-right:auto;color:white;font-weight:650">Open atlas in new tab ↗</a><button>Back to editor</button></form><iframe title="District, subdivision and thana boundaries of Bengal" id="archiveFrame" style="display:block;border:0;width:100%;height:calc(100% - 48px)"></iframe></dialog>
 <dialog id="about"><div class="row between"><h1>About these boundaries</h1><button id="close">Close</button></div>
 <p>This is an editable scenario map. See District assignments for the linguistic groupings. Its groupings and disputed areas are illustrative and do not establish jurisdiction. District editions differ and recent changes may be missing. Zoom in for small islands and enclaves.</p>
 <p><b>India</b> · <a href="https://github.com/yashveeeeeeer/india-geodata">India Geodata</a> district and subdistrict map layers (785 source records, including two superseded Kashmir shapes). Siliguri uses Matigara, Naxalbari, Kharibari and Phansidewa clipped to Darjeeling. The remaining district forms Darjeeling Hills. Rajasthan’s 41 districts and the Madhya Pradesh districts of Mauganj, Maihar and Pandhurna use approximate subdistrict regroupings.</p>
@@ -401,7 +403,7 @@ SOFTWARE.
 <button id="payRedeem">Restore access</button></details>
 <small id="payTerms"></small></dialog>
 <script src="survey50.js?v=1928a"></script>
-<script src="studio-closeups.js?v=1"></script>
+<script src="studio-closeups.js?v=inside47"></script>
 <script>
 "use strict";
 function nextMonth(ts){
@@ -1522,8 +1524,8 @@ function layer(){syncNeighbours();
  $('districts').innerHTML=Object.entries(G.D).map(([k,g])=>{
  if(!inScope(k))return '';let v=m.D[k],border=lines&&(dist||!m.fold.includes(v.p));
  let tint=solo?colors.fills[k]:mapSettings().theme==='color'?v.c:null;if(!dist&&!border&&!tint)return '';
- return '<path data-id="'+k+'" d="'+g.path+'" fill="'+(tint||'none')+'" stroke="'+(border?'#264953':'none')+'" stroke-opacity=".54" stroke-width=".53" vector-effect="non-scaling-stroke"/>'}).join('');
- $('outlines').innerHTML='<path d="'+(solo?[G.S[solo]]:Object.keys(shownStates()).map(i=>G.S[i])).map(g=>g.path).join('')+'" stroke="#234552" stroke-width="1.32" vector-effect="non-scaling-stroke"/>';
+ return '<path data-id="'+k+'" d="'+g.path+'" fill="'+(tint||'none')+'" stroke="'+(border?'#264953':'none')+'" stroke-opacity=".89" stroke-width="1.02" vector-effect="non-scaling-stroke"/>'}).join('');
+ $('outlines').innerHTML='<path d="'+(solo?[G.S[solo]]:Object.keys(shownStates()).map(i=>G.S[i])).map(g=>g.path).join('')+'" stroke="#234552" stroke-width="1.8" vector-effect="non-scaling-stroke"/>';
  $('lineKey').hidden=!lines
 }
 function render(reuseGeometry=false){
@@ -1546,7 +1548,7 @@ function render(reuseGeometry=false){
 }
 
 const font='Segoe UI, Nirmala UI, Arial, sans-serif',meter=document.createElement('canvas').getContext('2d');
-meter.font='700 100px '+font;
+meter.font='800 100px '+font;
 function measure(s){let p=meter.measureText(s);return Math.max(p.width,p.actualBoundingBoxLeft+p.actualBoundingBoxRight||0)/100}
 function labels(){
  if(atlasPaint())return;
@@ -1558,20 +1560,16 @@ function labels(){
  let g=G[L][k];if(!g||!visibleArea(L,k)||solo&&!inScope(k))continue;
  if(L==='D'&&m.D[k].origin&&!m.pin.D.includes(+k)&&(g.x1<cx-canvas.clientWidth*unit/2||g.x0>cx+canvas.clientWidth*unit/2||g.y1<cy-canvas.clientHeight*unit/2||g.y0>cy+canvas.clientHeight*unit/2))continue;
  let p=pole(g),name=m[L][k].n,detail=(solo||L==='S')&&settings.show?colors.details[k]:'';
- let layout=fitLabel(g,name,detail,measure),sz=Math.min(layout.cap,unit*(L==='S'?16:13)*(settings.labelScale||100)/100);
- if(isIslandMarker(g)&&!solo&&L==='S'){
-   const water=islandRows(g,name,detail);let size=Math.min(unit*13,142,1170/Math.max(1,...water.map(measure)));
-   a.push('<g font-family="'+font+'" fill="#17434c" stroke="#fff" paint-order="stroke" stroke-width="'+size*.18+'" text-anchor="end" font-weight="700" font-size="'+size+'">'+water.map((line,i)=>'<text x="'+(g.x0-65)+'" y="'+(islandY(g)+size*i*1.2)+'">'+esc(line)+'</text>').join('')+'</g>');continue
- }
+ let layout=fitLabel(g,name,detail,measure),sz=Math.min(layout.cap,unit*(L==='S'?19:16)*(settings.labelScale||100)/100);
  let w=layout.w*sz/2,h=layout.h*sz/2;
- if(L==='D'&&sz<unit*(solo?5:7)&&!m.pin.D.includes(+k))continue;
+ if(!(sz>0))continue;
  if(L==='S'&&blocked.some(b=>Math.abs(p.x-b.x)<w+b.w&&Math.abs(p.y-b.y)<h+b.h))continue;
  aBoxes.push({x:p.x,y:p.y,w,h});if(L==='D')blocked.push({x:p.x,y:p.y,w,h});
  let body=layout.lines.map((line,i)=>'<tspan x="'+p.x+'" y="'+(p.y+(i-(layout.lines.length-1)/2)*1.21*sz)+'">'+esc(line)+'</tspan>').join('');
  const bg=(solo||L==='S')&&colors?.fills?.[k]?colors.fills[k]:'#ffffff';
  const darkBg=/^#[0-9a-f]{6}$/i.test(bg)&&posterInk(bg)==='#ffffff';
  const txtFill=darkBg?'#ffffff':'#102e36',txtHalo=darkBg?'#10232b':'white',haloOp=darkBg?'.72':'.94';
- a.push('<text text-anchor="middle" dominant-baseline="central" font-family="'+font+'" font-weight="700" font-size="'+sz+'" fill="'+txtFill+'" stroke="'+txtHalo+'" stroke-opacity="'+haloOp+'" stroke-width="'+sz*(darkBg?.16:.19)+'" paint-order="stroke">'+body+'</text>')
+ a.push('<text text-anchor="middle" dominant-baseline="central" font-family="'+font+'" font-weight="800" font-size="'+sz+'" fill="'+txtFill+'" stroke="'+txtHalo+'" stroke-opacity="'+(settings.callouts===false?0:haloOp)+'" stroke-width="'+sz*.115+'" paint-order="stroke">'+body+'</text>')
  }
  }
  labelBoxes=aBoxes;scheduleLocal();$('labels').innerHTML=a.join('');$('hide').disabled=!a.length
@@ -1720,11 +1718,13 @@ function credit(s){
  return [s.source?'Source · '+s.source:'',s.creator?'Created by '+s.creator:''].filter(Boolean).join('     •     ')
 }
 function masthead(){
+ if(mapSettings().theme==='color'){$('mast').hidden=true;$('mast').innerHTML='';return}
  const s=mapSettings(),line=credit(s),node=$('mast');
  node.hidden=!s.headline&&!line;
  node.innerHTML=(s.headline?'<strong>'+esc(s.headline)+'</strong>':'')+(line?'<span>'+esc(line)+'</span>':'')
 }
 function exportHeading(doc){
+ if(mapSettings().theme==='color')return;
  const s=mapSettings(),line=credit(s);
  if(!s.headline&&!line)return;
  let [x,y,w,h]=doc.getAttribute('viewBox').split(' ').map(Number);
@@ -1880,6 +1880,8 @@ function posterWords(str,max){
 }
 
 const pressStyles={
+ tide:['#113452','#068477','#173945','#f3f9fa','heavy'],
+ clay:['#642c41','#c2522a','#492c35','#fff6ec','serif'],
  signal:['#0a5b61','#007b69','#1c313c','#ffffff','heavy'],
  harbour:['#113a55','#007871','#163e51','#f2fafc','heavy'],
  orchid:['#4a256b','#b0316a','#412451','#fcf7ff','sans'],
@@ -2100,13 +2102,18 @@ function provincePoster(sheetView=null){
  header+='<g font-family="'+press.face+'">';lines.forEach((line,i)=>header+=textAt(60,top+(lines.length===1?35:29)+i*57+titleSize*.34,line,titleSize,capW-14,800,blue));header+='</g>';meter.font=normalFace;
  if(logo)header+='<image x="728" y="32" width="138" height="138" xlink:href="'+document.querySelector('header .logo img').getAttribute('src')+'"/>';
  const entries=colors.legend;
+ if(s.pressLook==='tide'||s.pressLook==='clay'){
+  const ribbon=(cat?entries.map(e=>e[1]):colors.gradStops)||[];
+  const tones=ribbon.length?ribbon:[blue,accent];
+  header+='<defs><linearGradient id="edition">'+tones.map((v,i)=>'<stop offset="'+i/Math.max(tones.length-1,1)+'" stop-color="'+v+'"/>').join('')+'</linearGradient></defs><rect x="36" y="9" width="828" height="7" rx="3.5" fill="url(#edition)"/>';
+ }
  let legendH=0,legend='';
  if(cat){
   let px=0,py=0;
   for(const [name,col] of entries){
    let ww=Math.min(398,Math.ceil(measure(name)*14+49));
    if(px+ww>836){px=0;py+=26}
-   legend+='<rect x="'+px+'" y="'+py+'" width="20" height="15" fill="'+col+'" stroke="#223442" stroke-width=".65"/>'+textAt(px+26,py+13,name,14,ww-33,600);
+   legend+='<rect x="'+px+'" y="'+py+'" width="20" height="15" rx="3" fill="'+col+'" stroke="#223442" stroke-width=".65"/>'+textAt(px+26,py+13,name,14,ww-33,600);
    px+=ww
   }
   legendH=py+24;
@@ -2178,51 +2185,36 @@ function provincePoster(sheetView=null){
   foot+='<g transform="translate('+x+' '+(y1+4)+')"><title>'+esc(label+' · '+all+' · '+v)+'</title><rect width="'+w+'" height="61" rx="11" fill="'+blue+'" fill-opacity=".067"/><rect x="14" y="12" width="14" height="14" rx="4" stroke="#1c384c" stroke-opacity=".3" fill="'+c+'"/>';
   foot+=textAt(36,24,label,15,w*.53,650,blue)+textAt(14,49,name,21,w*.63-17,760,ink)+textAt(w-14,42,v,29,w*.36-12,840,blue,'end')+'</g>'
  });
- // Reserve clean white margins for perimeter callouts on dense district maps.
- const names=$('names').checked;
- const gw=g.x1-g.x0,gh=g.y1-g.y0;
- const useMargins=names&&(ids.length>=16||!!sheetView)&&s.callouts!==false;
- const mLeft=useMargins?122:24,mRight=useMargins?122:24,mTop=useMargins?52:14,mBot=useMargins?64:14;
+ const names=$('names').checked,gw=g.x1-g.x0,gh=g.y1-g.y0;
+ const mLeft=16,mRight=16,mTop=10,mBot=10;
  const availW=W-mLeft-mRight,availH=height-mTop-mBot;
  const k=Math.max(0.001,Math.min(availW/gw,availH/gh));
  const ox=mLeft+(availW-gw*k)/2-g.x0*k,oy=y0+mTop+(availH-gh*k)/2-g.y0*k;
- const boxX0=550,boxY1=y0+boxH+18;
- const mapX0=ox+g.x0*k,mapX1=ox+g.x1*k,mapY0=oy+g.y0*k,mapY1=oy+g.y1*k;
- // Draw crisp district borders and a slightly bolder outer silhouette.
- let shapes='',labels='',guides='',waterLabels='';
- const innerCallouts=[],candidates=[];
+ let shapes='',labels='';
  const borderStroke=press.border;
- const mapCx=(mapX0+mapX1)/2,mapCy=(mapY0+mapY1)/2;
  for(const i of ids){
   const shape=geo[i],r=rows[i],c=colors.fills[i],pin=m.pin[solo?'D':'S'].includes(i);
-  shapes+='<path fill="'+c+'" stroke="'+borderStroke+'" stroke-width="'+(.8*press.w/k)+'" d="'+shape.path+'"/>';
+  shapes+='<path id="area'+i+'" fill="'+c+'" stroke="'+borderStroke+'" stroke-width="'+(1.14*press.w/k)+'" d="'+shape.path+'"/>';
   if(!names&&!pin)continue;
   const p=pole(shape),x=ox+p.x*k,y=oy+p.y*k;
   const category=cat&&s.show&&s.categories?.[r.category]?catName(s.categories[r.category],s.catLocale):'';
   const value=s.show&&numeric(r.value)&&(!cat||s.catValues!==false)?formatValue(r.value,s):'';
   const count=s.show&&!cat&&r.count?'('+r.count+')':'';
-  if(!solo&&isIslandMarker(shape)){
-   const water=islandRows(shape,r.n,''),a=ox+shape.x0*k-6,b=oy+k*islandY(shape);
-   const parts=[...water,category,value,count].filter(Boolean),limit=Math.min(a-16,1350*k);
-   const width=Math.min(limit,Math.max(...parts.map(measure))*11.4);
-   waterLabels+='<rect x="'+(a-width-3)+'" y="'+(b-11)+'" width="'+(width+6)+'" height="'+(parts.length*12+3)+'" rx="3" fill="'+press.bg+'"/>';
-   parts.forEach((v,j)=>waterLabels+=textAt(a,b+12*j,v,11,limit,j>=water.length?800:640,ink,'end'));continue
-  }
   let best;
   const title=r.n,words=title.split(/\s+/),variants=[[title]];
   for(let j=1;j<words.length;j++)variants.push([words.slice(0,j).join(' '),words.slice(j).join(' ')]);
   for(const group of variants){
-   const lrows=group.map(v=>[v,1,sheetView||s.pressLook==='signal'?730:620]);
+   const lrows=group.map(v=>[v,1,800]);
    if(category)lrows.push([category,1.12,750]);
    if(value)lrows.push([value,cat?1.15:1.48,800]);
    if(count)lrows.push([count,.76,500]);
-   const w=Math.max(...lrows.map(([v,f])=>measure(v)*f))+.32,h=lrows.reduce((n,[,f])=>n+1.14*f,0)+.14;
-   let low=0,high=Math.min(22/k,p.d*2/Math.min(w,h)+1);
+   const w=Math.max(...lrows.map(([v,f])=>measure(v)*f*1.025))+.32,h=lrows.reduce((n,[,f])=>n+1.14*f,0)+.14;
+   let low=0,high=Math.min(32/k,p.d*2/Math.min(w,h)+1);
    for(let j=0;j<11;j++){
     const a=(low+high)/2;
     if(fits(shape,p,a*w/2,a*h/2))low=a;else high=a
    }
-   const size=Math.min(low*k,(solo?16:18)*(s.labelScale||100)/100,low*k*Math.min(1,(s.labelScale||100)/100)),score=size/(1+.08*(group.length-1));
+   const size=Math.min(low*k,(solo?21:24)*(s.labelScale||100)/100,low*k*Math.min(1,(s.labelScale||100)/100)),score=size/(1+.08*(group.length-1));
    if(!best||score>best.score)best={rows:lrows,size,score,w,h}
   }
   function drawBlock(px,py,sz,color,align='middle',maxW=null){
@@ -2233,118 +2225,16 @@ function provincePoster(sheetView=null){
     dy+=f*1.14
    }
   }
-  if(best.size>=(sheetView?11:s.pressLook==='signal'?9:7.4)||!useMargins){
-   innerCallouts.push({x,y,best,drawBlock,c,size:best.size});
-   continue
-  }
-  // Choose the natural outer side by actual screen distance to the province bounding box.
-  const dl=Math.max(0,x-mapX0),dr=Math.max(0,mapX1-x),dt=Math.max(0,y-mapY0),db=Math.max(0,mapY1-y);
-  // Check whether any polygon segment crosses from the district to the candidate side (so true perimeter districts are preferred).
-  function blockers(dx,dy){
-   let hits=0;
-   const len=dx<0?x-mapX0:dx>0?mapX1-x:dy<0?y-mapY0:mapY1-y;
-   for(let d=Math.max(10,(dx?shape.x1-shape.x0:shape.y1-shape.y0)*k*.55);d<len;d+=14){
-    const qx=x+dx*d,qy=y+dy*d;
-    if(gs.some(sh=>{let x=(qx-ox)/k,y=(qy-oy)/k;return x>=sh.x0&&x<=sh.x1&&y>=sh.y0&&y<=sh.y1&&distance(sh,x,y)>=0}))hits++
-   }
-   return hits
-  }
-  const sides=[
-   {side:'left',d:dl,b:blockers(-1,0)},
-   {side:'right',d:dr,b:blockers(1,0)},
-   {side:'top',d:dt,b:blockers(0,-1)},
-   {side:'bottom',d:db,b:blockers(0,1)}
-  ].filter(o=>!(o.side==='top'&&hasBox&&x>boxX0-32)&&!(o.side==='right'&&hasBox&&y<boxY1+14));
-  // Prefer true perimeter districts (fewest blockers) and closest side.
-  sides.sort((a,b)=>(a.b*45+a.d)-(b.b*45+b.d));
-  const pick=sides[0];
-  if(pick&&(sheetView||pick.b<=6&&pick.d<240)){
-   const baseSz=Math.min(sheetView?14:11.8,Math.max(9,101/Math.max(4,best.w)));
-   const cw=Math.min(106,best.w*baseSz+6),ch=best.h*baseSz+3;
-   candidates.push({x,y,best,drawBlock,c,cw,ch,sz:baseSz,side:pick.side,score:pick.b*45+pick.d+best.size*12,size:best.size})
-  }else{
-   innerCallouts.push({x,y,best,drawBlock,c,size:best.size})
-  }
- }
- // Enforce clean per-side capacities so margin callouts never crowd or clip.
- const minSideY=y0+56,maxSideY=y1-58,rightMinY=hasBox?boxY1+10:minSideY;
- const sideBounds={
-  left:{lo:minSideY,hi:maxSideY,span:'ch',pos:'y',gap:6},
-  right:{lo:rightMinY,hi:maxSideY,span:'ch',pos:'y',gap:6},
-  top:{lo:16,hi:hasBox?boxX0-20:W-16,span:'cw',pos:'x',gap:8},
-  bottom:{lo:16,hi:W-16,span:'cw',pos:'x',gap:8}
- };
- const marginGroups={left:[],right:[],top:[],bottom:[]};
- const sideUsed={left:0,right:0,top:0,bottom:0};
- candidates.sort((a,b)=>a.score-b.score);
- for(const it of candidates){
-  const b=sideBounds[it.side],need=it[b.span]+(marginGroups[it.side].length?b.gap:0);
-  if(sideUsed[it.side]+need<=b.hi-b.lo){
-   marginGroups[it.side].push(it);
-   sideUsed[it.side]+=need
-  }else{
-   innerCallouts.push(it)
-  }
- }
- // Draw interior labels.
- for(const item of innerCallouts){
-  item.drawBlock(item.x,item.y,Math.max(item.size,0.5),posterInk(item.c),'middle')
- }
- // Space callouts cleanly along each margin with strict clamping inside [lo, hi].
- function relax1D(items,keyPos,keySpan,lo,hi,gap=6){
-  if(!items.length)return;
-  items.sort((a,b)=>a[keyPos]-b[keyPos]);
-  items.forEach(it=>{it.pos=Math.max(lo+it[keySpan]/2,Math.min(hi-it[keySpan]/2,it[keyPos]))});
-  for(let iter=0;iter<24;iter++){
-   for(let j=1;j<items.length;j++){
-    const a=items[j-1],b=items[j],need=(a[keySpan]+b[keySpan])/2+gap;
-    if(b.pos-a.pos<need){const push=(need-(b.pos-a.pos))/2;a.pos-=push;b.pos+=push}
-   }
-   if(items[0].pos-items[0][keySpan]/2<lo){
-    items[0].pos=lo+items[0][keySpan]/2;
-    for(let j=1;j<items.length;j++){const need=(items[j-1][keySpan]+items[j][keySpan])/2+gap;if(items[j].pos-items[j-1].pos<need)items[j].pos=items[j-1].pos+need}
-   }
-   const last=items.at(-1);
-   if(last.pos+last[keySpan]/2>hi){
-    last.pos=hi-last[keySpan]/2;
-    for(let j=items.length-2;j>=0;j--){const need=(items[j][keySpan]+items[j+1][keySpan])/2+gap;if(items[j+1].pos-items[j].pos<need)items[j].pos=items[j+1].pos-need}
-   }
-  }
-  items.forEach(it=>{it.pos=Math.max(lo+it[keySpan]/2,Math.min(hi-it[keySpan]/2,it.pos))})
- }
- relax1D(marginGroups.left,'y','ch',sideBounds.left.lo,sideBounds.left.hi,6);
- relax1D(marginGroups.right,'y','ch',sideBounds.right.lo,sideBounds.right.hi,6);
- relax1D(marginGroups.top,'x','cw',sideBounds.top.lo,sideBounds.top.hi,8);
- relax1D(marginGroups.bottom,'x','cw',sideBounds.bottom.lo,sideBounds.bottom.hi,8);
- const drawLeader=(x1,y1,bx,by,x2,y2)=>{
-  guides+='<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+'L'+bx.toFixed(1)+' '+by.toFixed(1)+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="#222d36" stroke-width=".9" fill="none"/><circle cx="'+x1.toFixed(1)+'" cy="'+y1.toFixed(1)+'" r="1.4" fill="#18222a"/>'
- };
- for(const it of marginGroups.left){
-  const labelRight=mLeft-14,lx=labelRight-it.cw/2;
-  drawLeader(it.x,it.y,Math.max(labelRight+10,Math.min(it.x-6,mapX0-8)),it.pos,labelRight+2,it.pos);
-  it.drawBlock(Math.max(12+it.cw/2,lx),it.pos,it.sz,ink,'middle',Math.max(40,labelRight-12))
- }
- for(const it of marginGroups.right){
-  const labelLeft=W-mRight+14,lx=labelLeft+it.cw/2;
-  drawLeader(it.x,it.y,Math.min(labelLeft-10,Math.max(it.x+6,mapX1+8)),it.pos,labelLeft-2,it.pos);
-  it.drawBlock(Math.min(W-12-it.cw/2,lx),it.pos,it.sz,ink,'middle',Math.max(40,W-12-labelLeft))
- }
- for(const it of marginGroups.top){
-  const ly=y0+24,labelBot=ly+it.ch/2+2;
-  drawLeader(it.x,it.y,it.pos,Math.max(labelBot+6,Math.min(it.y-6,mapY0-6)),it.pos,labelBot);
-  it.drawBlock(it.pos,ly,it.sz,ink,'middle',it.cw)
- }
- for(const it of marginGroups.bottom){
-  const ly=y1-24,labelTop=ly-it.ch/2-2;
-  drawLeader(it.x,it.y,it.pos,Math.min(labelTop-6,Math.max(it.y+6,mapY1+6)),it.pos,labelTop);
-  it.drawBlock(it.pos,ly,it.sz,ink,'middle',it.cw)
+  const inkColor=posterInk(c),halo=inkColor==='#ffffff'?'#122432':'#fff';
+  labels+='<defs><clipPath id="safe'+i+'"><use href="#area'+i+'" transform="translate('+ox+' '+oy+') scale('+k+')" clip-rule="evenodd"/></clipPath></defs><g clip-path="url(#safe'+i+')" stroke-linejoin="round" stroke="'+halo+'" stroke-opacity="'+(s.callouts===false?0:.6)+'" stroke-width="'+best.size*.083+'" paint-order="stroke fill">';
+  drawBlock(x,y,best.size,inkColor);labels+='</g>'
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 1200" width="3072" height="4096" font-family="'+font+'" role="img" aria-label="'+esc(headline)+'"><title>'+esc(headline)+'</title><rect width="900" height="1200" fill="'+press.bg+'"/>'+header+(sheetView?studioDetails.surroundings(ids,geo,rows,y0,height,ox,oy,k,press.border):'')+
- '<g transform="translate('+ox+' '+oy+') scale('+k+')" stroke-linejoin="round" fill-rule="evenodd">'+shapes+'<path d="'+g.path+'" stroke="'+press.border+'" stroke-width="'+1.65*press.w/k+'" fill="none"/></g>'+guides+labels+waterLabels+
+ '<g transform="translate('+ox+' '+oy+') scale('+k+')" stroke-linejoin="round" fill-rule="evenodd">'+shapes+'<path d="'+g.path+'" stroke="'+press.border+'" stroke-width="'+1.96*press.w/k+'" fill="none"/></g>'+labels+
  '<g transform="translate(0 '+bandTop+')">'+summary+'</g>'+foot+'</svg>'
 }
 function socialArt(){
- const s=mapSettings(),wide=s.social==='wide',night=s.social==='night',H=wide?1080:2048,W=2048,
+ const settings=mapSettings(),plain=settings.theme==='color',s=plain?{...settings,caption:'',headline:'',source:'',creator:'',compareA:'',compareB:'',showLegend:false,sample:false}:settings,wide=s.social==='wide',night=s.social==='night',H=wide?1080:2048,W=2048,
  press=pressConfig(s),bg=night?'#0d1e35':s.pressLook&&s.pressLook!=='base'?press.bg:wide?'#e8f2f4':'#ffffff',ink=night?'#f4f9fe':'#132f39',accent=night?'#6adfcc':s.pressAccent||'#008575';
  const rows=chartRows(),geo=solo?G.D:G.S,ids=Object.keys(rows).filter(i=>geo[i]&&visibleArea(solo?'D':'S',i)),gs=ids.map(i=>geo[i]);
  const lo=k=>Math.min(...gs.map(g=>g[k])),hi=k=>Math.max(...gs.map(g=>g[k]));
@@ -2355,8 +2245,8 @@ function socialArt(){
  }
  const rollup=['category','number'].includes(s.theme)?bengalSummary(s,ids.map(i=>rows[i])):{};
  const summaryCard=rollup.value?rollup.label+' · '+rollup.value:'';
- const headline=s.headline||(!wide?regionName():''),sub=s.caption||'',cards=[s.compareA||summaryCard,s.compareB||(!s.sample&&s.theme==='category'&&s.paperNote)||(s.sample?(s.paperLanguage==='bn'?'নমুনা তথ্য':'Sample data'):'')].filter(Boolean);
- const top=wide?(headline||sub||cards.length?128:16):213;
+ const headline=plain?'':s.headline||(!wide?regionName():''),sub=s.caption||'',cards=[s.compareA||summaryCard,s.compareB||(!s.sample&&s.theme==='category'&&s.paperNote)||(s.sample?(s.paperLanguage==='bn'?'নমুনা তথ্য':'Sample data'):'')].filter(Boolean);
+ const top=plain?18:wide?(headline||sub||cards.length?128:16):213;
  let parts='',legend='',head='',marks='',names='';
  if(headline||sub||cards.length){
  let space=cards.length?1170:1890;const normalFace=meter.font;meter.font='750 100px '+press.face;
@@ -2365,7 +2255,7 @@ function socialArt(){
  cards.forEach((v,i)=>head+=txt(1992,(wide?64:80)+i*(wide?46:72),v,wide?39:54,675,i?accent:night?'#ffb270':'#ce5117','end'))
  }
  const entries=s.showLegend===false?[]:colors.legend||[],cols=Math.min(5,entries.length||1),nr=Math.ceil(entries.length/cols),lh=Math.min(wide?46:63,300/Math.max(1,nr));
- let foot=s.source||s.creator||!wide?86:12;
+ let foot=plain?16:s.source||s.creator||!wide?86:12;
  if(entries.length){
  let grad=colors.isGradient&&colors.gradStops,dy=grad?98:lh*nr+15;foot+=dy+38;
  let yy=H-foot+35;
@@ -2379,7 +2269,7 @@ function socialArt(){
  legend+='<rect x="'+a+'" y="'+(b-lh*.6)+'" width="'+lh*.61+'" height="'+lh*.61+'" rx="4" fill="'+c+'" stroke="#73858a"/>'+txt(a+lh*.82,b,v,lh*.63,w-lh)
  })
  }
- const rank=dataHighlights(s,rows,ids);
+ const rank=plain?[]:dataHighlights(s,rows,ids);
  if(rank.length){
   const h=wide?82:122;foot+=h;
   rank.forEach(({label,name,value,c,all,byGroup},i)=>{
@@ -2391,18 +2281,15 @@ function socialArt(){
  const k=Math.min(1984/dx,(H-top-foot-20)/dy),tx=(W-k*dx)/2-k*x,ty=top+(H-top-foot-20-k*dy)/2-k*y;
  for(const i of ids){
  let g=geo[i],c=colors.fills[i]||'#e2e8ea';
- marks+='<path d="'+g.path+'" fill="'+c+'" fill-rule="evenodd"/>';
+ marks+='<path id="socialArea'+i+'" d="'+g.path+'" fill="'+c+'" fill-rule="evenodd"/>';
  if(!$('names').checked&&!m.pin[solo?'D':'S'].includes(+i))continue;
- let p=pole(g),detail=s.show?colors.details[i]:'',layout=fitLabel(g,rows[i].n,detail,measure),f=Math.min(wide?58:76,k*layout.cap*.88),a=tx+p.x*k,b=ty+p.y*k;
+ let p=pole(g),detail=s.show?colors.details[i]:'',layout=fitLabel(g,rows[i].n,detail,measure),f=Math.min(wide?58:76,k*layout.cap*.966),a=tx+p.x*k,b=ty+p.y*k;
  f=Math.min(k*layout.cap*.97,f*(s.labelScale||100)/100);if(!(f>0))continue;
- if(!solo&&isIslandMarker(g)){
-  islandRows(g,rows[i].n,detail).forEach((line,j)=>names+=txt(tx+k*(g.x0-55),ty+k*islandY(g)+j*(wide?21:31),line,wide?17:26,Math.min(1280*k,310),ink,'end'));continue
- }
- let dark=wide||s.theme==='color'||posterInk(c)!=='#ffffff';
- names+='<g fill="'+(dark?'#102b32':'#fff')+'" stroke="'+(dark?'#fff':'#102b32')+'" stroke-opacity="'+(wide?.95:s.theme==='color'?.72:.48)+'" stroke-width="'+f*.115+'" paint-order="stroke" font-size="'+f+'" font-weight="750" text-anchor="middle">';
+ let dark=posterInk(c)!=='#ffffff';
+ names+='<defs><clipPath id="socialMask'+i+'"><use href="#socialArea'+i+'" transform="translate('+tx+' '+ty+') scale('+k+')" clip-rule="evenodd"/></clipPath></defs><g clip-path="url(#socialMask'+i+')" fill="'+(dark?'#102b32':'#fff')+'" stroke="'+(dark?'#fff':'#102b32')+'" stroke-opacity="'+(s.callouts===false?0:.72)+'" stroke-width="'+f*.115+'" paint-order="stroke" font-size="'+f+'" font-weight="800" text-anchor="middle">';
  layout.lines.forEach((v,j)=>names+='<text x="'+a+'" y="'+(b+f*(.34+1.21*(j-(layout.lines.length-1)/2)))+'">'+esc(v)+'</text>');names+='</g>'
  }
- parts='<g transform="translate('+tx+' '+ty+') scale('+k+')" stroke="'+(night?'#0d1e35':s.pressBorder||'#203e46')+'" stroke-width="'+(wide?2.2:1.6)*press.w/k+'" stroke-linejoin="round">'+marks+'</g>';
+ parts='<g transform="translate('+tx+' '+ty+') scale('+k+')" stroke="'+(night?'#0d1e35':s.pressBorder||'#203e46')+'" stroke-width="'+(wide?2.7:2.95)*press.w/k+'" stroke-linejoin="round">'+marks+'</g>';
  return '<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="'+H*2+'" viewBox="0 0 2048 '+H+'" font-family="Segoe UI, Nirmala UI, Arial, sans-serif"><rect width="100%" height="100%" fill="'+bg+'"/>'+head+parts+names+legend+txt(55,H-31,s.source?'Source · '+s.source:'',32,1260)+txt(1990,H-31,s.creator??(wide?'':'@IndianGeostrat'),39,650,accent,'end')+'</svg>'
 }
 function socialOn(){return ['wide','square','night'].includes(mapSettings().social)}
@@ -3065,7 +2952,7 @@ $('file').onchange=async e=>{
  for(const [boardId,b] of Object.entries(next))if(boardId.endsWith('JF')&&b.m.S[29]?.n==='Jharkhand'&&b.m.S[29].lang==='Multilingual')Object.assign(b.m.S[29],{n:'Adivasistan',lang:'Kherwari',lc:'#7575c7'});boards=next;legacyKey=t.key.endsWith('F')&&!next[t.key].m.referenceLayout?t.key:'';$('scenario').value=next[t.key].m.referenceLayout==='extended'?'EH':'HF';ling=t.key.endsWith('F')?'F':t.key.endsWith('L');mode=t.mode;$('names').checked=t.names!==false;$('ub').checked=t.key[0]==='1';$('split').checked=t.key[1]==='1';$('lines').checked=!!t.lines;use();z=1;view();if(Number.isInteger(t.solo)&&m.S[t.solo]){const names=$('names').checked,lines=$('lines').checked;mode='S';$('lines').checked=false;switchScope(t.solo);$('names').checked=names;$('lines').checked=lines;layer();labels()}note('Project opened')
  }catch{note('Choose a valid United India district project JSON file.')}
 };
-function imageFile(png,poster=exploreLevel==='P'&&posterActive(),preview=false){
+async function imageFile(png,poster=exploreLevel==='P'&&posterActive(),preview=false){
  let w,h,src;
  if((preview||exploreLevel==='P')&&socialOn()){w=4096;h=mapSettings().social==='wide'?2160:4096;src=new Blob([socialArt()],{type:'image/svg+xml;charset=utf-8'})}else if(poster){
   w=3072;h=4096;src=new Blob([provincePoster(preview?studioDetails.selected():null)],{type:'image/svg+xml;charset=utf-8'})
@@ -3078,12 +2965,17 @@ function imageFile(png,poster=exploreLevel==='P'&&posterActive(),preview=false){
  src=new Blob([new XMLSerializer().serializeToString(doc)],{type:'image/svg+xml;charset=utf-8'});
  }
  if(!png)return membership.deliver(()=>download(src,'map.svg'));
+ if($('ultra').checked){
+  w*=2;h*=2;
+  const vector=(await src.text()).replace(/^<svg\b[^>]*>/,tag=>tag.replace(/\bwidth="[^"]+"/,'width="'+w+'"').replace(/\bheight="[^"]+"/,'height="'+h+'"'));
+  src=new Blob([vector],{type:'image/svg+xml;charset=utf-8'})
+ }
  let im=new Image,url=URL.createObjectURL(src);
- im.onload=()=>{let c=document.createElement('canvas');c.width=w;c.height=h;let ctx=c.getContext('2d');ctx.fillStyle='#eaf2f4';ctx.fillRect(0,0,w,h);ctx.drawImage(im,0,0);URL.revokeObjectURL(url);c.toBlob(blob=>{if(blob)membership.deliver(()=>download(blob,'map.png'));else note('PNG rendering failed.')})};
+ im.onload=()=>{let c=document.createElement('canvas');c.width=w;c.height=h;let ctx=c.getContext('2d');if(!ctx){URL.revokeObjectURL(url);note('Canvas too large. Switch off 8K and retry.');return}ctx.fillStyle='#eaf2f4';ctx.fillRect(0,0,w,h);ctx.drawImage(im,0,0,w,h);URL.revokeObjectURL(url);c.toBlob(blob=>{if(blob)membership.deliver(()=>download(blob,'map.png'));else note('PNG rendering failed. Try 4K or SVG.')})};
  im.onerror=()=>{URL.revokeObjectURL(url);note('PNG rendering failed. Try SVG.')};im.src=url
 }
 $('png').onclick=()=>imageFile(true);$('svg').onclick=()=>imageFile(false);
-document.onkeydown=e=>{if($('posterDialog').open||$('payPanel').open||$('catBox').open||$('groups').open||$('dataBox').open||$('about').open||e.target.matches('input,select'))return;if(e.key==='Escape'){chosen=[];refresh()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}};
+document.onkeydown=e=>{if($('archive47').open||$('posterDialog').open||$('payPanel').open||$('catBox').open||$('groups').open||$('dataBox').open||$('about').open||e.target.matches('input,select'))return;if(e.key==='Escape'){chosen=[];refresh()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}};
 // Reference geometry stays out of the editable province mesh and project files.
 let localReady='',localRows=[],localPicked=null,localFrame=0,localEpoch=0,labelBoxes=[];
 const localCache=new Map,geomCache=new WeakMap;
@@ -3121,7 +3013,7 @@ function drawLocal(){
    boxes.push({x:p.x,y:p.y,w,h});
    names.push('<text x="'+p.x+'" y="'+p.y+'" font-size="'+size+'" stroke-width="'+size*.24+'">'+esc(r[0])+'</text>')
  }
- $('locals').innerHTML='<path d="'+paths+'" vector-effect="non-scaling-stroke" fill="none" stroke="#142e40" stroke-width=".8" stroke-opacity=".65"/>'+(focus?'<path d="'+focus+'" vector-effect="non-scaling-stroke" fill="#fff" fill-opacity=".28" stroke="#ad2350" stroke-width="2.5"/>':'');
+ $('locals').innerHTML='<path d="'+paths+'" vector-effect="non-scaling-stroke" fill="none" stroke="#142e40" stroke-width="1.1" stroke-opacity=".9"/>'+(focus?'<path d="'+focus+'" vector-effect="non-scaling-stroke" fill="#fff" fill-opacity=".28" stroke="#ad2350" stroke-width="2.5"/>':'');
  $('localLabels').innerHTML='<g font-family="'+font+'" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#17343c" stroke="#fff" paint-order="stroke">'+names.join('')+'</g>';
  notice.textContent=(localPicked&&focus?localPicked[0]+' · ':'')+(onscreen.length?onscreen.length+' local areas in view.':'No local outlines here. Try a different layer.')
 }
@@ -3361,16 +3253,15 @@ function atlasPaint(){
  }else return false;
  if($('names').checked){
   for(let [g,n,picked] of gs){
-   if(!picked&&(g.x1-g.x0<Math.max(13,Math.min(n.length,10)*2.05)*unit||g.y1-g.y0<6*unit))continue;
-   let p=pole(g),layout=fitLabel(g,n,'',measure),size=Math.min(layout.cap,(picked?16:exploreLevel==='V'?14:12)*unit*(mapSettings().labelScale||100)/100);
-   if(!picked&&size<unit*5)continue;
+   let p=pole(g),layout=fitLabel(g,n,'',measure),size=Math.min(layout.cap,(picked?18:exploreLevel==='V'?17:15)*unit*(mapSettings().labelScale||100)/100);
+   if(!(size>0))continue;
    boxes.push({x:p.x,y:p.y,w:size*layout.w/2,h:size*layout.h/2});
    texts+='<text font-size="'+size+'" stroke-width="'+size*.19+'">'+layout.lines.map((l,j)=>'<tspan x="'+p.x+'" y="'+(p.y+(j-(layout.lines.length-1)/2)*size*1.21)+'">'+esc(l)+'</tspan>').join('')+'</text>'
   }
  }
  const d=+$('atlasDistrict').value,clip=detailShapes.length&&d&&G.D[d]&&d!==1147&&m.D[d].country!=='MV';
  e.innerHTML=(clip?'<defs><clipPath id="detailClip"><path d="'+G.D[d].path+'" clip-rule="evenodd"/></clipPath></defs><g clip-path="url(#detailClip)">':'')+
- (paths?'<path d="'+paths+'" stroke="#15414c" fill="none" stroke-width="'+(exploreLevel==='V'?1.1:.8)+'" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>':'')+marks+
+ (paths?'<path d="'+paths+'" stroke="#15414c" fill="none" stroke-width="'+(exploreLevel==='V'?1.75:1.15)+'" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>':'')+marks+
  '<g fill="#112e3a" stroke="#fff" paint-order="stroke" text-anchor="middle" dominant-baseline="central" font-family="'+font+'" font-weight="700">'+texts+'</g>'+(clip?'</g>':'');
  labelBoxes=boxes;$('labels').innerHTML='';$('hide').disabled=!texts;scheduleLocal();return true
 }
@@ -3469,4 +3360,8 @@ const dataMode=new URLSearchParams(location.search).get('data');
 if(m.survey&&query.get('admin')==='1'){$('atlasBox').open=true;atlasLevel('D',false)}else if(query.get('levels')==='1'){$('atlasBox').open=true;atlasLevel('V',false)}
 if(!dataMode&&new URLSearchParams(location.search).get('edit')==='subdivisions')subStart();
 if(dataMode==='1'||dataMode==='category'){showData(null,dataMode==='category'?'category':'number');if(query.get('sample')==='1')seedSheet(true,false)}
+const historyPanel=$('archive47');
+$('history47').onclick=()=>{historyPanel.showModal();if(!$('archiveFrame').getAttribute('src'))$('archiveFrame').src='bengal-1947.html?view='+encodeURIComponent(query.get('view')||'district')};
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===$('archiveFrame').contentWindow&&e.data==='ims:leave1947')historyPanel.close()});
+if(query.get('history')==='1947')$('history47').click();
 </script></body></html>

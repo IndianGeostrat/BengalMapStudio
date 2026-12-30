@@ -2,6 +2,13 @@
 // Partition the visible labels in map coordinates. Each appears on exactly one sheet.
 const studioDetails=(()=>{
  const ramps={
+  lagoon:{name:'Lagoon',stops:["#fff8cb","#31b7bd","#102054"]},
+  monsoon:{name:'Monsoon',stops:["#eef5ff","#548ede","#15133e"]},
+  ember:{name:'Ember',stops:["#fff4ac","#f36942","#500d41"]},
+  tundra:{name:'Tundra',stops:["#413477","#faf4dc","#007162"]},
+  plum:{name:'Plum',stops:["#fce6dd","#be61a7","#270b48"]},
+  delta:{name:'Delta',stops:["#ffffdd","#7ac96f","#004749"]},
+
   estuary:{name:'Estuary · orange to teal',stops:['#fa3b21','#ff9e42','#fff3c9','#40c5a0','#004e56']},
   peacock:{name:'Peacock',stops:['#f6fadc','#26c3a0','#252354']},
   petal:{name:'Petal',stops:['#fff6df','#ff787b','#54005e']},
@@ -9,6 +16,13 @@ const studioDetails=(()=>{
   timber:{name:'Cedar',stops:['#fff5b9','#52c679','#003f33']}
  };
  const sets={
+  lagoon:["#28609c","#ec7a36","#38aa9c","#cd4777","#ffc94d","#7668b5","#aecc58","#4f92ca"],
+  monsoon:["#1d528c","#5db9a4","#ffab58","#c65162","#a486da","#4a8bb6","#c57e31","#b9c962"],
+  ember:["#de4939","#127c78","#f4b452","#6b56a0","#78b16a","#ed8881","#226998","#b54477"],
+  tundra:["#705395","#f1954c","#5baa95","#c85168","#4d8ac5","#c0c950","#9c6648","#c38bc8"],
+  plum:["#712964","#209a99","#fab548","#557cc2","#b85584","#acd971","#f38461","#8d6cd1"],
+  delta:["#056668","#ffa667","#5b75bf","#9fce54","#ca596e","#8560a8","#56bdbc","#e2ca54"],
+
   estuary:['#00847d','#ffab44','#475997','#e65739','#78c9ce','#c45995','#936545','#9acc5b'],
   atlas:['#71cdc1','#ffcd61','#92b8ec','#f29189','#bba4e8','#addd87','#ffb164','#ec93bb'],
   citrus:['#ffe05c','#76c4e3','#fc9b65','#8bdf92','#dca7e5','#ec7774','#b4cad8','#64c7a4'],
