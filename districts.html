@@ -202,7 +202,7 @@ td input{width:100%}td small{display:block;font-size:11px}
 </div><div class="notes" id="planNotes" hidden>
 <p><b>United India</b> follows the supplied linguistic map. Modern district outlines approximate historical language areas. English is the chosen language for the Andaman and Nicobar Islands.</p>
 <p><b>Extended United India</b> adds Afghanistan, Nepal, Bhutan, Burma, Ceylon and the Maldives. The Maldives use enlarged markers. Each layout keeps its edits separately.</p>
-<p><b>Bengal</b> has the same starting boundary in both layouts. The Darjeeling hills and Kalimpong belong to Gorkhastan. Mong Circle stays in Tripura and Bohmong Circle forms Maghland. Rohang appears separately in the extended layout.</p>
+<p><b>Bengal</b> has the same boundary in both linguistic layouts. Bohmong and Chakma circles are in Bengal, and Mong Circle is in Tripura. Sikkim includes the Darjeeling hills and Kalimpong. Rohang appears in the extended layout.</p>
 <p><b>Extended map sources.</b> Simplified and joined outlines from <a href="https://www.naturalearthdata.com/">Natural Earth 1:50m</a>, Nepal districts by <a href="https://github.com/mesaugat/geoJSON-Nepal">Saugat Acharya</a>, Ceylon from <a href="https://github.com/shaneAdhi/sri-lanka-district-map">geoBoundaries gbOpen LKA ADM2</a> (<a href="https://www.geoboundaries.org/">Runfola et al.</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), Maldives marker locations based on <a href="https://github.com/georgique/world-geojson/blob/master/countries/maldives.json">world-geojson</a>. See Nepal’s <a href="https://censusnepal.cbs.gov.np/results/files/result-folder/Language%20in%20Nepal.pdf">2021 language report</a>.</p>
 <details><summary>Nepal district licence</summary><pre>The MIT License (MIT)
 
@@ -226,7 +226,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 </pre></details>
-<p><b>Language groups</b> · Hindustan uses Western Hindi, Mahakoshal uses Eastern Hindi and Bihar uses Bihari. Zoland includes the Kuki hills. Taniland groups the northern language areas east of Bhutialand.</p>
+<p><b>Language groups</b> · Hindustan uses Western Hindi, Mahakoshal uses Eastern Hindi and Bihar uses Bihari. Zoland includes the Imphal valley and the Kuki hills. Taniland includes Tawang and West Kameng.</p>
 <p><b>Tripura.</b> The map uses 23 subdivisions from <a href="https://github.com/yashveeeeeeer/india-geodata" target="_blank" rel="noopener">India Geodata</a>. Kanchanpur, Longtharai Valley, Ambassa, Amarpur, Gandacherra, Karbook, Teliamura and Jampuijala form the hill province of Tripura. The remaining 15 join Bengal. This approximation follows subdivision lines. Local terrain, language and council boundaries vary within them.</p>
 <p><b>South.</b> Kodagu forms Coorg. Udupi and Dakshina Kannada form Tulunadu. Andhra combines Andhra Pradesh, Telangana outside Gondwana and Yanam. Kerala adds Mahe and Lakshadweep. Tamilanadu includes Pondicherry and Karaikal.</p>
 <p><b>Punjab</b> · West Punjab uses Lahnda and East Punjab uses Punjabi.</p>
@@ -299,7 +299,7 @@ SOFTWARE.
 <p><b>Linguistic</b> offers United India and Extended United India. Both use the same Bengal boundary. You can adjust any boundary using District assignments.</p>
 <p><b>Editing local areas</b> · <a href="https://github.com/yashveeeeeeer/india-geodata/tree/main/data/administrative">India Geodata</a> subdistricts and development blocks, <a href="https://github.com/AhmadAmmar/shared-geodata/tree/main/data/pakistan/ocha_2018">OCHA Pakistan 2018</a> tehsils and Bangladesh upazilas from Bangladesh Atlas. These simplified layers use different administrative editions and may cross the proposed borders. Subdivisions splits one district at a time. Approximate internal borders use local outlines sampled at about 150 m and clipped to the district. Small gaps are filled from nearby areas. Units with insufficient coverage cannot be split. Use Undo to reverse a split. Projects include the edited geometry.</p>
 <p>Adapted from Bangladesh Bureau of Statistics / <a href="https://data.humdata.org/dataset/cod-ab-bgd">OCHA COD-AB Bangladesh v03</a> via <a href="https://github.com/rahmanziaur/bd/blob/main/data/geo/upazilas.geojson">Bangladesh Atlas</a> (<a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>). Upazilas were combined, simplified and aligned to the district outlines.</p>
-<p><b>United Bengal in the standard view</b> uses the same Bengal boundary as the two linguistic maps. Rohang stays outside Bengal. Turn off United Bengal for modern administrative regions.</p>
+<p><b>Standard · United Bengal</b> follows the main studio map. It includes all of Bangladesh and Tripura, the Darjeeling hills, Kalimpong, Kokrajhar, Chirang, northern Bongaigaon, Maungdaw and Buthidaung. Boitamari and Srijangram stay in Assam. Islampur stays in Bihar. Turn off United Bengal for modern administrative regions.</p>
 <p>Source outlines were aligned on a common grid and simplified. Small features, coasts, disputed lines and joins between sources are approximate. This map is unsuitable for legal or survey use.</p>
 <details><summary>Licences and attribution</summary><pre>The MIT License (MIT)
 
@@ -786,7 +786,7 @@ function referenceMap(b,extended){
   }
  }
  a.D[978].p=49;
- a.D[954].p=53;if(extended)a.D[954].n='Bohmong Circle';
+ a.D[954].p=3;if(extended)a.D[954].n='Bohmong Circle';
  function set(i,n,lang,c){S[i]={n,lang,c,lc:c}}
  set(15,'Bihar','Bihari','#ffcc50');
  set(18,'Mahakoshal','Hindustani','#79d391');
@@ -800,7 +800,6 @@ function referenceMap(b,extended){
  set(59,'Mishmiland','Mishmi','#537dd1');
  set(34,'Manipur','Manipuri','#37bca7');
  set(32,'Mizoland','Mizo','#ffcc50');
- set(53,'Maghland','Arakanese','#b7d85a');
  const colors={1:'#f99a44',2:'#ce93ea',3:'#7dcced',4:'#ce93ea',5:'#db7bbc',6:'#36bfa5',7:'#f99a44',8:'#b7d85a',9:'#d9ed9f',10:'#9280df',11:'#7dcced',25:'#53a6b3',26:'#a6a5dc',27:'#b7d85a',28:'#9280df',29:'#f69fb6',30:'#7dcced',31:'#f99a44',33:'#79d391',35:'#f17c73',36:'#db7bbc',37:'#f17c73',38:'#f99a44',40:'#ffcc50',41:'#f17c73',42:'#b7d85a',43:'#ffd5ae',44:'#db7bbc',45:'#f99a44',48:'#36bfa5',49:'#f17c73',50:'#ffd5ae'};
  for(let i in colors)S[i].c=colors[i];
  if(extended){
@@ -820,6 +819,7 @@ function referenceMap(b,extended){
 }
 
 function baseEdges(m){
+ if(m.indexBengal)return standardEdges(m.circles);
  if(m.survey)return surveyEdges(m.circles);
  if(m.extended)return regionalMesh[m.circles?1:0];
  if(m.belts&&m.rev===2)return beltEdges[m.circles?1:0];
@@ -1230,16 +1230,14 @@ function surveyMap(extended){
  const move=(p,...ids)=>ids.forEach(i=>D[i].p=p);
  const languages={2:'Baluchi',5:'Bodo (Kachari)',7:'Coorgi',8:'Dimasa Kachari',9:'Garo',15:'Bihari',18:'Eastern Hindi',19:'Central Pahari',20:'Western Hindi',25:'Lahnda',26:'Kanarese',28:'Khasi (Mon–Khmer)',29:'Kherwari (Munda)',31:'Ladakhi (Bhotia)',32:'Lushai (Kuki-Chin)',34:'Meithei (Kuki-Chin)',36:'Naga',43:'English',47:'Dafla (North Assam)',49:'Tipura (Bodo)',57:'Bhotia',58:'Abor (North Assam)',59:'Mishmi (North Assam)'};
  for(let [i,lang] of Object.entries(languages))S[i].lang=lang;
- S[43].n='Andaman & Nicobar Islands';S[57].n='Bhutialand';
- set(12,'Sikkim','Bhotia / Lepcha','#a6a5dc');move(12,608);
- set(13,'Gorkhastan','Eastern Pahari','#f99a44');move(13,592,593,594,604,605,606,607);
- set(14,'Maghland','Arakanese','#f99a44');move(14,954);D[954].n='Bohmong Circle';
+ S[43].n='Andaman & Nicobar Islands';
+ set(12,'Sikkim','Bhotia / Lepcha','#a6a5dc');move(12,592,593,594,604,605,606,607,608);
+ D[954].n='Bohmong Circle';
  set(40,'Pashtunistan','Pashtu','#7dcced');
  S[19].n='Devabhumi';S[39].n='Himavat';S[29].n='Jharkhand';S[32].n='Zoland';
- set(23,'Lepchaland','Lepcha','#9280df');move(23,604,606,607);
- set(47,'Taniland','North Assam (Tani)','#f17c73');move(47,630,631,632,633,634,661,662,663,664,665,666,667);
+ set(47,'Taniland','North Assam (Tani)','#f17c73');move(47,630,631,632,633,634,661,662,663,664,665,666,667,670,688);
  move(36,684,699);a.A[1233]=1233;D[1233]={n:'Lanka (Hojai)',p:36,division:'Hojai'};D[698].n='Hojai (remainder)';
- move(32,705,707,739,740);
+ move(32,704,705,707,708,739,740,741,742,743,744,745,746);
  // Nepal and Ceylon use the existing 75 and 25 district sets.
  set(37,'Nepal','Eastern Pahari','#79d391','NP');
  for(let i=1047;i<=1121;i++)D[i].p=37;
@@ -1277,7 +1275,15 @@ function surveyMap(extended){
  set(85,'Tenasserim','Tavoyan (Burmese)','#f99a44','MM');move(85,1207);
  set(21,'Rohang','Bengali (Arakan)','#f69fb6','MM');move(21,951,952);
  set(56,'Maldives','Maldivian','#07878d','MV');
- const colors={"1":"#36bfa5","2":"#f99a44","3":"#537dd1","4":"#79d391","5":"#f99a44","6":"#b7d85a","7":"#ffd5ae","8":"#79d391","9":"#ffcc50","10":"#f69fb6","11":"#7dcced","12":"#36bfa5","13":"#f17c73","14":"#f69fb6","15":"#d9ed9f","16":"#36bfa5","17":"#ffd5ae","18":"#537dd1","19":"#a6a5dc","20":"#36bfa5","21":"#79d391","23":"#9280df","25":"#7dcced","26":"#ce93ea","27":"#db7bbc","28":"#f69fb6","29":"#f17c73","30":"#537dd1","31":"#53a6b3","32":"#36bfa5","33":"#36bfa5","34":"#9280df","35":"#ffcc50","36":"#ffcc50","37":"#f17c73","38":"#b7d85a","39":"#f99a44","40":"#db7bbc","41":"#b7d85a","42":"#db7bbc","43":"#a6a5dc","44":"#ffcc50","45":"#d9ed9f","46":"#f99a44","47":"#f17c73","48":"#53a6b3","49":"#ffd5ae","50":"#b7d85a","53":"#db7bbc","54":"#f99a44","55":"#537dd1","56":"#ffd5ae","57":"#ce93ea","64":"#537dd1","65":"#53a6b3","66":"#b7d85a","67":"#9280df","68":"#ffcc50","69":"#7dcced","70":"#ce93ea","71":"#ffcc50","72":"#79d391","73":"#f69fb6","74":"#ffcc50","75":"#a6a5dc","76":"#79d391","77":"#79d391","78":"#b7d85a","79":"#53a6b3","80":"#f99a44","81":"#7dcced","82":"#53a6b3","83":"#d9ed9f","84":"#f17c73","85":"#9280df"};
+ // Retain the area identifiers and individual palettes of the two supplied SVGs.
+ if(extended){
+  S[14]=S[3];S[57]=S[47];
+  for(const d of Object.values(D)){
+   if(d.p===3)d.p=14;else if(d.p===47)d.p=57
+  }
+ }
+ const colors=extended?{"1":"#36bfa5","2":"#f99a44","4":"#79d391","5":"#f99a44","6":"#b7d85a","7":"#ffd5ae","8":"#79d391","9":"#ffcc50","10":"#f69fb6","11":"#7dcced","12":"#36bfa5","14":"#f69fb6","15":"#d9ed9f","16":"#36bfa5","17":"#ffd5ae","18":"#537dd1","19":"#a6a5dc","20":"#36bfa5","21":"#79d391","25":"#7dcced","26":"#ce93ea","27":"#db7bbc","28":"#f69fb6","29":"#f17c73","30":"#537dd1","31":"#53a6b3","32":"#36bfa5","33":"#36bfa5","35":"#ffcc50","36":"#ffcc50","37":"#f17c73","38":"#b7d85a","39":"#f99a44","40":"#db7bbc","41":"#b7d85a","42":"#db7bbc","43":"#a6a5dc","44":"#ffcc50","45":"#d9ed9f","46":"#f99a44","48":"#53a6b3","49":"#ffd5ae","50":"#b7d85a","53":"#db7bbc","54":"#f99a44","55":"#537dd1","56":"#ffd5ae","57":"#ce93ea","64":"#537dd1","65":"#53a6b3","66":"#b7d85a","67":"#9280df","68":"#ffcc50","69":"#7dcced","70":"#ce93ea","71":"#ffcc50","72":"#79d391","73":"#f69fb6","74":"#ffcc50","75":"#a6a5dc","76":"#79d391","77":"#79d391","78":"#b7d85a","79":"#53a6b3","80":"#f99a44","81":"#7dcced","82":"#53a6b3","83":"#d9ed9f","84":"#f17c73","85":"#9280df"}:
+  {"1":"#9280df","2":"#db7bbc","3":"#79d391","4":"#f99a44","5":"#ffcc50","6":"#ffcc50","7":"#f69fb6","8":"#db7bbc","9":"#f17c73","10":"#ffcc50","11":"#d9ed9f","12":"#a6a5dc","15":"#9280df","18":"#36bfa5","19":"#ce93ea","20":"#ffcc50","25":"#b7d85a","26":"#b7d85a","27":"#537dd1","28":"#7dcced","29":"#f99a44","30":"#b7d85a","31":"#ffcc50","32":"#537dd1","33":"#537dd1","35":"#db7bbc","36":"#f99a44","38":"#ce93ea","39":"#79d391","40":"#53a6b3","41":"#f17c73","42":"#7dcced","43":"#ffd5ae","44":"#f69fb6","45":"#f99a44","46":"#f17c73","47":"#36bfa5","48":"#53a6b3","49":"#f99a44","50":"#36bfa5"};
  for(let [i,c] of Object.entries(colors))S[i].c=S[i].lc=c;
  if(!extended)for(let i=1;i<a.A.length;i++)if(outsideCore(i)){a.A[i]=0;delete D[i]}
  cleanup(a);
@@ -1298,19 +1304,34 @@ function wireNeighbours(){
  $('surveyAdmin').onclick=()=>{$('atlasBox').open=true;$('atlasProvince').value='0';atlasLevel(exploreLevel==='D'?'P':'D',false);view()}
 }
 
-// The administrative map borrows only Bengal's membership from the linguistic reference.
-function standardBengal(){
- const b=fresh(true,true),P=Object.keys(b.S).map(Number).find(p=>b.S[p].n==='United Bengal');
- const add=(n,c)=>{let i=Math.max(...Object.keys(b.S).map(Number))+1;b.S[i]={n,c};return i};
- const hills=add('Gorkhastan','#f17c73'),tripura=add('Tripura','#ffd5ae');
- b.rev=2;b.sameBengal=true;
- for(const [i,,n] of data.meta){b.A[i]=i;b.D[i]={n,p:[1029,715,1034,1035,728,1037,1038,1042].includes(i)?tripura:P}}
- for(let i of [951,952]){b.A[i]=0;delete b.D[i]}
- b.D[594].p=b.D[605].p=hills;b.D[674].p=add('Bodoland','#f99a44');
- b.D[708].p=P;b.D[954].p=add('Maghland','#f69fb6');b.D[978].p=tripura;
- circleLayout(b,true);cleanup(b);return b
+// The Standard map uses the main studio's United Bengal boundary. Keep
+// district 672 for the northern remainder and two separate Assam areas.
+// Split the same shared arcs used by the local editor, without creating
+// user edits or locking the Hill Tracts switch.
+const bongaigaonBlocks=[["Tapattary","Bongaigaon","Assam",20195,8391,20302,8495,["urf@aoOAKH?HHRKX@ZKJOMWIY@APLRCVIDJH@MHYHFFN?\\R@NEHDJEHMEE^ILBDKC[@KNWHKHK@GDk@HMQ?MOEBKFAFKRKJQ@QOC"]],["Boitamari","Bongaigaon","Assam",20042,8359,20223,8534,["cmf@{iODUHYSJGCAQIBEEKUFSCEHMD_@LDDIEKDIAO]SO?GGXILIJE~@Ij@CPGFG?KFIRKr@SRAXJV?N?H\\KHAV@ZOHGGKBGHWRQCLRKAIGEHDD@JGDGIQB?NHHO@IHDRLNBLLLCHBDQDEXQ@CFQCQ@GCOHMCAIMD?RICAIQLISKD"]],["Srijangram","Bongaigaon","Assam",20186,8311,20368,8422,["kwf@{hOAOQQ?UXG\\JR[AEDKLGAGMCEKBIPCT@JHF?CJND?LLPj@IFEJAJIVIJOZAJBGRJTDDHC@PFBRKIXETCJUDQ@GL?HWXFD?JFF@JK@OQ_@DAKDGJDHEIMIDUCDOECQRAKHKECOFI@IKIRCEHOQABUEGK?ED?NQNUHMCMKCKSBGD"]],["Dangtol","Bongaigaon","Assam",20062,8268,20232,8393,["}nf@ofOAKGG?KGEVY?IFMPATEBKJEHRPM@HHB?SLE@HLBNIFBPAPBBGPADYPEAJJOD@ANH?CWJDCHJLCFGFDNBLLECRPHIP@FND@FSDGDM?KPIIQAGPMC@KNCF[IADOAKMGBGOM?f@Q@CNGAG^LJGJ@DMj@GHMIOCECe@@SKOJNF@HK?AFMAQI?SMG?QEIAS"]]];
+const standardMeshes=new Map();
+function standardEdges(circles){
+ const source=circles?circleEdges[0]:edges;
+ if(!standardMeshes.has(source)){
+  const base=fresh(true,false);base.circles=!!circles;
+  const {cut,childNames}=sliceDistrict(base,672,build(base,'D')[672],bongaigaonBlocks,'blocks');
+  const assign={Dangtol:672,Boitamari:list.length,Srijangram:list.length+1,Tapattary:list.length+1};
+  const ids=new Map([...childNames].map(([i,name])=>[i,assign[name]]));
+  cut.add=cut.add.map(([x,y,p])=>[ids.get(x)??x,ids.get(y)??y,p]).filter(([x,y])=>x!==y);
+  standardMeshes.set(source,applyCut(source,cut))
+ }
+ return standardMeshes.get(source)
 }
-function getBase(key){if(Calcutta47.modeOf(key))return Calcutta47.make(getBase(Calcutta47.root(key)),Calcutta47.modeOf(key));if(key==='10'||key==='11')return standardBengal();if(key.endsWith("HF"))return surveyMap(key[0]==="1");let b=fresh(key[0]==='1',key[1]==='1'||key.endsWith('F'));if(key.endsWith('XF')||key.endsWith('RF'))return referenceMap(b,key.endsWith('XF'));
+function standardBengal(split){
+ const b=fresh(true,split),bengal=b.D[594].p,assam=b.D[672].p;
+ b.indexBengal=true;
+ b.D[672].p=b.D[673].p=bengal;
+ for(const n of ['Boitamari','Srijangram']){
+  const id=b.A.length;b.A.push(id);b.D[id]={n,p:assam,division:'Lower Assam'}
+ }
+ return b
+}
+function getBase(key){if(Calcutta47.modeOf(key))return Calcutta47.make(getBase(Calcutta47.root(key)),Calcutta47.modeOf(key));if(key==='10'||key==='11')return standardBengal(key[1]==='1');if(key.endsWith("HF"))return surveyMap(key[0]==="1");let b=fresh(key[0]==='1',key[1]==='1'||key.endsWith('F'));if(key.endsWith('XF')||key.endsWith('RF'))return referenceMap(b,key.endsWith('XF'));
  if(key.endsWith('JF'))return fifty(b,true);
  return key.endsWith('F')?fifty(b):key.endsWith('L')?linguistic(b):b}
 
@@ -2782,6 +2803,7 @@ let groupRows=[],visibleRows=[],picked=new Set;
 function showGroups(make=false){
  const ref=fresh(m.survey||key[0]==='1',key[1]==='1'||m.rev===2),sources={};
  if(m.rev===2)for(let [id,parent] of data.meta)ref.A[id]=ref.A[parent];
+ if(m.indexBengal)ref.A.push(672,672);
  for(let cut of m.cuts||[])for(let j=0;j<cut.count-1;j++)ref.A[cut.start+j]=ref.A[cut.id];
  m.A.forEach((k,i)=>{if(k)(sources[k]??=new Set).add(m.survey&&m.D[k].country?neighbours[m.D[k].country]:m.survey&&i===1233?'Assam':m.extended&&southAsia.units[i-extraStart]?southAsia.units[i-extraStart][2]:ref.A[i]?ref.S[ref.D[ref.A[i]].p].n:'Mayu Frontier')});
  groupRows=sorted('D').map(k=>{
@@ -2903,12 +2925,13 @@ function valid(a,k){
  k=Calcutta47.root(k);
  if(Object.values(a.D).some(d=>d.division!==undefined&&(typeof d.division!=='string'||d.division.length>72)))return false;
  if(['circles','belts'].some(prop=>a[prop]!==undefined&&typeof a[prop]!=='boolean'))return false;
+ if(a.indexBengal!==undefined&&(a.indexBengal!==true||!/^1[01]$/.test(k)||a.rev!==undefined))return false;
  if(a.sameBengal!==undefined&&(a.sameBengal!==true||!/^1[01]$/.test(k)||a.rev!==2))return false;
  if(a.rev!==undefined&&(a.rev!==2||!k.endsWith('F')&&!a.sameBengal))return false;
  if(a.survey&&(Object.values(a.S).some(v=>v.ext!==undefined&&(typeof v.ext!=='string'||!Object.hasOwn(neighbours,v.ext)))||Object.values(a.D).some(v=>v.country!==undefined&&(typeof v.country!=='string'||!Object.hasOwn(neighbours,v.country)))))return false;
  if(!!a.survey!==k.endsWith("HF")||a.survey&&(!a.countries||typeof a.countries!=="object"||Object.entries(a.countries).some(([t,v])=>!Object.hasOwn(neighbours,t)||typeof v!=="boolean")))return false;
  if(!!a.extended!==(k.endsWith("XF")||k.endsWith("HF"))||a.extended&&(!a.belts||a.rev!==2))return false;
- const baseSize=a.survey?surveyData.size:a.extended?extraStart+southAsia.units.length:a.rev===2?extraStart:list.length;if(!validateCuts(a,baseSize))return false;const size=a.cuts?.length?a.A.length:baseSize;
+ const baseSize=a.survey?surveyData.size:a.extended?extraStart+southAsia.units.length:a.rev===2?extraStart:list.length+(a.indexBengal?2:0);if(!validateCuts(a,baseSize))return false;const size=a.cuts?.length?a.A.length:baseSize;
  const id=x=>Number.isInteger(x)&&x>0&&x<size;
  let cfg=opts(a),isHex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
  function validData(cfg,rows){
@@ -2948,6 +2971,7 @@ function valid(a,k){
   }else delete d.sheet
  }
  let base=fresh(a.survey||k[0]==='1',k[1]==='1'||a.rev===2);
+ if(a.indexBengal)base.A.push(list.length,list.length+1);
  if(a.rev===2)for(let [i] of data.meta)base.A[i]=i;if(a.extended){base.A[951]=951;base.A[952]=952;for(let i=extraStart;i<baseSize;i++)base.A[i]=i;}for(let i=baseSize;i<size;i++)base.A[i]=i;
  if(a.referenceLayout!==undefined&&(!a.survey||a.referenceLayout!==(k[0]==='1'?'extended':'united')))return false;
  if(a.sameBengal)base.A[951]=base.A[952]=0;
