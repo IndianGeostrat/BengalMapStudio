@@ -393,7 +393,7 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="globePanel" aria-labe
 
 // Resolve the editor's actual board when it exists. Looking at the other
 // layout must never reset the open map, its undo stack or its selection.
-const layouts={'00HF':'United India','10HF':'Extended United India',countries:'United India & neighbours',modern:'South Asia · present day',...(typeof Census31==='undefined'?{}:{'00TF':'United India · 1931','10TF':'Extended United India · 1931'}),world:'World countries & regions'};
+const layouts={'00HF':'United India','10HF':'Extended United India',countries:'United India & neighbours',modern:'South Asia · present day',world:'World countries & regions'};
 const scales=[1,1.25,1.5,2,2.5,3,4,6,8];
 const preview=$('orbPreview'), panel=$('globePanel'), layout=$('orbLayout'), focusPick=$('orbFocus');
 let atlas, atlasJob, model, choices, currentKey, revision=0, zoom=0, busy=false;
@@ -506,9 +506,9 @@ countryButtons.onclick=event=>{
 
 // Reuse open editor boards without changing their view or undo history.
 function studioBoards() {
-  return ['00HF','10HF',...(typeof Census31==='undefined'?[]:['00TF','10TF']),...(currentKey==='current'?['current']:[])].map(key=>{
+  return ['00HF','10HF',...(currentKey==='current'?['current']:[])].map(key=>{
     const board=boardFor(key);
-    return {prefix:key==='00HF'?'UI-':key==='10HF'?'EUI-':key==='00TF'?'UI31-':key==='10TF'?'EUI31-':'MAP-',
+    return {prefix:key==='00HF'?'UI-':key==='10HF'?'EUI-':'MAP-',
       label:board.label,names:board.regions,shapes:board.shapes};
   });
 }
@@ -751,7 +751,7 @@ async function repaint() {
 
 function openGlobe(requested) {
   if(panel.open)return;
-  currentKey=m.census1931?(m.referenceLayout==='extended'?'10TF':'00TF'):m.referenceLayout==='extended'?'10HF':m.referenceLayout==='united'?'00HF':'current';
+  currentKey=m.referenceLayout==='extended'?'10HF':m.referenceLayout==='united'?'00HF':'current';
   choices={...layouts};
   if(currentKey==='current')choices.current=ling?'Custom layout':'Standard map';
   layout.replaceChildren(...Object.entries(choices).map(([id,label])=>new Option(label,id)));
