@@ -103,7 +103,7 @@
 #globePanel #orbSearch{display:block;width:100%;font:inherit;font-size:14px;padding:8px 10px;margin:7px 0 0;border-radius:8px;background:white;border:1px solid #c9d9d9;color:#183941}
 #orbCountryList.orbWorld{grid-template-columns:minmax(0,1fr);overflow:auto;max-height:clamp(118px,21dvh,170px);gap:4px;padding:3px;margin:5px -3px 9px;scrollbar-width:thin;scrollbar-color:#a0beb7 transparent}
 #orbCountryList.orbWorld button{justify-content:flex-start;text-align:left;padding:6px 9px;gap:7px;white-space:normal;line-height:1.3;overflow-wrap:anywhere}
-#orbCountryList.orbWorld button small{margin-left:auto;text-align:right;max-width:40%;font-size:10px;font-weight:500;opacity:.9}
+#orbCountryList.orbWorld button small{margin-left:auto;text-align:right;max-width:40%;font-size:11px;font-weight:500;color:inherit}
 #orbCountryList.orbWorld:not([data-empty=""])::after{content:attr(data-empty);font-size:13px;color:#50686a;padding:7px 4px}
 #orbCentreRow label{display:flex;gap:9px;align-items:center;font-size:12px;white-space:nowrap;font-weight:600}
 #globePanel #orbWorldCentre{flex:1;min-width:0;margin:0;font-size:13px;padding:6px;text-overflow:ellipsis}
