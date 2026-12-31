@@ -297,7 +297,7 @@ SOFTWARE.
 <p><b>India</b> · <a href="https://github.com/yashveeeeeeer/india-geodata">India Geodata</a> district and subdistrict map layers (785 source records, including two superseded Kashmir shapes). Siliguri uses Matigara, Naxalbari, Kharibari and Phansidewa clipped to Darjeeling. The remaining district forms Darjeeling Hills. Rajasthan’s 41 districts and the Madhya Pradesh districts of Mauganj, Maihar and Pandhurna use approximate subdistrict regroupings.</p>
 <p><b>Pakistan</b> · <a href="https://github.com/AhmadAmmar/shared-geodata/tree/main/data/pakistan/wfp_2022">WFP via Ahmad Ammar</a>, September 2022, 160 districts including 24 in the United Kashmir grouping. Later revisions use <a href="https://github.com/fatahjamro/pakistan-map-explorer">Pakistan Map Explorer</a> tehsil data (geoBoundaries and HDX). Wazirabad, Murree, Talagang, Taunsa, Kot Addu, Keamari, Usta Muhammad, Hub, the South Waziristan split and the former Lehri area are approximations. <b>Bangladesh</b> · <a href="https://github.com/alammahbub/bangladesh-geocode-complete">Bangladesh Geocode</a>, 64 districts.</p>
 <p><b>United Kashmir</b> groups Jammu and Kashmir, Ladakh, Gilgit-Baltistan, Azad Kashmir and the additional Aksai Chin, Shaksgam Valley and Siachen shapes from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. These three areas can be edited like districts.</p>
-<p><b>Linguistic</b> offers United India and Extended United India. Both use the same Bengal boundary. You can adjust any boundary using District assignments.</p>
+<p><b>Linguistic</b> offers United India and Extended United India. Both defaults share a Bengal boundary. The optional 1931 layouts apply Table XV mother-tongue returns to modern outlines. See Explore 1931 census data for sources.</p>
 <p><b>Editing local areas</b> · <a href="https://github.com/yashveeeeeeer/india-geodata/tree/main/data/administrative">India Geodata</a> subdistricts and development blocks, <a href="https://github.com/AhmadAmmar/shared-geodata/tree/main/data/pakistan/ocha_2018">OCHA Pakistan 2018</a> tehsils and Bangladesh upazilas from Bangladesh Atlas. These simplified layers use different administrative editions and may cross the proposed borders. Subdivisions splits one district at a time. Approximate internal borders use local outlines sampled at about 150 m and clipped to the district. Small gaps are filled from nearby areas. Units with insufficient coverage cannot be split. Use Undo to reverse a split. Projects include the edited geometry.</p>
 <p>Adapted from Bangladesh Bureau of Statistics / <a href="https://data.humdata.org/dataset/cod-ab-bgd">OCHA COD-AB Bangladesh v03</a> via <a href="https://github.com/rahmanziaur/bd/blob/main/data/geo/upazilas.geojson">Bangladesh Atlas</a> (<a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>). Upazilas were combined, simplified and aligned to the district outlines.</p>
 <p><b>Standard · United Bengal</b> follows the main studio map. It includes all of Bangladesh and Tripura, the Darjeeling hills, Kalimpong, Kokrajhar, Chirang, northern Bongaigaon, Maungdaw and Buthidaung. Boitamari and Srijangram stay in Assam. Islampur stays in Bihar. Turn off United Bengal for modern administrative regions.</p>
@@ -403,7 +403,7 @@ SOFTWARE.
 <input id="payExisting" type="text" autocomplete="off" placeholder="BMS-…" aria-label="Approved access ID" maxlength="60">
 <button id="payRedeem">Restore access</button></details>
 <small id="payTerms"></small></dialog>
-<script src="survey50.js?v=1928a"></script>
+<script src="survey50.js?v=1928a"></script><script src="linguistic-1931.js?v=1"></script>
 <style>
 #calc47{font-size:13px;border:1px solid #c9ded7;border-radius:12px;padding:10px 11px;margin:0 0 12px;background:#f9fcfa;color:#1d443c}
 #calc47 .calSwitch{display:grid;grid-template-columns:1.16fr 1fr .86fr;gap:3px;margin:7px 0 0;padding:3px;background:#e0ede8;border-radius:9px}
@@ -1297,7 +1297,8 @@ function syncNeighbours(){
  $('map').setAttribute('aria-label','Interactive '+regionName()+' map');
  $('bengalSwitch').hidden=!!ling;
  $('surveyPanel').hidden=!m.survey||!!solo;$('surveyAdmin').textContent=exploreLevel==='D'?'Show language states':'Show administrative units';
- if(!m.survey||solo)return;
+ if(has31)Census31.sync();
+ if(!m.survey||solo||m.census1931)return;
  $('surveyTip').textContent=(m.referenceLayout==='extended'?'Rohang is separate. ':'')+'Bengal keeps the same border in both layouts.';
 }
 function wireNeighbours(){
@@ -1332,7 +1333,7 @@ function standardBengal(split){
  }
  return b
 }
-function getBase(key){if(Calcutta47.modeOf(key))return Calcutta47.make(getBase(Calcutta47.root(key)),Calcutta47.modeOf(key));if(key==='10'||key==='11')return standardBengal(key[1]==='1');if(key.endsWith("HF"))return surveyMap(key[0]==="1");let b=fresh(key[0]==='1',key[1]==='1'||key.endsWith('F'));if(key.endsWith('XF')||key.endsWith('RF'))return referenceMap(b,key.endsWith('XF'));
+function getBase(key){if(Calcutta47.modeOf(key))return Calcutta47.make(getBase(Calcutta47.root(key)),Calcutta47.modeOf(key));if(key==='10'||key==='11')return standardBengal(key[1]==='1');if(key.endsWith('TF'))return Census31.apply(surveyMap(key[0]==='1'));if(key.endsWith("HF"))return surveyMap(key[0]==="1");let b=fresh(key[0]==='1',key[1]==='1'||key.endsWith('F'));if(key.endsWith('XF')||key.endsWith('RF'))return referenceMap(b,key.endsWith('XF'));
  if(key.endsWith('JF'))return fifty(b,true);
  return key.endsWith('F')?fifty(b):key.endsWith('L')?linguistic(b):b}
 
@@ -1458,7 +1459,7 @@ const map=$('map'), format=1, canvas=$('canvas'), vb={x:4310,y:3860,w:8600,h:778
 let cx=vb.x,cy=vb.y,z=1,unit=1,mode='S',chosen=[],G,boards={},key='00',m,timer;
 function note(s){$('msg').textContent=s;$('msg').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('msg').hidden=true,3600)}
 const route=new URLSearchParams(location.search),requestedArea=keyFor(route.get('province')||''),initial=route.get('preset')||(requestedArea==='bengal'?'linguistic':(route.get('province')||route.get('edit'))?'standard':'linguistic');
-let ling=['50','51','52','linguistic'].includes(initial)?'F':false;
+let ling=['50','51','52','linguistic','1931'].includes(initial)?'F':false;
 const ubChoice={standard:!['west bengal','westbengal','bangladesh'].includes(requestedArea),F:false};
 const openExtended=route.get('layout')==='extended'||route.get('countries')?.toLowerCase()==='all';
  if(ling&&typeof surveyData==='undefined')ling=false;
@@ -1527,7 +1528,7 @@ function use(era=''){exploreLevel="P";if(solo){if(m===boards[key]?.m)m.pin.D=(sc
  for(let [id,flag] of [['standard',!ling],['fifty',ling==='F']]){
  $(id).classList.toggle('on',flag);$(id).setAttribute('aria-pressed',flag)
  }
- key=ling==='F'?(legacyKey||($('scenario').value==='EH'?'10HF':'00HF')):Number($('ub').checked)+''+Number($('split').checked)+(ling?'L':'');$('jhRow').hidden=ling!=='F';
+ key=ling==='F'?(legacyKey||({EH:'10HF',E31:'10TF',31:'00TF'}[$('scenario').value]||'00HF')):Number($('ub').checked)+''+Number($('split').checked)+(ling?'L':'');$('jhRow').hidden=ling!=='F';
  $('legacyNotes').hidden=ling==='F';$('planNotes').hidden=ling!=='F';$('directoryLegend').hidden=ling!=='F';$('bengalSwitch').hidden=!!ling;
  if((ling==='F'||!ling&&key[0]==='1')&&!boards[key]){
  let alternate=key[0]+(key[1]==='1'?'0':'1')+key.slice(2);
@@ -1561,6 +1562,7 @@ function layer(){syncNeighbours();
  let tint=solo?colors.fills[k]:mapSettings().theme==='color'?v.c:null;if(!dist&&!border&&!tint)return '';
  return '<path data-id="'+k+'" d="'+g.path+'" fill="'+(tint||'none')+'" stroke="'+(border?'#264953':'none')+'" stroke-opacity=".89" stroke-width="1.02" vector-effect="non-scaling-stroke"/>'}).join('');
  $('outlines').innerHTML='<path d="'+(solo?[G.S[solo]]:Object.keys(shownStates()).map(i=>G.S[i])).map(g=>g.path).join('')+'" stroke="#234552" stroke-width="1.8" vector-effect="non-scaling-stroke"/>';
+ if(m.census1931)Census31.draw();
  $('lineKey').hidden=!lines
 }
 function render(reuseGeometry=false){
@@ -2342,9 +2344,11 @@ for(const id of ['social','caption','compareA','compareB'])$(id).onchange=()=>{c
 $('artView').onclick=()=>{if(!socialOn()){$('social').value='square';$('social').onchange()}previewPoster()};
 const query=new URLSearchParams(location.search);
 let legacyKey='';
-$('scenario').value=openExtended?'EH':'HF';
+const has31=typeof Census31!=='undefined';
+if(has31)Census31.init();
+$('scenario').value=has31&&(initial==='1931'||query.get('census')==='1931')?(openExtended?'E31':'31'):openExtended?'EH':'HF';
 wireNeighbours();wirePress();
-$('scenario').onchange=()=>{legacyKey='';$('ub').checked=$('scenario').value==='EH';mode='S';$('names').checked=true;$('lines').checked=false;z=1;use();view()};
+$('scenario').onchange=()=>{legacyKey='';$('ub').checked=$('scenario').value.startsWith('E');mode='S';$('names').checked=true;$('lines').checked=false;z=1;use();view()};
 function isAndaman(g){const i=m.A[781];return !!i&&g===G.S[m.D[i].p]&&g.x0>6400&&g.y0>=5300&&g.x1-g.x0<780}
 function islandRows(g,name,detail){return [...(isAndaman(g)&&/^Andaman & Nicobar Islands$/.test(name)?['Andaman &','Nicobar Islands']:[name]),...(detail?[String(detail)]:[])]}
 function islandY(g){return g.y0+(g.y1-g.y0)*(isAndaman(g)?.61:.49)}
@@ -2836,7 +2840,7 @@ function groupCount(){
 function listGroups(){
  let p=+$('gParent').value,q=keyFor($('gSearch').value);
  visibleRows=groupRows.filter(r=>(!p||r.p===p)&&r.q.includes(q));
- $('gList').innerHTML=visibleRows.map(r=>'<tr><td><label><input type="checkbox" value="'+r.k+'" '+(picked.has(r.k)?'checked':'')+'>'+esc(r.n)+'</label></td><td>'+esc(r.from)+'</td><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+m.S[r.p].c+'"></span> '+esc(r.to)+'</td></tr>').join('')||'<tr><td colspan="3">No matching districts.</td></tr>';
+ $('gList').innerHTML=visibleRows.map(r=>'<tr><td><label><input type="checkbox" value="'+r.k+'" '+(picked.has(r.k)?'checked':'')+'>'+esc(r.n)+(m.census1931?Census31.badge(r.k):'')+'</label></td><td>'+esc(r.from)+'</td><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+m.S[r.p].c+'"></span> '+esc(r.to)+'</td></tr>').join('')||'<tr><td colspan="3">No matching districts.</td></tr>';
  $('gScroll').scrollTop=0;groupCount()
 }
 $('gList').onchange=e=>{let k=+e.target.value;if(!m.D[k])return;if(e.target.checked)picked.add(k);else picked.delete(k);groupCount()};
@@ -2930,8 +2934,9 @@ function valid(a,k){
  if(a.sameBengal!==undefined&&(a.sameBengal!==true||!/^1[01]$/.test(k)||a.rev!==2))return false;
  if(a.rev!==undefined&&(a.rev!==2||!k.endsWith('F')&&!a.sameBengal))return false;
  if(a.survey&&(Object.values(a.S).some(v=>v.ext!==undefined&&(typeof v.ext!=='string'||!Object.hasOwn(neighbours,v.ext)))||Object.values(a.D).some(v=>v.country!==undefined&&(typeof v.country!=='string'||!Object.hasOwn(neighbours,v.country)))))return false;
- if(!!a.survey!==k.endsWith("HF")||a.survey&&(!a.countries||typeof a.countries!=="object"||Object.entries(a.countries).some(([t,v])=>!Object.hasOwn(neighbours,t)||typeof v!=="boolean")))return false;
- if(!!a.extended!==(k.endsWith("XF")||k.endsWith("HF"))||a.extended&&(!a.belts||a.rev!==2))return false;
+ if(!!a.census1931!==k.endsWith('TF')||a.census1931&&(!has31||a.census1931!==true||!a.referenceLayout))return false;
+ if(!!a.survey!==/[HT]F$/.test(k)||a.survey&&(!a.countries||typeof a.countries!=="object"||Object.entries(a.countries).some(([t,v])=>!Object.hasOwn(neighbours,t)||typeof v!=="boolean")))return false;
+ if(!!a.extended!==(/[XHT]F$/.test(k))||a.extended&&(!a.belts||a.rev!==2))return false;
  const baseSize=a.survey?surveyData.size:a.extended?extraStart+southAsia.units.length:a.rev===2?extraStart:list.length+(a.indexBengal?2:0);if(!validateCuts(a,baseSize))return false;const size=a.cuts?.length?a.A.length:baseSize;
  const id=x=>Number.isInteger(x)&&x>0&&x<size;
  let cfg=opts(a),isHex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
@@ -2994,11 +2999,11 @@ $('file').onchange=async e=>{
  try{
  if(f.size>75000000)throw Error();
  let t=JSON.parse(await f.text()),next={};
- if(t.format!==format||!['S','D'].includes(t.mode)||typeof t.key!=='string'||!/^[01]{2}(?:[JXRH]F|[LF])?[CW]?$/.test(t.key))throw Error();
- for(let [k,b] of Object.entries(t.boards)){if(!/^[01]{2}(?:[JXRH]F|[LF])?[CW]?$/.test(k)||!valid(b,k)||!Calcutta47.consistent(k,b))throw Error();if(b.cuts?.length){let units=build(b,'D');if(Object.keys(units).length!==Object.keys(b.D).length)throw Error();build(b,'S')}next[k]={m:b,past:[],next:[]}}
+ if(t.format!==format||!['S','D'].includes(t.mode)||typeof t.key!=='string'||!/^[01]{2}(?:[JXRHT]F|[LF])?[CW]?$/.test(t.key))throw Error();
+ for(let [k,b] of Object.entries(t.boards)){if(!/^[01]{2}(?:[JXRHT]F|[LF])?[CW]?$/.test(k)||!valid(b,k)||!Calcutta47.consistent(k,b))throw Error();if(b.cuts?.length){let units=build(b,'D');if(Object.keys(units).length!==Object.keys(b.D).length)throw Error();build(b,'S')}next[k]={m:b,past:[],next:[]}}
  if(!next[t.key])throw Error();
  if(Object.values(boards).some(b=>b.past.length)&&!confirm('Open this project and replace the current edits?'))return;
- for(const [boardId,b] of Object.entries(next))if(boardId.endsWith('JF')&&b.m.S[29]?.n==='Jharkhand'&&b.m.S[29].lang==='Multilingual')Object.assign(b.m.S[29],{n:'Adivasistan',lang:'Kherwari',lc:'#7575c7'});boards=next;const bk=Calcutta47.root(t.key),era=Calcutta47.modeOf(t.key);legacyKey=bk.endsWith('F')&&!next[t.key].m.referenceLayout?bk:'';$('scenario').value=next[t.key].m.referenceLayout==='extended'?'EH':'HF';ling=bk.endsWith('F')?'F':bk.endsWith('L');mode=t.mode;$('names').checked=t.names!==false;$('ub').checked=t.key[0]==='1';$('split').checked=t.key[1]==='1';$('lines').checked=!!t.lines;use(era);z=1;view();if(Number.isInteger(t.solo)&&m.S[t.solo]){const names=$('names').checked,lines=$('lines').checked;mode='S';$('lines').checked=false;switchScope(t.solo);$('names').checked=names;$('lines').checked=lines;layer();labels()}if(era)Calcutta47.zoomTo();note('Project opened')
+ for(const [boardId,b] of Object.entries(next))if(boardId.endsWith('JF')&&b.m.S[29]?.n==='Jharkhand'&&b.m.S[29].lang==='Multilingual')Object.assign(b.m.S[29],{n:'Adivasistan',lang:'Kherwari',lc:'#7575c7'});boards=next;const bk=Calcutta47.root(t.key),era=Calcutta47.modeOf(t.key);legacyKey=bk.endsWith('F')&&!next[t.key].m.referenceLayout?bk:'';$('scenario').value=next[t.key].m.census1931?(bk[0]==='1'?'E31':'31'):next[t.key].m.referenceLayout==='extended'?'EH':'HF';ling=bk.endsWith('F')?'F':bk.endsWith('L');mode=t.mode;$('names').checked=t.names!==false;$('ub').checked=t.key[0]==='1';$('split').checked=t.key[1]==='1';$('lines').checked=!!t.lines;use(era);z=1;view();if(Number.isInteger(t.solo)&&m.S[t.solo]){const names=$('names').checked,lines=$('lines').checked;mode='S';$('lines').checked=false;switchScope(t.solo);$('names').checked=names;$('lines').checked=lines;layer();labels()}if(era)Calcutta47.zoomTo();note('Project opened')
  }catch{note('Choose a valid United India district project JSON file.')}
 };
 async function imageFile(png,poster=exploreLevel==='P'&&posterActive(),preview=false,crop=false){
@@ -3417,4 +3422,4 @@ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==$('archiveFrame').contentWindow||!['ims:calCity','ims:calWards'].includes(e.data))return;historyPanel.close();Calcutta47.change(e.data==='ims:calCity'?'C':'W')});
 if(query.get('history')==='1947'&&!calStart)$('history47').click();
 </script>
-<script src="globe-map.js?v=5"></script></body></html>
+<script src="globe-map.js?v=6"></script></body></html>
