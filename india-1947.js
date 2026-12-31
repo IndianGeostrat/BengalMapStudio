@@ -12,24 +12,27 @@ function reconstruct47({areas,lines},extra=false){
     }
     return [a,b,points];
   });
-  // The local supplement adds no district lines. Punjab already has the tehsil polygons.
+  // Reassemble both views of each subdivision from the very same edges.
   return (extra?[2,3]:[1,2,3]).map(level=>{
     const info=[null],ids=new Map(),owners=areas.map((row,i)=>{
-      if(!i||!row[level]||extra&&level===2&&row[0]==='Punjab')return 0;
+      if(!i||!row[level])return 0;
       const [province,district,sub,thana,number,matchName]=row;
       const key=[province,district,row[level]].join('|');
       if(!ids.has(key))ids.set(key,info.push({name:row[level],province,district,matchNames:[],sub:level>1?sub:'',number:level===3?number:'',level})-1);
       const id=ids.get(key);
-      if(extra&&matchName)info[id].matchNames.push(matchName);
+      if(level===3&&row[6])info[id].estimatedParent=true;
+      if(extra&&matchName&&!info[id].matchNames.includes(matchName))info[id].matchNames.push(matchName);
       return id;
     });
     const geo=build({A:owners},'D',edges);
+    const inferred=extra&&level===2?build({A:owners.map((id,i)=>id&&areas[i][6]?id:0)},'D',edges):{};
+    const partial=extra&&level===2?build({A:owners.map((id,i)=>id&&!areas[i][6]?id:0)},'D',edges):{};
     const near=info.map(()=>new Set);
     for(const [a,b] of edges){
       const l=owners[a],r=owners[b];
       if(l&&r&&l!==r){near[l].add(r);near[r].add(l)}
     }
-    const result=info.slice(1).map((f,i)=>({...f,id:i+1,g:geo[i+1]}));
+    const result=info.slice(1).map((f,i)=>({...f,id:i+1,g:geo[i+1],inferred:inferred[i+1],matched:partial[i+1]}));
     for(const f of [...result].sort((a,b)=>near[b.id].size-near[a.id].size)){
       const taken=new Set([...near[f.id]].map(i=>result[i-1].color));
       f.color=0;while(taken.has(f.color))f.color++;
@@ -83,6 +86,11 @@ document.body.insertAdjacentHTML('beforeend',`<style>
 #india47 #a47focus button{padding:5px 9px;font-size:12px;margin:7px 4px 0 0}
 #india47 #a47focus input{padding:1px;vertical-align:middle;width:33px;height:27px}
 #india47 #a47focus .a47x{float:right;margin:0 0 0 10px}
+#india47 #a47estimate{display:flex;align-items:center;gap:6px;font-size:12px;color:#184f48}
+#india47 #a47estimate[hidden]{display:none}
+#india47 .a47sample{display:inline-block;height:12px;width:19px;vertical-align:-2px;border:1px solid #637f78;border-radius:2px;background:repeating-linear-gradient(-45deg,#e3eee8 0 4px,#90aaa0 4px 5.5px)}
+#india47 .a47legend b{color:#184f48}
+#india47 #a47map path[data-f]{stroke-linecap:round}
 @media(max-width:760px){
 #india47 .a47top{padding:8px 10px;gap:6px}
 #india47 .a47top strong{font-size:17px}#india47 .a47top small{font-size:10px}
@@ -92,7 +100,7 @@ document.body.insertAdjacentHTML('beforeend',`<style>
 #india47 .a47controls{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));padding:9px 12px}
 #india47 .a47controls>*{grid-column:1/-1}
 #india47 #a47region,#india47 #a47find{grid-column:auto;padding:6px 7px;font-size:13px;grid-row:2}
-#india47 #a47status{min-height:0;font-size:11px}
+#india47 #a47estimate{padding:0;font-size:11px}#india47 #a47status{min-height:0;font-size:11px}
 #india47 .a47list{min-height:54px}
 #india47 .a47sources{padding:7px 12px}
 #india47 .a47legend{font-size:10px;left:6px;bottom:6px;padding:5px 7px;max-width:calc(100% - 148px)}
@@ -110,6 +118,7 @@ document.body.insertAdjacentHTML('beforeend',`<style>
 <div class="a47tabs" role="group" aria-label="1947 boundary level"><button data-level="1">Districts</button><button data-level="2">Subdivisions</button><button data-level="3">Thanas</button></div>
 <select id="a47region" aria-label="Map region"><option value="">United India</option><option>Bengal</option><option>Punjab</option><option>Sylhet</option></select>
 <div class="a47line"><label><input type="checkbox" checked id="a47labels">Names</label><label><input type="checkbox" checked id="a47fill">Colour</label><button id="a47undo" style="font-size:12px;padding:4px 9px" disabled>Undo</button></div>
+<label id="a47estimate" hidden><input type="checkbox" id="a47infer" checked><span class="a47sample"></span> Inferred areas</label>
 <div id="a47status" role="status">Preparing the historical boundaries…</div>
 <input id="a47find" type="search" placeholder="Find a district or state" aria-label="Find a historical area">
 </div>
@@ -117,8 +126,27 @@ document.body.insertAdjacentHTML('beforeend',`<style>
 <details class="a47sources"><summary>Sources and coverage</summary>
 <p>These are approximate outlines for the eve of Partition. Later districts and local areas are joined using historical names and administrative references. Some small states are grouped. Frontiers and enclaves are simplified. Foreign possessions are shown for context.</p>
 <p>Colour shows a mapped area at the selected level. Grey marks areas with no match or outside the selected region. Counts beside region names show available areas. A dash means no coverage.</p>
-<p>For local additions, a matching historical name is required within the district or state. Later boundaries approximate the named area and can cover only part of it. Some names use different spellings. A matching police station and taluk can share a later outline. Police and revenue areas were checked separately.</p>
+<p>Police and revenue units can share a name and have different extents. The atlas keeps these two levels separate.</p>
 <p>Records span years before and after 1947. They identify names and groupings. Surveyed limits for the eve of Partition remain uncertain. The subdivisions layer also includes tehsils, taluks and other local equivalents.</p>
+<p><b>How to read the subdivisions</b></p>
+<p>Solid colour shows approximate matches to historical names or listed administrative units. Hatching marks inferred parts of named subdivisions. Turn off “Inferred areas” to see the matches alone. On the thana map a dashed outline identifies a subdivision that includes estimates. Estimates never create new police areas.</p>
+<p>Each reconstruction stays inside its mapped district or state. Where local units split, we group their later outlines using period lists and successor districts. For remaining gaps, we follow adjoining local boundaries towards a matched area in the same district, favouring connections inside a later district. Detached fragments use the closest available match in the same historical district.</p>
+<p>If the atlas has no usable match or only one isolated name in a divided district, the remaining area stays grey. Some subdivisions have no usable outline. A mapped district can also include grouped princely states. Inferred lines may differ substantially from 1947.</p>
+<p>Patna City is inferred from the eastern part of the later Patna Rural unit, using its 1941 area of 42 square miles. The western Bankipore and New Capital side is assigned to Sadar. The census lists two subdivisions in the Chittagong Hill Tracts, Sadar and Ramgarh.</p>
+<p><b>Subdivision and taluk records</b><br>
+<a href="https://censusindia.gov.in/nada/index.php/catalog/28411/download/31593/49044_1941_TAB.pdf#page=105" target="_blank" rel="noopener">Bengal, 1941 ↗</a> ·
+<a href="https://censusindia.gov.in/nada/index.php/catalog/28172/download/31354/44330_1951_COO.pdf#page=8" target="_blank" rel="noopener">Cooch Behar, 1951 ↗</a> ·
+<a href="https://censusindia.gov.in/nada/index.php/catalog/32416/download/35597/20761_1941_TAB.pdf#page=98" target="_blank" rel="noopener">Bihar, 1941 ↗</a> ·
+<a href="https://censusindia.gov.in/nada/index.php/catalog/32515/download/35696/22421_1941_UNI.pdf#page=85" target="_blank" rel="noopener">United Provinces, 1941 ↗</a> ·
+<a href="https://cjp.org.in/wp-content/uploads/2020/08/ADMINISTRATIVE-REPORT-1951-CENSUS.pdf#page=44" target="_blank" rel="noopener">Assam, 1951 ↗</a> ·
+<a href="https://censusindia.gov.in/nada/index.php/catalog/30470/download/33651/24040_1961_GPET.pdf#page=68" target="_blank" rel="noopener">Tripura changes ↗</a> ·
+<a href="https://censusindia.gov.in/nada/index.php/catalog/31354/download/34535/49290_1941_REP.pdf#page=36" target="_blank" rel="noopener">Mysore, 1941 ↗</a> ·
+<a href="https://censusindia.gov.in/nada/index.php/catalog/32640" target="_blank" rel="noopener">Cochin, 1941 ↗</a> ·
+<a href="https://odisharevenuelaws.com/wp-content/uploads/2026/11/census-of-india-1931-vol-xiv-madras-part-i-report.pdf#page=61" target="_blank" rel="noopener">Madras taluk index ↗</a> ·
+<a href="https://censusindia.gov.in/nada/index.php/catalog/32604" target="_blank" rel="noopener">Tanjore, 1941 ↗</a> ·
+<a href="https://censusindia.gov.in/nada/index.php/catalog/28148/download/31330/22985_1961_CEN.pdf#page=24" target="_blank" rel="noopener">Kashmir changes ↗</a> ·
+<a href="https://censusindia.gov.in/nada/index.php/catalog/29545/download/32726/22685_1961_PAN.pdf#page=60" target="_blank" rel="noopener">Panna ↗</a> ·
+<a href="https://censusindia.gov.in/nada/index.php/catalog/29245/download/32426/46455_1961_GWA.pdf#page=49" target="_blank" rel="noopener">Gwalior ↗</a></p>
 <p><b>Provincial records</b><br>
 <a href="https://dspace.gipe.ac.in/xmlui/bitstream/handle/10973/39651/GIPE-020554.pdf?isAllowed=y&amp;sequence=3#page=160" target="_blank" rel="noopener">Constituency schedules and police-station lists ↗</a> ·
 <a href="https://censusindia.gov.in/nada/index.php/catalog/32416" target="_blank" rel="noopener">Bihar ↗</a> ·
@@ -141,7 +169,7 @@ document.body.insertAdjacentHTML('beforeend',`<style>
 <p>Geography from the Indian Map Studio district and local meshes. Historical correspondence adapted from <a href="https://github.com/kmlawson/playground-india-language/blob/96ae2ccc6f54f929bd8913c63edd52966510a26a/docs/regional.md" target="_blank" rel="noopener">district crosswalks ↗</a>. This map is for historical comparison.</p>
 </details></div>
 <div class="a47stage">
-<svg xmlns="http://www.w3.org/2000/svg" id="a47map" role="img" aria-label="United India before Partition, reconstructed boundaries" fill-rule="evenodd" preserveAspectRatio="xMidYMid meet"><title>United India before Partition · 1947</title><desc>Approximate reconstruction from later administrative outlines. Coverage varies. Indian Map Studio.</desc><g id="a47areas"></g><g id="a47names" pointer-events="none"></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" id="a47map" role="img" aria-label="United India before Partition, reconstructed boundaries" fill-rule="evenodd" preserveAspectRatio="xMidYMid meet"><title>United India before Partition · 1947</title><desc>Approximate reconstruction from later administrative outlines. Coverage varies. Indian Map Studio.</desc><defs><pattern id="a47pattern" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 2L2 -2M0 8L8 0M6 10L10 6" stroke="#254841" stroke-opacity=".39" stroke-width="1.25" fill="none"/></pattern></defs><g id="a47areas"></g><g id="a47names" pointer-events="none"></g></svg>
 <div id="a47focus" hidden></div>
 <div class="a47legend" id="a47legend">Preparing map…</div>
 <div class="a47zoom"><button id="a47minus" aria-label="Zoom out">−</button><button id="a47plus" aria-label="Zoom in">+</button><button id="a47fit">Fit</button></div>
@@ -156,7 +184,7 @@ const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 // Keep districts with identical names in different provinces separate.
 const districtKey=f=>f.province+'|'+f.district;
 const matches=(f,r)=>!r||districtKey(f)===r||f.province===r;
-const visible=()=>layers[level-1].filter(f=>matches(f,region.value));
+const visible=()=>layers[level-1].filter(f=>active(f)&&matches(f,region.value));
 const keyedSelect=(name,value)=>'<option value="'+esc(value)+'">'+esc(name)+'</option>';
 function regions(request){
  const groups=new Map(),units=layers[0].slice().sort((a,b)=>a.name.localeCompare(b.name));
@@ -177,12 +205,13 @@ function regions(request){
  }
  region.innerHTML=html;
  const search=norm(request),equal=s=>norm(s)===search;
- const match=provinces.find(equal)||units.find(f=>equal(districtKey(f))||equal(f.name)||equal(f.name.replace(/ State$/,'')));
+ const match=provinces.find(equal)||units.find(f=>equal(districtKey(f)))||units.find(f=>equal(f.name)||equal(f.name.replace(/ State$/,'')));
  region.value=typeof match==='string'?match:match?districtKey(match):'';
 }
 function counts(){
  const counts=new Map();
  for(const f of layers[level-1]){
+   if(!active(f))continue;
    for(const k of ['',f.province,districtKey(f)])counts.set(k,(counts.get(k)||0)+1);
  }
  for(const option of region.options){
@@ -192,17 +221,38 @@ function counts(){
    option.textContent=option.dataset.title+(level===1?'':n?' · '+n:' · —');
  }
 }
-const coverage=f=>f.extra?'Approximate · historical name match':'Approximate reconstruction';
-const greyKey=()=>region.value?'Grey = unmatched or outside selection':'Grey = no match';
-const caption=f=>[f.level===3&&f.sub,f.level>1&&f.district,f.province].filter(Boolean).join(' · ');
+const estimate=$('a47infer');
+estimate.checked=query.get('inferred')!=='0';
+const active=f=>!f.inferred||estimate.checked||!!f.matched;
+function switchCoverage(){
+ for(const f of layers[1])if(f.inferred){
+   f.g=estimate.checked?f.extent:f.matched;
+   f.pos=estimate.checked?f.center:f.anchor;
+ }
+}
+function hatch(){
+ const p=$('a47pattern');
+ if(p)p.setAttribute('patternTransform','scale('+unit()+')');
+}
+estimate.onchange=()=>{
+ if(!layers)return;
+ const prior=selected,q=field.value;
+ switchCoverage();draw();
+ field.value=q;list();
+ if(prior&&active(prior))choose(prior)
+};
+const showHatch=()=>level===2&&estimate.checked&&visible().some(f=>f.inferred);
+const greyKey=()=>level===2&&!estimate.checked?'Grey = outside matched areas':region.value?'Grey = unmatched or outside selection':'Grey = no match';
+const coverage=f=>f.inferred&&estimate.checked?(f.matched?'Approximate · hatched parts inferred':'Inferred extent'):f.extra?'Approximate · historical name match':'Approximate reconstruction';
+const caption=f=>[f.level===3&&f.sub&&(f.estimatedParent?(estimate.checked?f.sub+' (inferred)':''):f.sub),f.level>1&&f.district,f.province].filter(Boolean).join(' · ');
 const places={calcutta:'kolkata',dacca:'dhaka',tippera:'comilla cumilla',jessore:'jashore',burdwan:'bardhaman',chittagong:'chattogram',bakarganj:'barisal barishal',mymensingh:'mymensing',lyallpur:'faisalabad',bombaycity:'mumbai',madras:'chennai',poona:'pune',jullundur:'jalandhar',ferozepore:'firozpur',benares:'varanasi',cawnpore:'kanpur',allahabad:'prayagraj',simla:'shimla',kasur:'patti',gurdaspur:'shakargarh',lahore:'patti',nadia:'kushtia chuadanga meherpur',jalpaiguri:'panchagarh',dinajpur:'balurghat',sylhet:'karimganj'};
 function list(){
  if(!layers)return;
  const q=norm(field.value),all=visible(),rows=all.filter(f=>!q||norm(f.name+' '+caption(f)+' '+f.matchNames.join(' ')+' '+(places[norm(f.name)]||'')).includes(q));
  rows.sort((a,b)=>Number(norm(b.name).startsWith(q))-Number(norm(a.name).startsWith(q))||a.name.localeCompare(b.name)||a.district.localeCompare(b.district));
- $('a47list').innerHTML=rows.map(f=>'<button data-item="'+f.id+'" aria-current="'+(selected===f)+'">'+esc(f.name)+'<small>'+esc(caption(f))+'</small></button>').join('')||'<p style="padding:14px">'+(all.length?'No matching areas.':'No matched outlines here. Select a region with a count or switch levels.')+'</p>';
+ $('a47list').innerHTML=rows.map(f=>'<button data-item="'+f.id+'" aria-current="'+(selected===f)+'">'+esc(f.name)+'<small>'+esc(caption(f))+(level===2&&estimate.checked&&f.inferred?(f.matched?' · Partly inferred':' · Inferred'):'')+'</small></button>').join('')||'<p style="padding:14px">'+(all.length?'No matching areas.':'No matched outlines here. Select a region with a count or switch levels.')+'</p>';
  $('a47list').scrollTop=0;
- $('a47status').innerHTML='<b>'+rows.length+' '+['','districts, states and groups','subdivisions, tehsils and taluks','thana areas'][level]+'</b> · '+(level===1?'Approximate boundaries. Select an area to colour it.':!all.length?'No matches at this level.':'Approximate outlines. Grey shows gaps.');
+ $('a47status').innerHTML='<b>'+rows.length+' '+['','districts, states and groups','subdivisions, tehsils and taluks','thana areas'][level]+'</b> · '+(level===1?'Approximate boundaries. Select an area to colour it.':!all.length?'No matches at this level.':level===2&&!estimate.checked?'Matched areas only.':level===2&&rows.some(f=>f.inferred)?rows.filter(f=>f.inferred).length+' include estimates.':'Approximate outlines. Grey shows gaps.');
 }
 const unit=()=>frame[2]/Math.max(1,map.clientWidth);
 function labels(){
@@ -211,8 +261,8 @@ function labels(){
  if(!$('a47labels').checked){target.replaceChildren();return}
  const [x,y,w]=frame,u=unit(),h=map.clientHeight*u,used=[],out=[];
  for(const f of (level===1?layers[0].slice():visible()).sort((a,b)=>b.pos[2]-a.pos[2])){
-   const [a,b,d]=f.pos,px=d/u,sz=Math.min(16,Math.max(10,px*.52)),width=f.name.length*sz*.55;
-   if(a<x-w/2||a>x+w/2||b<y-h/2||b>y+h/2||px<6||width>px*3.1)continue;
+   const [a,b,d]=f.pos,px=d/u,sz=Math.min(16,Math.max(10,Math.min(px*.52,px*5.6/f.name.length))),width=f.name.length*sz*.55;
+   if(a<x-w/2||a>x+w/2||b<y-h/2||b>y+h/2||px<6||width>px*3.2)continue;
    const left=(a-x)/u-width/2,top=(b-y)/u-sz*.65;
    if(used.some(([l,t,r,k])=>l<left+width+4&&r>left-4&&t<top+sz*1.35&&k>top))continue;
    used.push([left,top,left+width,top+sz*1.35]);
@@ -222,6 +272,7 @@ function labels(){
 }
 let repaint;
 function move(){
+ hatch();
  const [x,y,w]=frame,h=map.clientHeight*unit();
  map.setAttribute('viewBox',[x-w/2,y-h/2,w,h].join(' '));
  cancelAnimationFrame(repaint);repaint=requestAnimationFrame(labels);
@@ -251,11 +302,27 @@ function draw(){
  field.placeholder=['','Find a district or state','Find a subdivision or tehsil','Find a thana'][level];
  buttons.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.level===level)));
  let html='';
+ $('a47estimate').hidden=level===1;
  if(level>1)html+='<g fill="#d9e0dd" stroke="none">'+layers[0].map(f=>stroke(f)+'/>').join('')+'</g>';
- html+='<g stroke="#375853" stroke-width="'+(level===1?1:level===2?.76:.55)+'">'+(level===1?layers[0]:visible()).map(f=>stroke(f)+' data-f="'+f.id+'" fill="'+paint(f)+'"><title>'+esc(f.name+' · '+caption(f)+' · '+coverage(f))+'</title></path>').join('')+'</g>';
- for(let j=level-2;j>=0;j--)html+='<g pointer-events="none" fill="none" stroke="'+(j?'#54716c':'#223f40')+'" stroke-width="'+(j?1:1.45)+'">'+(j?layers[j].filter(f=>matches(f,region.value)):layers[0]).map(f=>stroke(f)+'/>').join('')+'</g>';
+ const features=level===1?layers[0]:visible();
+ const clips=new Map();
+ if(level>1){
+   for(const f of layers[0])if(matches(f,region.value))clips.set(districtKey(f),f);
+   html+='<defs>'+[...clips.values()].map(d=>'<clipPath id="a47d'+d.id+'"><path clip-rule="evenodd" d="'+d.g.path+'"/></clipPath>').join('')+'</defs>';
+ }
+ const boundary=f=>stroke(f)+(f.level>1?' clip-path="url(#a47d'+clips.get(districtKey(f)).id+')"':'');
+ html+='<g stroke="#375853" stroke-width="'+(level===1?1:level===2?.89:.58)+'">'+features.map(f=>boundary(f)+' data-f="'+f.id+'" fill="'+paint(f)+'"><title>'+esc(f.name+' · '+caption(f)+' · '+coverage(f))+'</title></path>').join('')+'</g>';
+ if(showHatch()){
+   html+='<g fill="url(#a47pattern)" stroke="none" pointer-events="none">'+features.filter(f=>f.inferred).map(f=>stroke({g:f.inferred})+' clip-path="url(#a47d'+clips.get(districtKey(f)).id+')"/>').join('')+'</g>';
+ }
+ if(level===3){
+   const overlay=layers[1].filter(f=>active(f)&&matches(f,region.value));
+   html+='<g pointer-events="none" fill="none" stroke="#244c49" stroke-width="1.25">'+overlay.map(f=>boundary(f)+(estimate.checked&&f.inferred?' stroke-dasharray="5 2"':'')+'/>').join('')+'</g>';
+ }
+ if(level>1)html+='<g pointer-events="none" fill="none" stroke="#183938" stroke-width="1.6">'+layers[0].map(f=>stroke(f)+'/>').join('')+'</g>';
  $('a47areas').innerHTML=html;
- $('a47legend').innerHTML='<i></i> Districts &amp; states'+(level>1?' · '+(level===2?'Subdivisions / tehsils':'Subdivisions · Thanas')+'<br>Approximate · '+greyKey():'<br>Approximate boundaries · 1947');
+ const note=showHatch()?'<br><span class="a47sample"></span> Hatched areas are inferred':level===3&&estimate.checked&&layers[1].some(f=>f.inferred&&matches(f,region.value))?'<br>Dashed subdivisions include estimates':'';
+ $('a47legend').innerHTML='<i></i> Districts &amp; states'+(level>1?' · '+(level===2?'Subdivisions / tehsils':'Subdivisions · Thanas')+note+'<br>Approximate · '+greyKey():'<br>Approximate boundaries · 1947');
  list();move();
 }
 function choose(f,center=false){
@@ -265,7 +332,7 @@ function choose(f,center=false){
  highlight.setAttribute('stroke','#073f36');highlight.setAttribute('stroke-width','2.4');highlight.setAttribute('fill','none');highlight.setAttribute('pointer-events','none');
  $('a47areas').append(highlight);
  $('a47list').querySelector('[data-item="'+f.id+'"]')?.setAttribute('aria-current','true');
- const children=layers[level]?.some(v=>districtKey(v)===districtKey(f)&&(level===1||v.sub===f.name));
+ const children=layers[level]?.some(v=>active(v)&&districtKey(v)===districtKey(f)&&(level===1||v.sub===f.name&&(!v.estimatedParent||estimate.checked)));
  const nextLevel=children?level+1:level===1&&layers[2].some(v=>districtKey(v)===districtKey(f))?3:0;
  focus.hidden=false;
  focus.innerHTML='<button class="a47x" aria-label="Clear selection">×</button><strong>'+esc(f.name)+'</strong>'+esc(caption(f))+(f.number?' · Map 3, no. '+esc(f.number):'')+'<small style="display:block">'+coverage(f)+'</small><div><input type="color" aria-label="Area colour" value="'+paint(f)+'"> <button id="a47center">Zoom here</button>'+(nextLevel?'<button id="a47next">'+names[nextLevel]+' →</button>':'')+'</div>';
@@ -324,7 +391,9 @@ $('a47svg').onclick=()=>membership.deliver(()=>{
  const footer=document.createElementNS(svgns,'text');
  footer.setAttribute('x',frame[0]-frame[2]/2+12*unit());footer.setAttribute('y',frame[1]+h*unit()/2-13*unit());
  footer.setAttribute('font-family','Arial,sans-serif');footer.setAttribute('font-size',Math.min(12,w/(region.value&&level>1?41:34))*unit());footer.setAttribute('fill','#234741');footer.setAttribute('paint-order','stroke');footer.setAttribute('stroke','white');footer.setAttribute('stroke-width',3*unit());
- footer.textContent='1947 · '+names[level]+' · Approximate'+(level>1?' · '+greyKey():'');copy.append(footer);
+ const mark=showHatch()?' · Hatching = inferred':level===3&&estimate.checked&&layers[1].some(f=>f.inferred&&matches(f,region.value))?' · Dashed = partly inferred':'';
+ footer.textContent='1947 · '+names[level]+' · Approximate'+mark+(level>1?' · '+greyKey():'');
+ footer.setAttribute('font-size',Math.min(12,(w-22)/(footer.textContent.length*.53))*unit());copy.append(footer);
  const blob=new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='United-India-1947-'+names[level]+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 });
@@ -339,25 +408,36 @@ async function open(){
     if(!response.ok)throw Error('Boundary data unavailable');
     return response.json();
   };
-  const [data,local]=await Promise.all([readLayer('india-1947.json?v=1'),readLayer('india-1947-local.json?v=1')]);
-  const complete=reconstruct47(data);
-  const additions=reconstruct47(local,true);
+  const [data,...parts]=await Promise.all([
+    readLayer('india-1947.json?v=1'),
+    ...[1,2,3].map(i=>readLayer('india-1947-divisions-'+i+'.json?v=1'))
+  ]);
+  const replaced=new Set(parts.flatMap(p=>p.areas.slice(1).map(row=>row[0]+'|'+row[1])));
+  const complete=[[],[],[]];
   function mount(set,labels,index,extra){
     set.forEach((rows,i)=>{
       if(rows.length!==labels[i].length)throw Error('Boundary index mismatch');
       rows.forEach((f,j)=>{
-        f.pos=labels[i][j];f.extra=extra;
-        if(extra){f.id=complete[i+index].length+1;complete[i+index].push(f)}
+        if(!extra&&i&&replaced.has(districtKey(f)))return;
+        const dest=complete[i+index],points=labels[i][j];
+        f.pos=points.slice(0,3);f.extra=extra;f.id=dest.length+1;
+        if(f.inferred){
+          f.extent=f.g;f.center=f.pos;
+          f.anchor=points.length===6?points.slice(3):null;
+        }
+        dest.push(f);
       });
     });
   }
-  mount(complete,data.labels,0,false);mount(additions,local.labels,1,true);
+  mount(reconstruct47(data),data.labels,0,false);
+  for(const part of parts)mount(reconstruct47(part,true),part.labels,1,true);
   layers=complete;
+  switchCoverage();
   regions(query.get('region')||'');
   $('a47svg').disabled=false;
   selectRegion();
  }catch(error){
-  console.error(error);
+  layers=null;console.error(error);
   $('a47status').innerHTML='Boundary data could not load. <button id="a47retry">Retry</button>';
   $('a47legend').textContent='Map unavailable';$('a47retry').onclick=open;
  }finally{pending=false}
