@@ -23,7 +23,7 @@ function horizon(a,b) {
 }
 
 // Walk a closed geographic ring, replacing runs beyond the horizon
-// with limb arcs. The camera always faces the Indian subcontinent.
+// with limb arcs. This also works across the antimeridian.
 function ringPath(ring,project) {
   let first=0, a;
   while(first<ring.length) {
@@ -143,12 +143,7 @@ function neighbourRegions(){
     const id=i+1;
     const region=regions[id]={code,n:names[code]};
     if(code==='IRN'||code==='CN-XZ')continue;
-    const rings=outlines[id].path.split('M').slice(1).map(part=>{
-      const xy=part.slice(0,-1).split(/[ L]/).map(Number);
-      for(let j=0;j<xy.length;j+=2){xy[j]=lon(xy[j]);xy[j+1]=lat(xy[j+1])}
-      return new Float64Array(xy);
-    });
-    region.polys=[rings];
+    region.polys=toGlobePolygons(outlines[id]);
   }
   return regions;
 }
@@ -187,28 +182,122 @@ function areaLabel(model,selected) {
   return selected.length?selected.map(i=>model.regions[i].n).join(', '):model.label;
 }
 
-function drawing(atlas,model,selected,semi=[]) {
+
+// Coordinates and polygon ranges in the atlas refer to the same ordered
+// Natural Earth features. Studio outlines stay independent overlays.
+const aseanCodes=['BRN','KHM','IDN','LAO','MYS','MMR','PHL','SGP','THA','TLS','VNM'];
+function toGlobePolygons(g) {
+  return [g.path.split('M').slice(1).map(part=>{
+    const xy=part.slice(0,-1).split(/[ L]/).map(Number);
+    for(let j=0;j<xy.length;j+=2){xy[j]=lon(xy[j]);xy[j+1]=lat(xy[j+1])}
+    return new Float64Array(xy);
+  })];
+}
+function wholeOutline(board){
+  return build({...board,A:board.A.map(i=>i?1:0)},'D')[1];
+}
+
+function makeWorld(atlas,extraBoards) {
+  const regions={};
+  let next=0;
+  const add=region=>{regions[++next]=region};
+  const custom=(code,n,shape,group,aliases='')=>{
+    const center=[lon((shape.x0+shape.x1)/2),lat((shape.y0+shape.y1)/2)];
+    add({code,n,shape,group,aliases,center});
+  };
+  const standard=getBase('10');
+  const bengal=Object.keys(standard.S).find(id=>standard.S[id].n==='United Bengal');
+  custom('EUB','Extended United Bengal',build(standard,'S')[bengal],'Studio maps','United Bengal');
+  custom('UI','United India',wholeOutline(getBase('00HF')),'Studio maps');
+  custom('EUI','Extended United India',wholeOutline(getBase('10HF')),'Studio maps');
+  add({code:'CN-XZ',n:'Tibet',group:'Studio maps',center:[88.75,31.88],aliases:'Xizang Tibet Autonomous Region'});
+  for(const [code,n,x,y,aliases] of atlas.countries) {
+    add({code,n,center:[x,y],aliases,group:'Countries and territories',native:true});
+  }
+  for(const {prefix,label,names,shapes} of extraBoards) {
+    for(const [id,s] of Object.entries(names).sort((a,b)=>a[1].n.localeCompare(b[1].n,'en'))) {
+      if(shapes[id])custom(prefix+id,s.n,shapes[id],label);
+    }
+  }
+  const byCode=new Map(Object.keys(regions).map(id=>[regions[id].code,+id]));
+  return {regions,byCode,label:'World',isCountry:true,world:true,
+    asean:aseanCodes.map(c=>byCode.get(c)),centreId:0};
+}
+
+function worldIds(board,value) {
+  const ids=new Set();
+  for(const part of (value||'').split(',')) {
+    const name=keyFor(part);
+    if(!name)continue;
+    if(name==='asean'){for(const id of board.asean)ids.add(id);continue}
+    const code={['united bengal']:'EUB',burma:'MMR',uk:'GBR',usa:'USA',ceylon:'LKA'}[name]||name.toUpperCase();
+    const id=board.byCode.get(code)||+Object.keys(board.regions).find(i=>keyFor(board.regions[i].n)===name);
+    if(id)ids.add(id);
+  }
+  return [...ids];
+}
+
+function bengalASEAN(model,full,semi,light) {
+  return model.world&&full.length===1&&model.regions[full[0]].code==='EUB'&&
+    !semi.length&&light.length===model.asean.length&&model.asean.every(id=>light.includes(id));
+}
+
+// Use representative points for dispersed countries and a spherical mean
+// across the date line. Prefer the full highlights as the focal layer.
+function worldCenter(model,ids) {
+  const points=ids.map(id=>model.regions[id].center);
+  if(model.centreId)return model.regions[model.centreId].center;
+  if(!points.length)return [84,22];
+  if(points.length===1)return points[0];
+  let x=0,y=0,z=0;
+  for(const [lon,lat] of points){
+    const w=Math.cos(lat*RAD);
+    x+=w*Math.cos(lon*RAD);y+=w*Math.sin(lon*RAD);z+=Math.sin(lat*RAD);
+  }
+  if(Math.hypot(x,y,z)<1e-5)return points[0];
+  return [Math.atan2(y,x)/RAD,Math.atan2(z,Math.hypot(x,y))/RAD];
+}
+
+function globalView(atlas,model,selected,focus) {
+  const shapes={},center=worldCenter(model,focus);
+  for(const [id,r] of Object.entries(model.regions)){
+    if(!r.native&&!selected.includes(+id))continue;
+    if(r.shape&&!r.polys)r.polys=toGlobePolygons(r.shape);
+    shapes[id]=polygonsFor(atlas,r);
+  }
+  return {shapes,center};
+}
+function drawing(atlas,model,selected,semi=[],light=[]) {
   const {regions,isCountry}=model;
-  const full=selected.filter(i=>!semi.includes(i));
-  const {shapes,center}=isCountry?countryView(atlas,full.length?full:selected,regions):
-    {shapes:model.shapes,center:centre(model.shapes,selected[0])};
+  const full=selected.filter(i=>!semi.includes(i)&&!light.includes(i));
+  const focus=full.length?full:semi.length?semi:selected;
+  const {shapes,center}=model.world?globalView(atlas,model,selected,focus):
+    isCountry?countryView(atlas,focus,regions):{shapes:model.shapes,center:centre(model.shapes,selected[0])};
   const project=camera(...center);
-  // Keep the studio's own Himalayan frontier visible at both highlight levels.
-  const order=i=>regions[i].code==='CN-XZ'?-1:full.includes(+i)?2:semi.includes(+i)?1:0;
-  const areas=Object.keys(regions).sort((a,b)=>order(a)-order(b)).map(i=>{
+  const example=bengalASEAN(model,full,semi,light);
+  const title=example?'Extended United Bengal in ASEAN (hypothetical)':selected.length?areaLabel(model,selected)+' in '+model.label:model.label;
+  // Draw the studio's custom outlines over the underlying country shapes.
+  const order=i=>(model.world&&!regions[i].native?10:0)+
+    (regions[i].code==='CN-XZ'?-1:full.includes(+i)?3:semi.includes(+i)?2:light.includes(+i)?1:0);
+  const areas=Object.keys(shapes).sort((a,b)=>order(a)-order(b)).map(i=>{
     const path=isCountry?worldPath(shapes[i],project):provincePath(shapes[i],project);
-    return '<path data-globe="'+i+'" d="'+path+'"><title>'+esc(regions[i].n+(regions[i].code==='CN-XZ'?' (Tibet Autonomous Region)':''))+'</title></path>';
+    if(!path)return '';
+    const name=regions[i].n+(regions[i].code==='CN-XZ'?' (Tibet Autonomous Region)':'');
+    return '<path data-globe="'+i+'" d="'+path+'"><title>'+esc(name)+'</title></path>';
   }).join('');
+  const lakes='<path d="'+worldPath(atlas.lakes,project)+'" fill="#fdfdfd" pointer-events="none"/>';
   let locator='';
-  if(isCountry&&!model.neighbours) {
+  if(isCountry&&!model.neighbours&&!model.world) {
     const id=Object.keys(regions).find(i=>regions[i].code==='MDV');
     const [x,y]=project(...countryView(atlas,[+id]).center);
     locator='<circle id="imsOrbLocator" data-globe="'+id+'" cx="'+num(C+R*x)+'" cy="'+num(C+R*y)+'" fill="transparent"><title>Maldives</title></circle>';
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="4096" viewBox="0 0 2000 2000" role="img">'+
-    '<title>'+esc(selected.length?areaLabel(model,selected)+' in '+model.label:model.label)+'</title>'+
+    '<title>'+esc(title)+'</title>'+
     '<desc>Orthographic projection. '+(isCountry&&!model.neighbours?'Country outlines from Natural Earth.':'Scenario boundaries from Indian Map Studio. World map from Natural Earth.')+
     (model.neighbours?' Tibet follows the Tibet Autonomous Region outline.':'')+
+    (model.world?' Studio regions are hypothetical overlays.':'')+
+    (light.length?' Light highlights include '+esc(areaLabel(model,light))+'.':'')+
     (semi.length?' Semi-highlights include '+esc(areaLabel(model,semi))+'.':'')+'</desc>'+
     '<defs><clipPath id="imsOrbClip"><circle cx="1000" cy="1000" r="997"/></clipPath>'+
     '<radialGradient id="imsOrbSea" cx="45%" cy="36%" r="68%"><stop stop-color="#fff"/><stop offset=".62" stop-color="#fcfcfc"/><stop offset="1" stop-color="#e3e4e6"/></radialGradient>'+
@@ -216,13 +305,13 @@ function drawing(atlas,model,selected,semi=[]) {
     '<rect id="imsOrbBg" width="2000" height="2000" fill="none"/>'+
     '<g clip-path="url(#imsOrbClip)" fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round">'+
     '<circle cx="1000" cy="1000" r="997" fill="url(#imsOrbSea)"/>'+
-    '<path id="imsOrbLand" d="'+worldPath(atlas.land,project)+'" stroke="white" stroke-width="1.6"/>'+
-    '<path d="'+worldPath(atlas.lakes,project)+'" fill="#fdfdfd"/>'+
-    '<g id="imsOrbAreas">'+areas+'</g>'+locator+
+    (model.world?'':'<path id="imsOrbLand" d="'+worldPath(atlas.land,project)+'" stroke="white" stroke-width="1.6"/>')+
+    (model.world?'':lakes)+'<g id="imsOrbAreas">'+areas+'</g>'+locator+(model.world?lakes:'')+
     '<path id="imsOrbGrid" d="'+graticule(project)+'" stroke="#515861" stroke-opacity=".44" stroke-width=".94" fill="none" pointer-events="none"/>'+
     '<circle cx="1000" cy="1000" r="997" fill="url(#imsOrbEdge)" pointer-events="none"/></g>'+
     '<circle cx="1000" cy="1000" r="997" fill="none" stroke="#858d93" stroke-opacity=".55" stroke-width="2"/></svg>';
 }
+
 
 document.body.insertAdjacentHTML('beforeend', `<dialog id="globePanel" aria-labelledby="orbTitle">
   <div class="orbHead"><svg class="orbIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.6" ry="10"/><path d="M2 12h20M4 6.5Q12 10 20 6.5M4 17.5Q12 14 20 17.5"/></svg><h2 id="orbTitle">Globe map</h2><button id="orbClose" type="button">Close</button></div>
@@ -243,12 +332,38 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="globePanel" aria-labe
         <label class="orbField">Map layout<select id="orbLayout"></select></label>
         <label id="orbProvinceField" class="orbField">Highlight<select id="orbFocus"></select></label>
         <div id="orbCountries" hidden>
+          <div id="orbWorldTools" hidden>
+            <div class="orbActions">
+              <button type="button" id="orbExample">Bengal + ASEAN</button>
+              <button type="button" id="orbClearMap">Clear</button>
+            </div>
+            <p id="orbScenario" hidden>Hypothetical map of Extended United Bengal in ASEAN</p>
+          </div>
           <div id="orbCountryTitle">Highlight areas</div>
           <div id="orbTone" role="group" aria-label="Highlight strength">
             <button type="button" id="orbFull" aria-pressed="true">Full</button>
-            <button type="button" id="orbSemi" aria-pressed="false">Semi-highlight</button>
+            <button type="button" id="orbSemi" aria-pressed="false">Semi</button>
+            <button type="button" id="orbLight" aria-pressed="false">Light green</button>
+          </div>
+          <div id="orbSearchBox" hidden>
+            <div class="orbActions">
+              <select aria-label="Filter world areas" id="orbWorldScope">
+                <option value="all">All areas</option>
+                <option value="picked">Selected</option>
+                <option value="nation">Countries and territories</option>
+                <option value="studio">Studio maps</option>
+                <option value="province">Provinces</option>
+                <option value="asean">ASEAN members</option>
+              </select>
+              <button type="button" id="orbASEAN" title="Apply the chosen colour to the 11 ASEAN members">+ ASEAN</button>
+            </div>
+            <input id="orbSearch" type="search" placeholder="Find a country or region" aria-label="Find a country or region" autocomplete="off">
           </div>
           <div id="orbCountryList" role="group" aria-labelledby="orbCountryTitle"></div>
+        </div>
+        <div id="orbCentreRow" hidden>
+          <label>Centre on<select id="orbWorldCentre"></select></label>
+          <p id="orbHorizon" role="status" hidden></p>
         </div>
         <p id="orbHint">Choose a province or tap it on the globe.</p>
         <div class="orbSection">
@@ -275,21 +390,22 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="globePanel" aria-labe
   </div>
 </dialog>`);
 
+
 // Resolve the editor's actual board when it exists. Looking at the other
 // layout must never reset the open map, its undo stack or its selection.
-const layouts={'00HF':'United India','10HF':'Extended United India',countries:'United India & neighbours',modern:'South Asia · present day'};
+const layouts={'00HF':'United India','10HF':'Extended United India',countries:'United India & neighbours',modern:'South Asia · present day',world:'World countries & regions'};
 const scales=[1,1.25,1.5,2,2.5,3,4,6,8];
 const preview=$('orbPreview'), panel=$('globePanel'), layout=$('orbLayout'), focusPick=$('orbFocus');
 let atlas, atlasJob, model, choices, currentKey, revision=0, zoom=0, busy=false;
 const cache=new Map();
 
 function world() {
-  if(!atlasJob) atlasJob=fetch('./globe-world.json?v=4').then(r=>{
+  if(!atlasJob) atlasJob=fetch('./globe-world.json?v=5').then(r=>{
     if(!r.ok) throw Error('World map unavailable');
     return r.json();
   }).then(data=>{
     const decode=polys=>polys.map(poly=>poly.map(decodeRing));
-    return {land:decode(data.land),lakes:decode(data.lakes),tibet:decode(data.tibet),index:data.index};
+    return {land:decode(data.land),lakes:decode(data.lakes),tibet:decode(data.tibet),index:data.index,countries:data.countries};
   }).catch(error=>{atlasJob=null;throw error});
   return atlasJob;
 }
@@ -305,24 +421,35 @@ function boardFor(k) {
 }
 
 
-const pickedCountries=new Set(), semiCountries=new Set();
+const pickedCountries=new Set(), semiCountries=new Set(), lightCountries=new Set();
+const tones={full:pickedCountries,semi:semiCountries,light:lightCountries};
 const countryButtons=$('orbCountryList');
-let semiMode=false;
+let tone='full';
 
-function setTone(semi){
-  semiMode=semi;
-  $('orbFull').setAttribute('aria-pressed',String(!semi));
-  $('orbSemi').setAttribute('aria-pressed',String(semi));
-  $('orbHint').textContent=semi?
-    'Tap an area to apply a semi-highlight. Tap it again to clear it.':
-    'Tap an area for a full highlight. Tap it again to clear it.';
+function setTone(name){
+  tone=name;
+  for(const id of ['Full','Semi','Light']){
+    $('orb'+id).setAttribute('aria-pressed',String(id.toLowerCase()===name));
+  }
+  $('orbHint').textContent='Choose a colour, then tap a name or area on the globe. Tap again to clear it.';
+  updateGroupButton();
 }
-$('orbFull').onclick=()=>setTone(false);
-$('orbSemi').onclick=()=>setTone(true);
+$('orbFull').onclick=()=>setTone('full');
+$('orbSemi').onclick=()=>setTone('semi');
+$('orbLight').onclick=()=>setTone('light');
+
+function updateGroupButton(){
+  if(!model?.world)return;
+  const remove=model.asean.every(i=>tones[tone].has(i));
+  $('orbASEAN').textContent=(remove?'−':'+')+' ASEAN';
+  $('orbASEAN').title=remove?'Clear the 11 ASEAN members':'Apply the chosen colour to the 11 ASEAN members';
+}
 
 function countryMenu(){
   countryButtons.replaceChildren();
   countryButtons.classList.toggle('orbNeighbours',!!model.neighbours);
+  countryButtons.classList.toggle('orbWorld',!!model.world);
+  if(model.world){worldList();return}
   const entries=[['0',{n:'All nine'}],...Object.entries(model.regions)];
   for(const [id,region] of entries) {
     const btn=document.createElement('button');
@@ -332,38 +459,42 @@ function countryMenu(){
   }
 }
 function highlights() {
-  if(model.isCountry)return [...pickedCountries,...semiCountries].sort((a,b)=>a-b);
+  if(model.isCountry)return [...pickedCountries,...semiCountries,...lightCountries].sort((a,b)=>a-b);
   return +focusPick.value?[+focusPick.value]:[];
 }
 
 function syncCountries() {
   const count=Object.keys(model.regions).length;
-  if(pickedCountries.size===count)pickedCountries.clear();
-  const allFull=!pickedCountries.size&&!semiCountries.size;
+  if(!model.world&&pickedCountries.size===count)pickedCountries.clear();
+  const allFull=!pickedCountries.size&&!semiCountries.size&&!lightCountries.size;
   for(const button of countryButtons.children) {
     const id=+button.dataset.country;
     const full=id?pickedCountries.has(id):allFull;
     const semi=id?semiCountries.has(id):semiCountries.size===count;
-    button.setAttribute('aria-pressed',semi?'mixed':String(full));
-    button.setAttribute('aria-label',button.textContent+
-      (semi?', semi-highlighted':full?', fully highlighted':''));
+    const light=id?lightCountries.has(id):lightCountries.size===count;
+    button.dataset.tone=full?'full':semi?'semi':light?'light':'none';
+    button.setAttribute('aria-pressed',semi||light?'mixed':String(full));
+    const region=model.regions[id];
+    const name=id?region.n+(model.world&&!region.native?', '+region.group:''):'All nine';
+    button.setAttribute('aria-label',name+
+      (light?', light green':semi?', semi-highlighted':full?', fully highlighted':''));
   }
+  if(model.world){worldSelection();updateGroupButton()}
   repaint();
 }
 
+function assignTone(i){
+  for(const set of Object.values(tones))set.delete(i);
+  tones[tone].add(i);
+}
 function toggleCountry(i) {
   if(!i) {
-    pickedCountries.clear();semiCountries.clear();
-    if(semiMode)for(const id of Object.keys(model.regions))semiCountries.add(+id);
+    for(const set of Object.values(tones))set.clear();
+    if(tone!=='full')for(const id of Object.keys(model.regions))assignTone(+id);
     zoom=0;
-  }else{
-    const active=semiMode?semiCountries:pickedCountries;
-    const other=semiMode?pickedCountries:semiCountries;
-    other.delete(i);
-    if(active.has(i))active.delete(i);
-    else active.add(i);
-  }
-  const n=pickedCountries.size+semiCountries.size;
+  }else if(tones[tone].has(i))tones[tone].delete(i);
+  else assignTone(i);
+  const n=pickedCountries.size+semiCountries.size+lightCountries.size;
   if(!n||n===Object.keys(model.regions).length)zoom=0;
   syncCountries();
 }
@@ -372,15 +503,139 @@ countryButtons.onclick=event=>{
   if(btn)toggleCountry(+btn.dataset.country);
 };
 
-function loadLayout(wanted,secondary) {
+
+// Reuse open editor boards without changing their view or undo history.
+function studioBoards() {
+  return ['00HF','10HF',...(currentKey==='current'?['current']:[])].map(key=>{
+    const board=boardFor(key);
+    return {prefix:key==='00HF'?'UI-':key==='10HF'?'EUI-':'MAP-',
+      label:board.label,names:board.regions,shapes:board.shapes};
+  });
+}
+const worldScope=$('orbWorldScope'), search=$('orbSearch'), aim=$('orbWorldCentre');
+const normalise=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function setWorldFilter(filter='all') {
+  worldScope.value=filter;
+  search.value='';
+  filterWorld();
+}
+function filterWorld() {
+  if(!model?.world)return;
+  const q=normalise(search.value), filter=worldScope.value, selected=highlights();
+  let visible=0;
+  for(const btn of countryButtons.children){
+    const id=+btn.dataset.country, r=model.regions[id];
+    const matches=filter==='all'||(filter==='picked'&&selected.includes(id))||
+      (filter==='nation'&&r.native)||(filter==='studio'&&r.group==='Studio maps')||
+      (filter==='province'&&r.shape&&r.group!=='Studio maps')||(filter==='asean'&&model.asean.includes(id));
+    btn.hidden=!(matches&&(!q||r.search.includes(q)));
+    if(!btn.hidden)visible++;
+  }
+  countryButtons.dataset.empty=visible?'':filter==='picked'&&!selected.length?'No areas selected':'No matches';
+  worldScope.options[1].text='Selected ('+selected.length+')';
+}
+search.oninput=()=>{
+  if(search.value&&worldScope.value==='picked')worldScope.value='all';
+  filterWorld();countryButtons.scrollTop=0;
+};
+worldScope.onchange=()=>{filterWorld();countryButtons.scrollTop=0};
+function worldList() {
+  for(const [id,r] of Object.entries(model.regions)) {
+    const btn=document.createElement('button');
+    btn.type='button';btn.dataset.country=id;
+    const alias=r.aliases||'';
+    r.search=normalise([r.n,r.code,alias,model.asean.includes(+id)?'ASEAN':''].join(' '));
+    btn.textContent=r.n;
+    if(!r.native){
+      const hint=document.createElement('small');hint.textContent=r.group;
+      btn.append(hint);
+    }
+    countryButtons.append(btn);
+  }
+}
+function worldSelection() {
+  const selected=highlights(),primary=[...pickedCountries],lights=[...lightCountries];
+  $('orbScenario').hidden=!bengalASEAN(model,primary,[...semiCountries],lights);
+  if(!selected.includes(model.centreId))model.centreId=0;
+  aim.replaceChildren(new Option('Automatic','0'),...selected.map(i=>new Option(model.regions[i].n,i)));
+  aim.value=String(model.centreId);
+  $('orbCentreRow').hidden=selected.length<2;
+  $('orbHorizon').hidden=true;
+  filterWorld();
+}
+aim.onchange=()=>{model.centreId=+aim.value;zoom=0;repaint()};
+function showHorizon(selected) {
+  const primary=[...pickedCountries],mid=[...semiCountries];
+  const coord=worldCenter(model,primary.length?primary:mid.length?mid:selected);
+  const project=camera(...coord);
+  const hidden=selected.filter(id=>project(...model.regions[id].center)[2]<0);
+  $('orbHorizon').hidden=!hidden.length;
+  if(hidden.length)$('orbHorizon').textContent=hidden.length+' on the far side. Change the centre to see them.';
+}
+function applyWorld(wanted,secondary,light) {
+  pickedCountries.clear();semiCountries.clear();lightCountries.clear();
+  model.centreId=0;zoom=0;
+  for(const id of worldIds(model,light))lightCountries.add(id);
+  for(const id of worldIds(model,secondary)){lightCountries.delete(id);semiCountries.add(id)}
+  for(const id of worldIds(model,wanted)){lightCountries.delete(id);semiCountries.delete(id);pickedCountries.add(id)}
+  setTone('full');
+  setWorldFilter(highlights().length?'picked':'all');
+  countryButtons.scrollTop=0;
+  syncCountries();
+}
+$('orbExample').onclick=()=>{
+  $('orbInk').value='#208139';$('orbRest').value='#c7dfbe';$('orbLand').value='#c5c7cb';
+  $('orbBorders').checked=true;
+  applyWorld('EUB','','ASEAN');
+};
+$('orbClearMap').onclick=()=>applyWorld('','','');
+$('orbASEAN').onclick=()=>{
+  const active=tones[tone], remove=model.asean.every(i=>active.has(i));
+  for(const id of model.asean){
+    if(remove)active.delete(id);
+    else assignTone(id);
+  }
+  setWorldFilter('picked');countryButtons.scrollTop=0;syncCountries();
+};
+async function loadWorld(wanted,secondary,light) {
+  const stamp=++revision;
+  model=null;
+  $('orbCountries').hidden=true;
+  preview.setAttribute('aria-busy','true');
+  preview.textContent='Loading world map…';
+  feedback('');exportState();
+  try{
+    atlas=atlas||await world();
+    if(stamp!==revision||!panel.open||layout.value!=='world')return;
+    if(!cache.has('world'))cache.set('world',makeWorld(atlas,studioBoards()));
+    model=cache.get('world');
+    $('orbCountries').hidden=false;
+    countryMenu();
+    if(!wanted&&!secondary&&!light)$('orbExample').click();
+    else applyWorld(wanted,secondary,light);
+  }catch(error){
+    if(stamp!==revision||!panel.open)return;
+    preview.innerHTML='<button id="orbRetry" type="button">Retry loading the world map</button>';
+    $('orbRetry').onclick=()=>loadWorld(wanted,secondary,light);
+    preview.setAttribute('aria-busy','false');
+    feedback('Could not load the world map. Please retry.');
+  }
+}
+
+
+function loadLayout(wanted,secondary,light) {
   const neighbours=layout.value==='countries';
-  const isCountry=neighbours||layout.value==='modern';
-  pickedCountries.clear();semiCountries.clear();
+  const worldwide=layout.value==='world';
+  const isCountry=worldwide||neighbours||layout.value==='modern';
+  pickedCountries.clear();semiCountries.clear();lightCountries.clear();
+  $('orbSearchBox').hidden=$('orbWorldTools').hidden=!worldwide;
+  $('orbCentreRow').hidden=true;
   $('orbMidLine').hidden=$('orbCountries').hidden=!isCountry;
   $('orbLocatorLine').hidden=layout.value!=='modern';
   $('orbProvinceField').hidden=isCountry;
   $('orbRestTitle').textContent=neighbours?'Other areas':isCountry?'Other countries':'Other provinces';
   $('orbBorderTitle').textContent=isCountry?'Country borders':'Province borders';
+  if(worldwide){loadWorld(wanted,secondary,light);return}
   if(isCountry) {
     if(!cache.has(layout.value))cache.set(layout.value,{
       isCountry,neighbours,regions:neighbours?neighbourRegions():countries,
@@ -388,10 +643,13 @@ function loadLayout(wanted,secondary) {
     });
     model=cache.get(layout.value);
     countryMenu();
-    setTone(false);
+    setTone('full');
     for(const i of countryIds(wanted,model.regions))pickedCountries.add(i);
     for(const i of countryIds(secondary,model.regions)) {
       pickedCountries.delete(i);semiCountries.add(i);
+    }
+    for(const i of countryIds(light,model.regions)){
+      if(!pickedCountries.has(i)&&!semiCountries.has(i))lightCountries.add(i);
     }
     syncCountries();
     return;
@@ -420,19 +678,28 @@ function exportState() {
 }
 
 function adjust() {
+  if(!model)return;
   const svg=preview.querySelector('svg'), selected=highlights(), scale=scales[zoom];
   $('orbScale').textContent=Math.round(scale*100)+'%';
   $('orbLess').disabled=!zoom;
   $('orbMore').disabled=zoom===scales.length-1;
-  $('orbRestLine').hidden=!selected.length;
+  $('orbRestLine').hidden=!model.isCountry&&!selected.length;
+  if(model.isCountry)$('orbRestTitle').textContent=model.world||lightCountries.size?'Light green':model.neighbours?'Other areas':'Other countries';
   const ink=$('orbInk').value, mid=$('orbMid').value, rest=$('orbRest').value;
-  $('orbName').style.setProperty('--dot',semiCountries.size&&!pickedCountries.size?mid:ink);
+  $('orbName').style.setProperty('--dot',pickedCountries.size?ink:semiCountries.size?mid:lightCountries.size?rest:model.world?$('orbLand').value:ink);
   panel.style.setProperty('--orbInk',ink);panel.style.setProperty('--orbMid',mid);
-  const fillFor=id=>semiCountries.has(id)?mid:!selected.length||selected.includes(id)?ink:rest;
+  panel.style.setProperty('--orbLight',rest);
+  const fillFor=id=>{
+    if(lightCountries.has(id))return rest;
+    if(semiCountries.has(id))return mid;
+    if(pickedCountries.has(id))return ink;
+    if(model.world||lightCountries.size)return $('orbLand').value;
+    return !selected.length||selected.includes(id)?ink:rest;
+  };
   if(!svg)return;
   const w=2000/scale, off=C-w/2;
   svg.setAttribute('viewBox',[off,off,w,w].join(' '));
-  $('imsOrbLand').setAttribute('fill',$('orbLand').value);
+  $('imsOrbLand')?.setAttribute('fill',$('orbLand').value);
   $('imsOrbBg').setAttribute('fill',$('orbClear').checked?'none':'#ffffff');
   $('imsOrbGrid').setAttribute('display',$('orbLines').checked?'inline':'none');
   const areas=$('imsOrbAreas'), borders=$('orbBorders').checked;
@@ -456,8 +723,11 @@ async function repaint() {
   const stamp=++revision, selected=highlights();
   const primary=[...pickedCountries];
   const caption=selected.length>2?selected.length+' areas':areaLabel(model,selected);
-  $('orbName').textContent=primary.length===1&&semiCountries.size?
-    model.regions[primary[0]].n+' + '+semiCountries.size:caption;
+  const extra=semiCountries.size+lightCountries.size;
+  const example=bengalASEAN(model,primary,[...semiCountries],[...lightCountries]);
+  $('orbName').textContent=example?'Bengal + ASEAN':primary.length===1&&extra?
+    model.regions[primary[0]].n+' + '+extra:caption;
+  if(model.world)showHorizon(selected);
   $('orbName').title=areaLabel(model,selected);
   preview.setAttribute('aria-busy','true');
   preview.textContent=atlas?'Drawing globe…':'Loading world map…';
@@ -467,7 +737,7 @@ async function repaint() {
     atlas=atlas||await world();
     await new Promise(resolve=>requestAnimationFrame(resolve));
     if(stamp!==revision||!panel.open)return;
-    preview.innerHTML=drawing(atlas,model,selected,[...semiCountries]);
+    preview.innerHTML=drawing(atlas,model,selected,[...semiCountries],[...lightCountries]);
     adjust();
   } catch(error) {
     if(stamp!==revision||!panel.open)return;
@@ -486,15 +756,15 @@ function openGlobe(requested) {
   if(currentKey==='current')choices.current=ling?'Custom layout':'Standard map';
   layout.replaceChildren(...Object.entries(choices).map(([id,label])=>new Option(label,id)));
   const modeName=query.get('layout');
-  layout.value=['modern','countries'].includes(modeName)?modeName:currentKey;
+  layout.value=['modern','countries','world'].includes(modeName)?modeName:currentKey;
   if(modeName==='countries'&&/(^|,)\s*(india|bangladesh|pakistan|ind|bgd|pak)\s*(,|$)/i.test(requested||''))layout.value='modern';
   const selected=solo||(mode==='S'&&chosen.length===1?chosen[0]:0);
   let wanted=m.S[selected]?.n || (currentKey==='current'?'United Bengal':'Bengal');
-  if(layout.value==='countries'||layout.value==='modern')wanted='';
+  if(['countries','modern','world'].includes(layout.value))wanted='';
   if(requested)wanted=keyFor(requested)==='all'?'':requested;
   zoom=0;
   panel.showModal();
-  loadLayout(wanted,query.get('semi'));
+  loadLayout(wanted,query.get('semi'),query.get('light'));
 }
 
 function saveFile(blob,name) {
@@ -525,10 +795,12 @@ async function exportGlobe(png) {
   if(!svg||busy)return;
   busy=true;exportState();feedback('Preparing your map…');
   const selected=highlights();
-  const main=selected.filter(i=>!semiCountries.has(i));
+  const main=selected.filter(i=>!semiCountries.has(i)&&!lightCountries.has(i));
   const secondary=semiCountries.size?'-semi-'+areaLabel(model,[...semiCountries]):'';
-  const clean=(model.label+(main.length?'-'+areaLabel(model,main):'')+secondary).trim().replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/-+$/,'');
-  const name=clean+'-globe.'+(png?'png':'svg');
+  const light=lightCountries.size?'-light-'+areaLabel(model,[...lightCountries]):'';
+  const clean=(model.label+(main.length?'-'+areaLabel(model,main):'')+secondary+light).trim().replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/-+$/,'');
+  const example=bengalASEAN(model,main,[...semiCountries],[...lightCountries]);
+  const name=(example?'Extended-United-Bengal-ASEAN':Array.from(clean).slice(0,75).join(''))+'-globe.'+(png?'png':'svg');
   const stamp=revision;
   try {
     const vector=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'});
@@ -548,7 +820,7 @@ panel.addEventListener('close',()=>{
 });
 panel.addEventListener('keydown',event=>event.stopPropagation());
 layout.onchange=()=>{
-  const wanted=model.isCountry||['countries','modern'].includes(layout.value)?'':model.regions[focusPick.value]?.n;
+  const wanted=!model||model.isCountry||['countries','modern','world'].includes(layout.value)?'':model.regions[focusPick.value]?.n;
   zoom=0;
   loadLayout(wanted);
 };
@@ -571,7 +843,7 @@ $('orbScale').onclick=()=>{zoom=0;adjust()};
 $('orbReset').onclick=()=>{
   for(const field of panel.querySelectorAll('input')) {
     if(field.type==='checkbox')field.checked=field.defaultChecked;
-    else field.value=field.defaultValue;
+    else if(field.type==='color')field.value=field.defaultValue;
   }
   zoom=0;adjust();
 };
