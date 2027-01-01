@@ -171,6 +171,18 @@ nav.tabs button[aria-selected=true]{color:var(--green);border-bottom-color:var(-
   .top-actions button span,.top-actions .btn-link span{display:none}
   .brand h1{font-size:15px}
 }
+
+.maps{padding:16px;background:#f6faf9;border-bottom:1px solid #d4e2dd}
+.maps select{background:white;color:#153f38;min-height:36px;font:600 13px "Segoe UI",sans-serif;border:1px solid #bbd2cb;border-radius:7px;padding:6px 8px}
+#stageSummary{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:500px){header .top-actions{gap:4px}header .top-actions .btn-link:first-child{display:none}.stage-info{font-size:11px}}
+
+.maps h2{margin-top:0}.maps a{color:#066756;font-weight:650}.maps button,.maps .btn-link{justify-content:center;font-size:12px;min-width:0;padding:6px}
+.maps .row2{margin:9px 0}.maps summary{cursor:pointer;color:#086957;font-size:12px;font-weight:650}.maps details{margin-top:12px}
+.metrogrid{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px}.metrogrid label{font-size:12px}
+.maps select{width:100%}.maps .check-row:has(input:disabled){cursor:default}
+#sidePanel{scrollbar-gutter:stable}
+@media(max-width:900px){.top-actions button span,.top-actions .btn-link span{display:inline}.top-actions{flex-wrap:wrap}.top-actions button,.top-actions a{font-size:11px;padding:4px 6px;min-height:28px}main{grid-template-rows:minmax(230px,47dvh) minmax(145px,1fr)}}
 </style>
 </head>
 <body>
@@ -179,13 +191,13 @@ nav.tabs button[aria-selected=true]{color:var(--green);border-bottom-color:var(-
     <div class="brand-mark">UB</div>
     <div>
       <h1>United Bengal · 1947 Constituencies</h1>
-      <small>Geostrat Map Studio · Extended 1947 Districts</small>
+      <small>Geostrat Map Studio · 1941 census weights</small>
     </div>
     <span class="warn-pill">Hypothetical Simulation</span>
   </div>
   <div class="top-actions">
     <a class="btn-link" href="./index.html" title="Back to Geostrat Map Studio">← <span>Map Studio</span></a>
-    <a class="btn-link" href="./bengal-1947.html" title="1947 historical reference"><span>1947 Atlas</span></a>
+    <a class="btn-link" href="./districts.html?preset=1947" title="1947 historical reference"><span>1947 Atlas</span></a>
     <button id="btnReset" title="Reset to default hypothetical scenario">↺ <span>Reset</span></button>
     <button id="btnExportSvg"><span>Export SVG</span></button>
     <button id="btnExportPng" class="primary">↓ <span>Export PNG</span></button>
@@ -224,6 +236,7 @@ nav.tabs button[aria-selected=true]{color:var(--green);border-bottom-color:var(-
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
 <script src="bengal-constituencies-data.js"></script>
+<script src="bengal-1941-map.js?v=1"></script>
 <script>
 (() => {
 'use strict';
@@ -236,18 +249,15 @@ if (!DATA || !Array.isArray(DATA.districts)) {
 
 const SVG_W = 1600;
 const SVG_H = 1140;
-const MAP_SCALE = 0.548;
-const MAP_TX = 358;
-const MAP_TY = 48;
-const DRAFT_KEY = 'geostrat.bengal.constituencies.v1';
-
-const SCOPES = {
-  extended39: { label: 'Extended · 39 districts (with Purnea)', test: () => true },
-  extended38: { label: 'Extended · 38 districts (ex-Purnea)', test: d => d.group !== 'purnea' },
-  princely30: { label: 'Core + Princely · 30 districts', test: d => d.group === 'core' || d.group === 'princely' },
-  bengal29:   { label: '1947 Bengal + Sylhet · 29 districts', test: d => d.group === 'core' || d.group === 'sylhet' }
+const DRAFT_KEY='geostrat.bengal.constituencies.v2';
+const SCOPES={
+ united:'United Bengal · 39 areas (default)',
+ custom:'From district editor',
+ princely30:'Bengal + princely states · 30',
+ bengal29:'Bengal + Sylhet · 29',
+ extended39:'Legacy · with Purnea',
+ extended38:'Legacy · without Purnea'
 };
-
 // Default 9-party hypothetical 1947 Sovereign United Bengal scenario
 // 7-stop ramps correspond to: <25%, 25-30%, 30-35%, 35-40%, 40-45%, 45-50%, 50%+
 const DEFAULT_PARTIES = [
@@ -320,51 +330,14 @@ const BASE_VOTES = {
   purnea:          { bnc:31, ml:34, blf:10, kpp:11, bhm:6,  jap:5,  ukf:3,  bsl:0,  pta:0 }
 };
 
-// Visual placement tuning in raw data coordinates (relative to district pole px,py)
-// "inset" pulls district into the left inset column (Madrid/Ceuta/Melilla style)
-// "callout" pulls label + seat dots outside with a crisp leader line (Biscay/Barcelona style)
-const LAYOUT = {
-  calcutta:        { inset: 'calcutta', marker: 'star' },
-  howrah:          { inset: 'howrah',   marker: 'none' },
-  saraikela:       { inset: 'saraikela', marker: 'none' },
-  kharsawan:       { inset: 'kharsawan', marker: 'none' },
-  chittagong:      { callout: [1342, 1280, 3], labelTop: true },
-  cooch_behar:     { callout: [1028, 32, 3],   labelTop: true },
-  darjeeling:      { callout: [615, 22, 2],    labelTop: true, short: true },
-  hooghly:         { callout: [620, 1418, 3],  labelTop: true },
-  cht:             { dx: 12, dy: 0, cols: 2, short: true },
-  '24_parganas':   { dx: 6,  dy: 30, cols: 4 },
-  bakarganj:       { dx: -4, dy: -12, cols: 4 },
-  khulna:          { dx: 0,  dy: -16, cols: 3 },
-  noakhali:        { dx: -2, dy: 4, cols: 3 },
-  tippera:         { dx: 4,  dy: 4, cols: 4 },
-  faridpur:        { dx: 2,  dy: 4, cols: 4 },
-  dacca:           { dx: 0,  dy: 0, cols: 5 },
-  mymensingh:      { dx: 0,  dy: -4, cols: 6 },
-  sylhet:          { dx: 4,  dy: 0, cols: 4 },
-  tripura:         { dx: 6,  dy: -10, cols: 2 },
-  cachar:          { dx: -4, dy: -4, cols: 2 },
-  goalpara:        { dx: 0,  dy: -6, cols: 3 },
-  rangpur:         { dx: 2,  dy: 10, cols: 4 },
-  jalpaiguri:      { dx: -24, dy: 6, cols: 3 },
-  dinajpur:        { dx: 0,  dy: 4, cols: 3 },
-  purnea:          { dx: 0,  dy: 4, cols: 4 },
-  santal_parganas: { dx: 0,  dy: 6, cols: 4 },
-  manbhum:         { dx: -4, dy: 6, cols: 3 },
-  singhbhum:       { dx: -16, dy: -4, cols: 3 },
-  midnapore:       { dx: -12, dy: 0, cols: 4 },
-  bankura:         { dx: -4, dy: 0, cols: 3 },
-  burdwan:         { dx: -6, dy: -8, cols: 3 },
-  birbhum:         { dx: -4, dy: 2, cols: 3 },
-  murshidabad:     { dx: 0,  dy: 0, cols: 3 },
-  nadia:           { dx: 4,  dy: 0, cols: 3 },
-  malda:           { dx: 0,  dy: 0, cols: 3 },
-  rajshahi:        { dx: -4, dy: 0, cols: 3 },
-  bogra:           { dx: 0,  dy: 0, cols: 3 },
-  pabna:           { dx: 0,  dy: 0, cols: 3 },
-  jessore:         { dx: 0,  dy: 2, cols: 3 }
-};
-
+for(const [id,src] of Object.entries(Bengal1941.sampleFrom))BASE_VOTES[id]={...BASE_VOTES[src]};
+function activeMap(){
+ return Bengal1941.districts(state,DATA).map(d=>{
+  let key=state.scope+'_'+d.id,weight=state.population[key];
+  return weight===undefined?d:{...d,pop1941:weight,edited:true};
+ });
+}
+function scenarioBase(d){return BASE_VOTES[d.id]||BASE_VOTES[d.sample]||{}}
 // --- Color ramp helpers ---
 function hexToRgb(hex) {
   const h = (hex || '#666666').replace('#', '');
@@ -434,25 +407,21 @@ function fmtNum(n) { return Math.round(n).toLocaleString('en-US'); }
 function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
 
 // --- Apportionment ---
-function apportionDistrictSeats(scopeDistricts, totalSeats) {
-  const seats = {};
-  const minSeat = 1;
-  const remaining = Math.max(0, totalSeats - scopeDistricts.length * minSeat);
-  const totalPop = scopeDistricts.reduce((a, d) => a + d.pop1941, 0) || 1;
-  const fracs = [];
-  let used = 0;
-  for (const d of scopeDistricts) {
-    const exact = (d.pop1941 / totalPop) * remaining;
-    const base = Math.floor(exact);
-    seats[d.id] = minSeat + base;
-    used += base;
-    fracs.push({ id: d.id, f: exact - base });
-  }
-  fracs.sort((a, b) => b.f - a.f);
-  for (let i = 0; i < remaining - used; i++) {
-    seats[fracs[i % fracs.length].id]++;
-  }
-  return seats;
+// Use whole-house quotas, protecting a one-seat minimum before distributing remainders.
+function apportionDistrictSeats(rows,totalSeats){
+ let free=rows.slice(),left=Math.max(totalSeats,rows.length),seats={};
+ while(free.length){
+   const sum=free.reduce((n,d)=>n+d.pop1941,0);
+   const quota=d=>sum?left*d.pop1941/sum:left/free.length;
+   const small=free.filter(d=>quota(d)<1);
+   if(small.length){for(const d of small)seats[d.id]=1;left-=small.length;free=free.filter(d=>!small.includes(d));continue}
+   const rank=free.map(d=>{const q=quota(d);seats[d.id]=Math.floor(q);return {id:d.id,f:q-seats[d.id]}});
+   rank.sort((a,b)=>b.f-a.f||a.id.localeCompare(b.id));
+   const n=left-rank.reduce((s,d)=>s+seats[d.id],0);
+   for(let i=0;i<n;i++)seats[rank[i].id]++;
+   break;
+ }
+ return seats;
 }
 
 function allocateSeats(voteMap, seatCount, method, thresholdPct, partyIds) {
@@ -510,24 +479,22 @@ function allocateSeats(voteMap, seatCount, method, thresholdPct, partyIds) {
 // --- Application State ---
 function defaultState() {
   return {
-    preset: 'balanced',
-    scope: 'extended39',
+    preset: 'blank',
+    scope: 'united', metros:{}, mapRows:null, population:{},
     method: 'dhondt',
     threshold: 3,
     totalSeats: 350,
     title: 'United Bengal · 1947 General Election',
-    subtitle: 'Hypothetical PR Assembly · Extended 1947 Districts · 1941 Census Apportionment',
+    subtitle: 'Hypothetical Assembly · 1941 population weights',
     parties: clone(DEFAULT_PARTIES),
-    votes: clone(BASE_VOTES),
+    votes: {},
     seatOverrides: {},
     manualSeats: {},
     swings: {},
     showDonut: true,
-    showInsets: true,
     showLabels: true,
     showDots: true,
     showLegend: true,
-    showCallouts: true,
     borderWidth: 1.35,
     dotSize: 5.0
   };
@@ -544,12 +511,12 @@ let searchTerm = '';
 try {
   const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
   if (saved && saved.parties && saved.votes) {
-    state = Object.assign(defaultState(), saved);
+    state = readScenario(saved);
   }
 } catch {}
 
 function saveDraft() {
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); } catch {}
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); } catch {toast('Draft storage full. Export scenario JSON to save.')}
 }
 
 function toast(msg) {
@@ -566,16 +533,16 @@ function applyPreset(name) {
   state.swings = {};
   state.manualSeats = {};
   state.seatOverrides = {};
-  if (name === 'balanced') {
+  if(name==='blank'){state.votes={};} else if (name === 'balanced') {
     state.parties = clone(DEFAULT_PARTIES);
-    state.votes = clone(BASE_VOTES);
+    state.votes = Object.fromEntries(activeMap().map(d=>[d.id,{...scenarioBase(d)}]));
     state.method = 'dhondt';
     state.threshold = 3;
   } else if (name === 'bipolar') {
     state.parties = clone(DEFAULT_PARTIES);
     const v = {};
-    for (const d of DATA.districts) {
-      const b = BASE_VOTES[d.id] || {};
+    for (const d of activeMap()) {
+      const b = scenarioBase(d);
       v[d.id] = {};
       for (const p of state.parties) {
         let val = b[p.id] || 0;
@@ -591,8 +558,8 @@ function applyPreset(name) {
   } else if (name === 'leftsurge') {
     state.parties = clone(DEFAULT_PARTIES);
     const v = {};
-    for (const d of DATA.districts) {
-      const b = BASE_VOTES[d.id] || {};
+    for (const d of activeMap()) {
+      const b = scenarioBase(d);
       v[d.id] = {};
       for (const p of state.parties) {
         let val = b[p.id] || 0;
@@ -607,8 +574,8 @@ function applyPreset(name) {
   } else if (name === 'random') {
     const v = {};
     const partyIds = state.parties.map(p => p.id);
-    for (const d of DATA.districts) {
-      const b = BASE_VOTES[d.id] || {};
+    for (const d of activeMap()) {
+      const b = scenarioBase(d);
       v[d.id] = {};
       for (const id of partyIds) {
         const base = b[id] !== undefined ? b[id] : 8;
@@ -623,7 +590,7 @@ function applyPreset(name) {
 
 function normalizeAll(votesObj) {
   const out = {};
-  for (const d of DATA.districts) {
+  for (const d of activeMap()) {
     const m = votesObj[d.id] || {};
     const tot = Object.values(m).reduce((a, b) => a + (Number(b) || 0), 0) || 1;
     out[d.id] = {};
@@ -636,8 +603,8 @@ function normalizeAll(votesObj) {
 
 // --- Compute Election Results ---
 function computeResults() {
-  const scopeFn = (SCOPES[state.scope] || SCOPES.extended39).test;
-  const activeDistricts = DATA.districts.filter(scopeFn);
+  const activeDistricts = activeMap();
+  let reportedPop=0;
   const autoSeats = apportionDistrictSeats(activeDistricts, state.totalSeats);
   const partyIds = state.parties.map(p => p.id);
   const partyById = Object.fromEntries(state.parties.map(p => [p.id, p]));
@@ -651,14 +618,16 @@ function computeResults() {
 
   for (const d of activeDistricts) {
     totalPop += d.pop1941;
-    const rawV = state.votes[d.id] || {};
+    const rawV = state.votes[d.id] || (state.preset==='blank'?{}:scenarioBase(d));
+    const hasVotes=partyIds.some(id=>Number(rawV[id])>0);
     const swung = {};
     let sSum = 0;
     for (const id of partyIds) {
-      const val = Math.max(0, (Number(rawV[id]) || 0) + (Number(state.swings[id]) || 0));
+      const val = Math.max(0, (Number(rawV[id]) || 0) + (hasVotes ? Number(state.swings[id]) || 0 : 0));
       swung[id] = val;
       sSum += val;
     }
+    if(sSum>0)reportedPop+=d.pop1941;
     const pcts = {};
     for (const id of partyIds) {
       pcts[id] = sSum > 0 ? (swung[id] / sSum) * 100 : 0;
@@ -666,7 +635,7 @@ function computeResults() {
     }
 
     const seatCount = state.seatOverrides[d.id] !== undefined ? Math.max(1, Math.min(40, Math.round(state.seatOverrides[d.id]))) : (autoSeats[d.id] || 1);
-    actualTotalSeats += seatCount;
+
 
     let seats;
     if (state.manualSeats[d.id]) {
@@ -676,6 +645,7 @@ function computeResults() {
       seats = allocateSeats(pcts, seatCount, state.method, state.threshold, partyIds);
     }
     const sumSeats = Object.values(seats).reduce((a, b) => a + b, 0);
+    actualTotalSeats+=state.manualSeats[d.id]?sumSeats:seatCount;
     for (const id of partyIds) natSeats[id] += seats[id] || 0;
 
     // Leader / plurality winner
@@ -690,7 +660,7 @@ function computeResults() {
       seatCount: state.manualSeats[d.id] ? sumSeats : seatCount,
       pcts,
       seats,
-      winner: partyById[winId] || state.parties[0],
+      blank: !sSum, winner: !sSum ? {id:'',color:'#819b94',name:'Unreported'} : partyById[winId] || state.parties[0],
       winPct,
       sorted
     };
@@ -698,23 +668,24 @@ function computeResults() {
 
   const natSummary = partyIds.map(id => ({
     party: partyById[id],
-    votePct: totalPop > 0 ? (natVotes[id] / totalPop) * 100 : 0,
+    votePct: reportedPop > 0 ? (natVotes[id] / reportedPop) * 100 : 0,
     seats: natSeats[id]
   })).sort((a, b) => b.seats - a.seats || b.votePct - a.votePct);
 
-  return { activeDistricts, distResults, natSummary, totalSeats: actualTotalSeats, totalPop, partyById };
+  return { activeDistricts, distResults, natSummary, totalSeats: actualTotalSeats, reportedPop, totalPop, partyById };
 }
 
 // --- SVG Poster Builder (matches Spain PR reference style!) ---
 function seatDotOrder(res) {
   // Sort parties with seats: winner first, then descending seats, then vote %
-  return res.sorted.filter(x => x.seats > 0).sort((a, b) => b.seats - a.seats || b.pct - a.pct);
+  const items=res.sorted.filter(x=>x.seats>0).sort((a,b)=>b.seats-a.seats||b.pct-a.pct);
+  if(!items.length&&res.seatCount)items.push({id:null,seats:res.seatCount});return items;
 }
 
 function drawDotGrid(cx, cy, seatList, r, gap, maxCols, partyById) {
   const dots = [];
   for (const item of seatList) {
-    for (let i = 0; i < item.seats; i++) dots.push(partyById[item.id].color);
+    for (let i = 0; i < item.seats; i++) dots.push(item.id?partyById[item.id].color:'#ffffff');
   }
   const n = dots.length;
   if (!n) return '';
@@ -752,7 +723,7 @@ function arcPath(cx, cy, rOuter, rInner, a0, a1) {
 function renderDonut(natSummary, totalSeats) {
   const cx = 148, cy = 146;
   const totalVotes = natSummary.reduce((a, x) => a + x.votePct, 0) || 1;
-  const totalS = totalSeats || 1;
+  const totalS = totalSeats;
   let svg = `<g id="donutChart">`;
   // Outer Votes ring (thin, bordered like reference image)
   let aV = -Math.PI * 0.1;
@@ -784,38 +755,6 @@ function renderDonut(natSummary, totalSeats) {
   return svg;
 }
 
-function renderInsetBox(distRes, boxX, boxY, boxW, boxH, partyById, labelOverride, colsOverride, dotR, dividerBelow) {
-  const d = distRes.district;
-  const ramp = partyRamp(distRes.winner);
-  const fill = ramp[rampIndex(distRes.winPct)];
-  const [x0, y0, x1, y1] = d.mainBbox;
-  const dw = x1 - x0 || 1, dh = y1 - y0 || 1;
-  const pad = 16;
-  const topSpace = 32;
-  const sc = Math.min((boxW - pad * 2) / dw, (boxH - topSpace - 10) / dh);
-  const tx = boxX + (boxW - dw * sc) / 2 - x0 * sc;
-  const ty = boxY + topSpace + (boxH - topSpace - 10 - dh * sc) / 2 - y0 * sc;
-  const cls = `dist-shape${selectedDistId === d.id ? ' selected' : ''}${highlightPartyId && distRes.winner.id !== highlightPartyId ? ' dimmed' : ''}`;
-  const name = labelOverride || d.name;
-
-  let svg = `<g>`;
-  svg += `<g transform="translate(${tx.toFixed(2)},${ty.toFixed(2)}) scale(${sc.toFixed(4)})">`;
-  svg += `<path class="${cls}" data-dist="${d.id}" d="${d.path}" fill="${fill}" fill-rule="evenodd" stroke="#ffffff" stroke-width="${(1.4 / sc).toFixed(2)}"/>`;
-  svg += `</g>`;
-  svg += `<text x="${boxX + boxW / 2}" y="${boxY + 18}" text-anchor="middle" font-size="14" font-weight="800" fill="#111827" font-family="Segoe UI,Arial,sans-serif">${esc(name)} <tspan font-weight="600" fill="#4b5563">(${distRes.seatCount})</tspan></text>`;
-  if (state.showDots) {
-    const seats = seatDotOrder(distRes);
-    const cols = colsOverride || Math.min(8, Math.max(2, Math.ceil(Math.sqrt(distRes.seatCount * 2.2))));
-    const cy = boxY + topSpace + (boxH - topSpace - 10) / 2 + 2;
-    svg += drawDotGrid(boxX + boxW / 2, cy, seats, dotR, 2.2, cols, partyById);
-  }
-  if (dividerBelow) {
-    svg += `<line x1="${boxX}" y1="${boxY + boxH + 10}" x2="${boxX + boxW}" y2="${boxY + boxH + 10}" stroke="#374151" stroke-width="1.3"/>`;
-  }
-  svg += `</g>`;
-  return svg;
-}
-
 function renderLegend(natSummary) {
   const bands = ['-25%', '25%', '30%', '35%', '40%', '45%', '50%+'];
   const colCount = natSummary.length > 5 ? 2 : 1;
@@ -826,7 +765,7 @@ function renderLegend(natSummary) {
   const barW = 286;
   const voteX = barW + 46;
   const seatX = barW + 96;
-  const rowH = 38;
+  const rowH = Math.min(38,188/Math.max(1,col1Count));
   const startY = 935;
   const col1X = colCount === 2 ? 688 : 1130;
   const col2X = 1140;
@@ -870,115 +809,65 @@ function renderLegend(natSummary) {
   return svg;
 }
 
-function buildPosterSVG(res) {
-  const { activeDistricts, distResults, natSummary, totalSeats, partyById } = res;
-  const activeSet = new Set(activeDistricts.map(d => d.id));
-  const dotR = state.dotSize;
-
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" id="posterSvg" viewBox="0 0 ${SVG_W} ${SVG_H}" width="${SVG_W}" height="${SVG_H}" font-family="Segoe UI,Arial,sans-serif">`;
-  svg += `<rect width="${SVG_W}" height="${SVG_H}" fill="#ffffff"/>`;
-
-  // --- Main Map Polygons ---
-  svg += `<g id="mainMap" transform="translate(${MAP_TX},${MAP_TY}) scale(${MAP_SCALE})">`;
-  // Draw slightly larger outer shadow/border silhouette first for crisp edges
-  for (const d of activeDistricts) {
-    const r = distResults[d.id];
-    const ramp = partyRamp(r.winner);
-    const fill = ramp[rampIndex(r.winPct)];
-    const cls = `dist-shape${selectedDistId === d.id ? ' selected' : ''}${highlightPartyId && r.winner.id !== highlightPartyId ? ' dimmed' : ''}`;
-    svg += `<path class="${cls}" data-dist="${d.id}" d="${d.path}" fill="${fill}" fill-rule="evenodd" stroke="#ffffff" stroke-width="${(state.borderWidth / MAP_SCALE).toFixed(2)}" stroke-linejoin="round"/>`;
-  }
-  svg += `</g>`;
-
-  // --- District Labels, Star Marker, Seat Dots & Callout Lines ---
-  svg += `<g id="mainAnnotations">`;
-  for (const d of activeDistricts) {
-    const r = distResults[d.id];
-    const lay = LAYOUT[d.id] || {};
-    const ramp = partyRamp(r.winner);
-    const fill = ramp[rampIndex(r.winPct)];
-    const ink = textColorFor(fill);
-    const px = MAP_TX + (d.px + (lay.dx || 0)) * MAP_SCALE;
-    const py = MAP_TY + (d.py + (lay.dy || 0)) * MAP_SCALE;
-
-    // Tiny inset districts get a crisp marker on the main map (Madrid * style!)
-    if (lay.inset && state.showInsets) {
-      if (lay.marker === 'star') {
-        svg += `<text x="${px}" y="${py + 8}" text-anchor="middle" font-size="28" font-weight="900" fill="#ffffff" stroke="#111827" stroke-width="1" paint-order="stroke" pointer-events="none">*</text>`;
-      }
-      continue;
-    }
-
-    // Callout districts pull label + dot cluster into open space with hairline leader
-    if (lay.callout && state.showCallouts) {
-      const [rawCx, rawCy, cols] = lay.callout;
-      const cx = MAP_TX + rawCx * MAP_SCALE;
-      const cy = MAP_TY + rawCy * MAP_SCALE;
-      const seatList = seatDotOrder(r);
-      const rows = Math.ceil(r.seatCount / cols);
-      const step = dotR * 2 + 2.0;
-      const anchorX = MAP_TX + d.px * MAP_SCALE;
-      const anchorY = MAP_TY + d.py * MAP_SCALE;
-      svg += `<line x1="${anchorX.toFixed(1)}" y1="${anchorY.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy + (cy > anchorY ? -14 : 18)).toFixed(1)}" stroke="#1f2937" stroke-width="1.35" pointer-events="none"/>`;
-      if (state.showLabels) {
-        const lbl = lay.short ? d.short : d.name;
-        svg += `<text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#111827" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" pointer-events="none">${esc(lbl)}</text>`;
-      }
-      if (state.showDots) {
-        svg += drawDotGrid(cx, cy + ((rows - 1) * step) / 2 + 4, seatList, dotR, 2.0, cols, partyById);
-      }
-      continue;
-    }
-
-    // Standard in-polygon label + seat dots
-    const seatList = seatDotOrder(r);
-    const autoCols = r.seatCount >= 18 ? 6 : r.seatCount >= 12 ? 4 : r.seatCount >= 7 ? 3 : Math.min(3, r.seatCount);
-    const cols = lay.cols || autoCols;
-    const rows = Math.ceil(r.seatCount / cols);
-    const step = dotR * 2 + 1.8;
-    const gridH = rows * step;
-    const lblText = lay.short ? d.short : d.name;
-    const lblY = state.showDots ? py - gridH / 2 + 1 : py + 4;
-    const dotsCy = state.showLabels ? py + 5 : py;
-    const haloAttr = ink === '#ffffff' ? 'stroke="#0b1514" stroke-opacity="0.32" stroke-width="1.6" paint-order="stroke"' : '';
-
-    if (state.showLabels) {
-      svg += `<text x="${px.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" font-size="${d.area < 20000 ? 10.5 : 12}" font-weight="750" fill="${ink}" ${haloAttr} pointer-events="none">${esc(lblText)}</text>`;
-    }
-    if (state.showDots) {
-      svg += drawDotGrid(px, dotsCy, seatList, dotR, 1.8, cols, partyById);
-    }
-  }
-  svg += `</g>`;
-
-  // --- Concentric Donut Chart (Top-Left) ---
-  if (state.showDonut) {
-    svg += renderDonut(natSummary, totalSeats);
-  }
-
-  // --- Left Column Zoomed Insets (Madrid / Ceuta / Melilla style!) ---
-  if (state.showInsets) {
-    svg += `<g id="leftInsets">`;
-    if (activeSet.has('calcutta')) {
-      svg += renderInsetBox(distResults.calcutta, 28, 288, 282, 232, partyById, 'Calcutta', 5, Math.max(5.8, dotR + 0.8), true);
-    }
-    if (activeSet.has('howrah')) {
-      svg += renderInsetBox(distResults.howrah, 28, 544, 282, 188, partyById, 'Howrah', 4, Math.max(5.6, dotR + 0.6), true);
-    }
-    const hasS = activeSet.has('saraikela'), hasK = activeSet.has('kharsawan');
-    if (hasS || hasK) {
-      if (hasS && hasK) {
-        svg += renderInsetBox(distResults.saraikela, 28, 756, 134, 152, partyById, 'Saraikela', 2, Math.max(5.5, dotR + 0.5), false);
-        svg += renderInsetBox(distResults.kharsawan, 176, 756, 134, 152, partyById, 'Kharsawan', 2, Math.max(5.5, dotR + 0.5), false);
-        svg += `<line x1="169" y1="774" x2="169" y2="894" stroke="#374151" stroke-width="1.2"/>`;
-      } else {
-        const only = hasS ? distResults.saraikela : distResults.kharsawan;
-        svg += renderInsetBox(only, 28, 756, 282, 152, partyById, only.district.name, 3, Math.max(5.6, dotR + 0.6), false);
-      }
-    }
-    svg += `</g>`;
-  }
-
+function mapFill(r){
+  return r.blank?'#e1ebe9':partyRamp(r.winner)[rampIndex(r.winPct)];
+}
+function buildPosterSVG(res){
+ const {activeDistricts,distResults,natSummary,totalSeats,partyById}=res;
+ const urban=activeDistricts.filter(d=>d.city),land=activeDistricts.filter(d=>!d.city);
+ const minX=Math.min(...land.map(d=>d.g.x0)), minY=Math.min(...land.map(d=>d.g.y0));
+ const dx=Math.max(...land.map(d=>d.g.x1))-minX,dy=Math.max(...land.map(d=>d.g.y1))-minY;
+ const scale=Math.min(1170/dx,850/dy),tx=920-scale*(minX+dx/2),ty=457-scale*(minY+dy/2);
+ const frame='translate('+tx+' '+ty+') scale('+scale+')';
+ const path=(d,inset=false,k=scale)=>{
+   const r=distResults[d.id],cls='dist-shape'+(selectedDistId===d.id?' selected':'')+(highlightPartyId&&r.winner.id!==highlightPartyId?' dimmed':'');
+   return `<path class="${cls}" data-dist="${d.id}" d="${d.path}" fill="${mapFill(r)}" fill-rule="evenodd" stroke="${inset||r.blank?'#426563':'#ffffff'}" stroke-width="${(inset?1.2:state.borderWidth)/k}" stroke-linejoin="round"/>`;
+ };
+ let svg=`<svg xmlns="http://www.w3.org/2000/svg" id="posterSvg" viewBox="0 0 ${SVG_W} ${SVG_H}" width="${SVG_W}" height="${SVG_H}" font-family="Segoe UI,Arial,sans-serif"><rect width="100%" height="100%" fill="#fff"/>`;
+ // Metro paths sit above the district layer, clipped to the selected geography.
+ // Calcutta's 1947 core is wholly inside its metro footprint.
+ const outline=(state.scope==='custom'?state.mapRows:land).map(d=>'<path clip-rule="evenodd" d="'+d.path+'"/>').join('')+(state.scope==='custom'?'':'<path d="'+Bengal1941.defaults.find(d=>d.id==='calcutta').path+'"/>');
+ svg+='<defs><clipPath id="territory">'+outline+'</clipPath></defs><g id="mainMap" transform="'+frame+'">'+land.map(d=>path(d)).join('')+urban.map(d=>(d.underlay||[]).map(p=>'<path d="'+p+'" fill-rule="evenodd" fill="'+mapFill(distResults[d.id])+'"/>').join('')).join('')+'<g clip-path="url(#territory)">'+urban.map(d=>path(d)).join('')+'</g></g>';
+ svg+='<g id="mainAnnotations" pointer-events="none">';
+ for(const d of land){
+   const r=distResults[d.id],x=tx+d.px*scale,y=ty+d.py*scale,R=d.pr*scale;
+   const ink=r.blank?'#173933':textColorFor(mapFill(r)),seatList=seatDotOrder(r),n=r.seatCount;
+   const cols=Math.max(1,Math.ceil(Math.sqrt(n*1.35))),lines=Math.ceil(n/cols);
+   const width=Math.max(18,R*2.22),name=d.id==='cht'?'C.H.T.':d.name.replace(/ District$/,'');
+   let texts=[name];
+   if(name.length*6.6>width&&name.includes(' ')){
+     let words=name.split(' '),cut=Math.ceil(words.length/2);texts=[words.slice(0,cut).join(' '),words.slice(cut).join(' ')];
+   }
+   const fs=Math.min(15,Math.max(9,width/(.53*Math.max(...texts.map(s=>s.length)))),Math.max(8,R*.65));
+   const labelH=state.showLabels?fs*texts.length*1.05:0;
+   const step=Math.max(1.3,Math.min(state.dotSize*2+1.6,R*1.68/cols,(R*1.65-labelH)/Math.max(lines,1)));
+   const gridH=state.showDots?lines*step:0;
+   if(state.showLabels)texts.forEach((s,i)=>{
+      let len=s.length*.56*fs>Math.max(23,width)?' textLength="'+Math.max(23,width)+'" lengthAdjust="spacingAndGlyphs"':'';
+      svg+=`<text x="${x}" y="${y-(gridH+labelH)/2+fs*(.79+i*1.05)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${ink}"${len}>${esc(s)}</text>`;
+   });
+   if(state.showDots)svg+=drawDotGrid(x,y+labelH/2,seatList,step*.41,step*.18,cols,partyById);
+ }
+ svg+='</g>';
+ if(state.showDonut)svg+=renderDonut(natSummary,totalSeats);
+ svg+='<g id="cityInsets">';
+ const top=state.showDonut?290:54, h=Math.min(236,(898-top)/urban.length);
+ urban.forEach((d,i)=>{
+   const r=distResults[d.id],y=top+h*i,n=r.seatCount;
+   const x0=tx+d.px*scale,y0=ty+d.py*scale;
+   const [a,b,c,e]=d.mainBbox;
+   const k=Math.min(128/(c-a),(h-26)/(e-b));
+   svg+=`<g data-dist="${d.id}" style="cursor:pointer"><circle cx="${x0}" cy="${y0}" r="6.6" fill="#163e37" stroke="#fff" stroke-width="1.3"/><text x="${x0}" y="${y0+3.1}" text-anchor="middle" font-size="9" fill="white" font-weight="800">${i+1}</text></g>`;
+   svg+=`<g transform="translate(30 ${y})"><path d="M0 0H279" stroke="#bfceca"/><g transform="translate(${67-k*(a+c)/2} ${h/2-k*(b+e)/2}) scale(${k})">${path(d,true,k)}</g>
+     <text x="142" y="${h/2-30}" font-size="16" font-weight="750" fill="#133b35">${i+1} · ${esc(d.name)}</text>
+     <text x="142" y="${h/2-9}" font-size="13" font-weight="650" fill="#526963">${n} ${n===1?'seat':'seats'}</text>`;
+   if(state.showDots){
+     let cols=Math.min(9,Math.max(3,Math.ceil(Math.sqrt(n*1.7)))),step=Math.min(15,122/cols,(h/2-6)/Math.max(1,Math.ceil(n/cols)));
+     svg+=drawDotGrid(142+(Math.min(n,cols)-1)*step/2+step*.42,h/2+Math.ceil(n/cols)*step/2+3,seatDotOrder(r),step*.42,step*.16,cols,partyById);
+   }
+   svg+='</g>';
+ });
+ svg+='</g>';
   // --- Poster Title & Attribution (Bottom-Left clean editorial block) ---
   svg += `<g id="posterMeta" transform="translate(28,966)">`;
   svg += `<text x="0" y="20" font-size="23" font-weight="800" fill="#102825" letter-spacing="-0.4">${esc(state.title)}</text>`;
@@ -987,9 +876,10 @@ function buildPosterSVG(res) {
   const threshLabel = state.method === 'fptp' ? 'Winner-take-all' : `${state.threshold}% district threshold`;
   svg += `<text x="0" y="66" font-size="11.5" font-weight="600" fill="#64748b">System: ${esc(methodLabel)} · ${esc(threshLabel)} · ${activeDistricts.length} constituencies · ${totalSeats} seats</text>`;
   svg += `<text x="0" y="88" font-size="11" font-weight="700" fill="#00674f">HYPOTHETICAL SCENARIO · Not an actual election result</text>`;
-  svg += `<text x="0" y="109" font-size="10.5" fill="#6b7280">Boundaries: Geostrat Map Studio (1947 districts) · Weights: 1941 Census of India · @IndianGeostrat</text>`;
+  svg += `<text x="0" y="109" font-size="10.5" fill="#6b7280">${state.scope==='custom'?'District editor · estimated weights':state.scope.startsWith('extended')?'Legacy districts':state.scope==='united'?'United Bengal · Rohang uses a 1931 proxy':'United Bengal'} · Approximate metro limits · @IndianGeostrat</text>`;
   svg += `</g>`;
 
+  svg+='<text x="28" y="1101" font-size="11.5" fill="#425c56">Vote % weighted by reporting population · '+activeDistricts.filter(d=>!distResults[d.id].blank).length+' of '+activeDistricts.length+' reporting · Open dots are unassigned seats</text>';
   // --- Bottom-Right Legend & Results Table ---
   if (state.showLegend) {
     svg += renderLegend(natSummary);
@@ -1003,13 +893,14 @@ function buildPosterSVG(res) {
 let lastRes = null;
 function renderMap() {
   lastRes = computeResults();
+  hideTooltip();
   const paper = document.getElementById('paper');
   paper.innerHTML = buildPosterSVG(lastRes);
   applyZoom();
 
   const methodLabel = { dhondt: "D'Hondt PR", sainte: 'Sainte-Laguë PR', hare: 'Hare PR', fptp: 'FPTP' }[state.method];
   document.getElementById('stageSummary').textContent =
-    `${lastRes.activeDistricts.length} districts · ${lastRes.totalSeats} seats · ${methodLabel}`;
+    `${lastRes.activeDistricts.length} constituencies · ${lastRes.totalSeats} seats · ${methodLabel}`;
 
   // Attach hover & click handlers to every district path
   paper.querySelectorAll('[data-dist]').forEach(el => {
@@ -1043,7 +934,7 @@ function showTooltip(e, distId) {
     return `<tr><td><span class="dot" style="background:${p.color}"></span>${esc(p.abbr)}</td><td class="r">${x.pct.toFixed(1)}%</td><td class="r" style="width:42px;color:${x.seats ? '#fde047' : '#9ab0ac'}">${x.seats ? x.seats + ' st' : '—'}</td></tr>`;
   }).join('');
   tip.innerHTML = `<h3><span>${esc(r.district.name)}</span><span style="color:#a7f3d0">${r.seatCount} seats</span></h3>
-    <div class="tsub">${esc(r.district.province)} · 1941 pop. ${fmtNum(r.district.pop1941)}</div>
+    <div class="tsub">${esc(r.district.province)} · ${r.district.edited?"User weight":r.district.estimated?"Est. weight":"1941 weight"} ${fmtNum(r.district.pop1941)}</div>
     <table>${rows}</table>`;
   tip.hidden = false;
   moveTooltip(e);
@@ -1076,8 +967,33 @@ function renderSidebar() {
       .sort((a, b) => a.name.localeCompare(b.name));
 
     panel.innerHTML = `
+      <div class="sec maps">
+      <h2>Constituency map</h2>
+      <select id="selScope" aria-label="Map boundaries">
+        ${Object.entries(SCOPES).filter(([k])=>k!=='custom'||state.mapRows).map(([k,label])=>`<option value="${k}" ${state.scope===k?'selected':''}>${esc(label)}</option>`).join('')}
+      </select>
+      <div class="row2">
+        <a class="btn-link" target="_blank" rel="noopener" href="./districts.html?preset=standard&amp;province=United+Bengal&amp;v=const1">District editor ↗</a>
+        <button id="importOutline">Import map SVG</button>
+      </div>
+      <input type="file" id="outlineFile" accept=".svg,image/svg+xml" hidden>
+      <p class="note">In the district editor, open Bengal and choose “Use these districts for elections”. Or import a labelled square SVG.</p>
+      <h2 style="margin:15px 0 2px">Metro constituencies</h2>
+      <div class="metrogrid">${Bengal1941.metros.map(c=>{
+       const fixed=c.id==='calcutta';
+       const possible=fixed||Bengal1941.available(state,c.id);
+       return `<label class="check-row"><input type="checkbox" data-metro="${c.id}" ${fixed||possible&&state.metros[c.id]?'checked':''} ${fixed||!possible?'disabled':''}>${c.name}${fixed?' · fixed':''}</label>`;
+      }).join('')}</div>
+      <p class="note">Each selected city gets its own seats. Its population is deducted from the surrounding districts.</p>
+      <details><summary>1941 populations &amp; sources</summary>
+       <p class="note">Apportionment uses population quotas and largest remainders, with at least one seat per constituency. City limits are approximate. Calcutta includes urban Howrah and the Barrackpore belt. Dacca includes Tejgaon and Narayanganj, Chittagong includes Double Moorings and Panchlaish, and Jamshedpur includes Jugsalai.</p>
+       <p class="note">Rohang uses an approximate 1931 weight. District editor maps use area estimates from the reference map. Review unmatched areas in the District tab. Manual seat settings override automatic totals.</p>
+       <a href="https://github.com/IndianGeostrat/IndianMapStudio/blob/main/bengal-1941-sources.md" target="_blank" rel="noopener" style="font-size:12px">Sources and boundary notes ↗</a>
+      </details>
+      ${state.scope==='custom'?'<p class="note"><b>Estimated weights</b> · '+lastRes.activeDistricts.filter(d=>!d.pop1941).length+' unmatched. Select a district to set its population.</p>':''}
+    </div>
       <div class="sec">
-        <h2>Scenario Presets</h2>
+        <h2>Scenario Presets <button class="small-btn" data-preset="blank">Blank results</button></h2>
         <div class="preset-grid">
           <button data-preset="balanced" class="${state.preset === 'balanced' ? 'active' : ''}">Balanced 1947</button>
           <button data-preset="bipolar" class="${state.preset === 'bipolar' ? 'active' : ''}">Congress vs League</button>
@@ -1086,18 +1002,13 @@ function renderSidebar() {
         </div>
         <div class="summary-strip">
           <div class="kpi"><b>${lastRes.totalSeats}</b><span>Total Seats</span></div>
-          <div class="kpi"><b>${lastRes.activeDistricts.length}</b><span>Districts</span></div>
-          <div class="kpi"><b style="color:${winner.party.color}">${esc(winner.party.abbr)} ${winner.seats}</b><span>Leading</span></div>
+          <div class="kpi"><b>${lastRes.activeDistricts.length}</b><span>Constituencies</span></div>
+          <div class="kpi"><b style="color:${winner.party.color}">${winner.seats?esc(winner.party.abbr)+' '+winner.seats:'—'}</b><span>Leading</span></div>
         </div>
       </div>
 
       <div class="sec">
         <h2>Boundaries &amp; Voting System</h2>
-        <label class="field">Extent (1947 districts)
-          <select id="selScope">
-            ${Object.entries(SCOPES).map(([k, v]) => `<option value="${k}" ${state.scope === k ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}
-          </select>
-        </label>
         <div class="row2">
           <label class="field">PR Formula
             <select id="selMethod">
@@ -1158,8 +1069,18 @@ function renderSidebar() {
     `;
 
     panel.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => applyPreset(b.dataset.preset));
+    panel.querySelectorAll('[data-metro]:not(:disabled)').forEach(el=>el.onchange=()=>{
+      state.metros[el.dataset.metro]=el.checked;selectedDistId=null;
+      saveDraft();renderAll();
+    });
+    document.getElementById('importOutline').onclick=()=>document.getElementById('outlineFile').click();
+    document.getElementById('outlineFile').onchange=async e=>{
+      const f=e.target.files[0];if(!f)return;
+      try{acceptMap(fromSVG(await f.text()))}catch(err){toast(err.message)}
+      e.target.value='';
+    };
     document.getElementById('selScope').onchange = e => {
-      state.scope = e.target.value;
+      state.scope = e.target.value;selectedDistId=null;searchTerm='';
       saveDraft(); renderAll();
     };
     document.getElementById('selMethod').onchange = e => { state.method = e.target.value; saveDraft(); renderAll(); };
@@ -1186,7 +1107,10 @@ function renderSidebar() {
     if (!r) { panel.innerHTML = '<div class="sec"><p class="note">No district selected.</p></div>'; return; }
     selectedDistId = r.district.id;
     const isManual = !!state.manualSeats[r.district.id];
-    const sumPct = Object.values(state.votes[r.district.id] || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+    const d=r.district,weightKey=state.scope+'_'+d.id;
+    if(!state.votes[d.id])state.votes[d.id]=state.preset==='blank'?{}:{...scenarioBase(d)};
+    const voteSum=()=>state.parties.reduce((n,p)=>n+(Number(state.votes[d.id][p.id])||0),0);
+    const sumPct=voteSum();
 
     panel.innerHTML = `
       <div class="sec">
@@ -1195,7 +1119,8 @@ function renderSidebar() {
             ${lastRes.activeDistricts.slice().sort((a,b) => a.name.localeCompare(b.name)).map(d => `<option value="${d.id}" ${d.id === r.district.id ? 'selected' : ''}>${esc(d.name)} (${esc(d.province)})</option>`).join('')}
           </select>
         </label>
-        <p class="note">1941 Census population: <b>${fmtNum(r.district.pop1941)}</b> · Winner: <b style="color:${r.winner.color}">${esc(r.winner.name)}</b> (${r.winPct.toFixed(1)}%)</p>
+        <p class="note">${d.edited?'Custom weight':d.id==='rohang'?'1931 proxy':d.estimated?'Estimated population':'1941 population'} <b>${fmtNum(d.pop1941)}</b> · <span id="winnerNow">${r.blank?"Unreported":esc(r.winner.name)+" ("+r.winPct.toFixed(1)+"%)"}</span></p>
+        ${(d.estimated||d.edited)?`<label class="field">Population weight <input id="weight" type="number" min="1" max="500000000" step="1" value="${d.pop1941||''}" placeholder="Enter population"></label><button class="small-btn" id="useEstimate">Restore reference weight</button>`:''}
         <div class="row2" style="margin-top:10px">
           <label class="field">District Seats
             <input type="number" id="distSeats" min="1" max="40" value="${r.seatCount}" ${isManual ? 'disabled' : ''}>
@@ -1221,14 +1146,23 @@ function renderSidebar() {
           return `<div class="vote-row">
             <span class="sw" style="background:${p.color}"></span>
             <span class="pname" title="${esc(p.name)}">${esc(p.abbr)} · ${esc(p.name)}</span>
-            <input type="number" step="${isManual ? 1 : 0.5}" min="0" max="${isManual ? 40 : 100}" value="${val}" data-vparty="${p.id}">
+            <input type="number" step="${isManual ? 1 : 0.5}" min="0" max="${isManual ? 40 : 100}" value="${esc(val)}" data-vparty="${p.id}">
             <span class="sbadge" style="color:${r.seats[p.id] ? p.color : '#879693'}">${r.seats[p.id] || 0}</span>
           </div>`;
         }).join('')}
-        ${!isManual ? `<p class="note">Raw total: <b>${sumPct.toFixed(1)}%</b> (automatically scaled to 100% when allocating seats).</p>` : `<p class="note">Manual total: <b>${r.seatCount}</b> seats.</p>`}
+        ${!isManual ? `<p class="note">Raw total: <b id="countNow">${sumPct.toFixed(1)}%</b> (automatically scaled to 100% when allocating seats).</p>` : `<p class="note">Manual total: <b id="countNow">${r.seatCount}</b> seats.</p>`}
       </div>
     `;
 
+    if(document.getElementById('weight')){
+      document.getElementById('weight').onchange=e=>{
+        const n=+e.target.value;
+        if(Number.isInteger(n)&&n>0&&n<=500000000)state.population[weightKey]=n;
+        else delete state.population[weightKey];
+        saveDraft();renderAll();
+      };
+      document.getElementById('useEstimate').onclick=()=>{delete state.population[weightKey];saveDraft();renderAll()};
+    }
     document.getElementById('distSelect').onchange = e => { selectedDistId = e.target.value; renderAll(); };
     document.getElementById('distSeats').onchange = e => {
       state.seatOverrides[r.district.id] = Math.max(1, Math.min(40, Number(e.target.value) || 1));
@@ -1254,15 +1188,18 @@ function renderSidebar() {
         const pid = inp.dataset.vparty;
         const v = Math.max(0, Number(inp.value) || 0);
         if (isManual) {
-          state.manualSeats[r.district.id][pid] = Math.round(v);
+          state.manualSeats[r.district.id][pid] = Math.min(100,Math.round(v));
         } else {
           if (!state.votes[r.district.id]) state.votes[r.district.id] = {};
-          state.votes[r.district.id][pid] = v;
+          state.votes[r.district.id][pid] = Math.min(v,100);
         }
         saveDraft();
         renderMap();
         // Refresh badges inside district panel without losing focus
         const updated = lastRes.distResults[r.district.id];
+        document.getElementById('winnerNow').textContent=updated.blank?'Unreported':updated.winner.name+' ('+updated.winPct.toFixed(1)+'%)';
+        document.getElementById('countNow').textContent=isManual?updated.seatCount:voteSum().toFixed(1)+'%';
+        panel.querySelector('.total-bar').innerHTML=updated.sorted.map(x=>'<i style="width:'+x.pct+'%;background:'+lastRes.partyById[x.id].color+'"></i>').join('');
         panel.querySelectorAll('[data-vparty]').forEach(other => {
           const id = other.dataset.vparty;
           const badge = other.nextElementSibling;
@@ -1298,7 +1235,7 @@ function renderSidebar() {
     document.getElementById('addParty').onclick = () => {
       const id = 'p_' + Date.now().toString(36);
       state.parties.push({ id, abbr: 'NEW', name: 'New Party', leader: '', color: '#0d9488', ramp: null });
-      for (const d of DATA.districts) {
+      for (const d of activeMap()) {
         if (!state.votes[d.id]) state.votes[d.id] = {};
         state.votes[d.id][id] = 0;
       }
@@ -1340,8 +1277,8 @@ function renderSidebar() {
       <div class="sec">
         <h2>Layers</h2>
         <label class="check-row"><input type="checkbox" id="optDonut" ${state.showDonut ? 'checked' : ''}>Concentric donut chart (Seats / Votes)</label>
-        <label class="check-row"><input type="checkbox" id="optInsets" ${state.showInsets ? 'checked' : ''}>Left zoomed insets (Calcutta, Howrah, Saraikela &amp; Kharsawan)</label>
-        <label class="check-row"><input type="checkbox" id="optCallouts" ${state.showCallouts ? 'checked' : ''}>Leader-line callouts (Chittagong, Cooch Behar, Darjeeling, Hooghly)</label>
+
+
         <label class="check-row"><input type="checkbox" id="optLabels" ${state.showLabels ? 'checked' : ''}>District names</label>
         <label class="check-row"><input type="checkbox" id="optDots" ${state.showDots ? 'checked' : ''}>Seat dots</label>
         <label class="check-row"><input type="checkbox" id="optLegend" ${state.showLegend ? 'checked' : ''}>Bottom legend &amp; results table</label>
@@ -1370,7 +1307,7 @@ function renderSidebar() {
     `;
     document.getElementById('optTitle').oninput = e => { state.title = e.target.value; saveDraft(); renderMap(); };
     document.getElementById('optSubtitle').oninput = e => { state.subtitle = e.target.value; saveDraft(); renderMap(); };
-    [['optDonut','showDonut'],['optInsets','showInsets'],['optCallouts','showCallouts'],['optLabels','showLabels'],['optDots','showDots'],['optLegend','showLegend']].forEach(([id, key]) => {
+    [['optDonut','showDonut'],['optLabels','showLabels'],['optDots','showDots'],['optLegend','showLegend']].forEach(([id, key]) => {
       document.getElementById(id).onchange = e => { state[key] = e.target.checked; saveDraft(); renderMap(); };
     });
     document.getElementById('optDotSize').oninput = e => {
@@ -1448,7 +1385,7 @@ document.getElementById('btnReset').onclick = () => {
   selectedDistId = null;
   try { localStorage.removeItem(DRAFT_KEY); } catch {}
   renderAll();
-  toast('Reset to default 1947 scenario');
+  toast('Reset to the blank United Bengal map');
 };
 
 document.getElementById('importFile').onchange = async e => {
@@ -1457,7 +1394,7 @@ document.getElementById('importFile').onchange = async e => {
   try {
     const obj = JSON.parse(await file.text());
     if (!Array.isArray(obj.parties) || !obj.votes) throw Error('Invalid format');
-    state = Object.assign(defaultState(), obj);
+    state = readScenario(obj);selectedDistId=null;highlightPartyId=null;
     saveDraft(); renderAll(); toast('Scenario imported');
   } catch { toast('Could not read scenario JSON'); }
   e.target.value = '';
@@ -1471,7 +1408,58 @@ document.getElementById('zoomIn').onclick = () => { zoom = Math.min(3.0, Math.ro
 document.getElementById('zoomFit').onclick = () => { zoom = 1; applyZoom(); };
 window.addEventListener('resize', applyZoom);
 
-renderAll();
+function acceptMap(rows){
+ // Validate geometry before changing a working scenario. Never insert the input SVG as markup.
+ Bengal1941.readMap(rows);
+ for(const table of [state.population,state.votes,state.seatOverrides,state.manualSeats]){
+   for(const id of Object.keys(table))if(id.startsWith('custom_')||id.startsWith('map_'))delete table[id];
+ }
+ state.mapRows=rows;state.scope='custom';selectedDistId=null;searchTerm='';activeTab='results';
+ saveDraft();renderAll();toast('District map loaded. Review estimated population weights.');
+}
+function fromSVG(source){
+ if(source.length>3500000||/<!DOCTYPE|<!ENTITY/i.test(source))throw Error('Choose a labelled Geostrat map SVG.');
+ const doc=new DOMParser().parseFromString(source,'image/svg+xml');
+ if(doc.querySelector('parsererror'))throw Error('Invalid SVG.');
+ const names=new Map();
+ for(const g of doc.querySelectorAll('g[clip-path]')){
+   const match=g.getAttribute('clip-path').match(/^url\(#socialMask(\d+)\)$/);
+   if(match)names.set(match[1],Array.from(g.querySelectorAll('text'),el=>el.textContent).join(' ').trim());
+ }
+ const rows=[...doc.querySelectorAll('path[id^="socialArea"]')].map(el=>{
+   const studio=el.id.slice(10);return {studio,name:names.get(studio),path:el.getAttribute('d')};
+ });
+ if(rows.length<2||rows.some(r=>!r.name))throw Error('Export a square Bengal district SVG with district names on.');
+ return rows;
+}
+function readScenario(obj){
+ if(!obj||!Array.isArray(obj.parties)||obj.parties.length<1||obj.parties.length>100||!obj.votes)throw Error('Invalid scenario');
+ if(!obj.parties.every(p=>typeof p.id==='string'&&/^[a-z][a-z0-9_]{0,35}$/i.test(p.id)&&!Object.hasOwn(Object.prototype,p.id)&&/^#[a-f0-9]{6}$/i.test(p.color)&&(!p.ramp||Array.isArray(p.ramp)&&p.ramp.every(c=>/^#[a-f0-9]{6}$/i.test(c)))))throw Error('Invalid parties');
+ const next={...defaultState(),...obj};
+ if(!Object.hasOwn(SCOPES,next.scope)||!['sainte','dhondt','hare','fptp'].includes(next.method)||!Number.isInteger(next.totalSeats)||next.totalSeats<1||next.totalSeats>3000||!Number.isFinite(next.dotSize)||!Number.isFinite(next.borderWidth))throw Error('Invalid settings');
+ for(const key of ['votes','population','manualSeats','metros','swings','seatOverrides'])if(!next[key]||typeof next[key]!=='object'||Array.isArray(next[key]))throw Error('Invalid data');
+ for(const v of Object.values(next.population))if(!Number.isInteger(v)||v<0||v>500000000)throw Error('Invalid weight');
+ for(const row of Object.values(next.manualSeats))if(Object.values(row).some(n=>!Number.isSafeInteger(n)||n<0||n>1000)||Object.values(row).reduce((a,b)=>a+b,0)>1000)throw Error('Invalid seats');
+ for(const row of Object.values(next.votes))if(!row||typeof row!=='object'||Object.values(row).some(n=>!Number.isFinite(n)||n<0||n>100000000))throw Error('Invalid votes');
+ for(const n of Object.values(next.swings))if(!Number.isFinite(n)||Math.abs(n)>100)throw Error('Invalid swing');
+ if(next.mapRows)Bengal1941.readMap(next.mapRows);
+ if(next.scope==='custom'&&!next.mapRows)throw Error('Map not found');
+ return next;
+}
+function begin(){
+ const token=new URLSearchParams(location.search).get('districts');
+ if(token&&/^\d{12,16}$/.test(token)){
+   const key='geostrat.bengal.transfer.'+token;
+   try{
+     let data=localStorage.getItem(key);
+     if(data)acceptMap(JSON.parse(data));else toast('Transfer expired. Send the district map again.');
+     localStorage.removeItem(key);
+   }catch(err){toast(err.message)}
+   history.replaceState(null,'',location.pathname);
+ }
+ renderAll();
+}
+begin();
 })();
 </script>
 </body>
