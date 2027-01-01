@@ -458,8 +458,17 @@ function overlap(a,b){
   if(a[i][1]<b[j][1])i++;else j++;
  }return total;
 }
+let current;
+function modern(){
+ if(!current){
+   const base=window.Bengal2026.map(shape);
+   const cal=place(base.find(d=>d.city));
+   current=base.filter(d=>!d.city).map(d=>place(d,[cal])).concat(cal);
+ }
+ return current;
+}
 let customCache;
-function readMap(rows,wide=false){
+function readMap(rows,wide=false,year=1947){
  if(!Array.isArray(rows)||rows.length<2||rows.length>190||JSON.stringify(rows).length>1600000)throw Error('Choose a Bengal map with 2–190 districts.');
  let seen=new Set();
  const drawn=rows.map(r=>{
@@ -467,9 +476,9 @@ function readMap(rows,wide=false){
    seen.add(String(r.studio));
    return shape({id:'map_'+r.studio,name:r.name,province:'District editor',path:r.path,group:'custom',estimated:true});
  });
- const cal=wide?metro:city;
+ const cal=year===2026?modern().find(d=>d.city):wide?metro:city;
  if(!drawn.some(d=>intersects(d.g,cal.g)&&rawDistance(d.g,6240,3704)>=0))throw Error('Choose a Bengal district map that includes Calcutta.');
- const base=historical(defaults,[cal]), counts=base.map(()=>({total:0,parts:new Map()}));
+ const base=year===2026?modern():historical(defaults,[cal]), counts=base.map(()=>({total:0,parts:new Map()}));
  for(let y=2450.5;y<4350;y+=1){
    const targets=drawn.map(d=>[d,strips(d.g,y)]).filter(([,s])=>s.length);
    const masks=strips(cal.g,y);
@@ -489,12 +498,13 @@ function readMap(rows,wide=false){
    return {d,ratios,frac:Math.min(1,covered/(denom||1))};
  });
  if(shares.find(o=>o.d.id==='calcutta').frac<.95)throw Error('The selected region must cover the selected Calcutta boundary.');
- return customCache={rows,drawn,shares,wide};
+ return customCache={rows,drawn,shares,wide,year,cal};
 }
-function custom(rows,wide){
- if(!customCache||customCache.rows!==rows||customCache.wide!==wide)customCache=readMap(rows,wide);
+function custom(rows,wide,year){
+ if(!customCache||customCache.rows!==rows||customCache.wide!==wide||customCache.year!==year)customCache=readMap(rows,wide,year);
  const {drawn,shares}=customCache;
- const active=[{...(wide?metro:city),underlay:[]}];
+ const active=[{...customCache.cal,underlay:[]}];
+ const field=year===2026?'pop2026':'pop1941';
  const pop={},best={},sample={},rest=[],absorbed=new Set();
  for(const d of drawn){
    const a=place({...d},active);
@@ -507,23 +517,23 @@ function custom(rows,wide){
  if(!rest.length)throw Error('Choose a map with districts outside the city limits.');
  for(const {d,ratios,frac} of shares){
    if(active.some(c=>c.id===d.id))continue;
-   let rem=Math.round(d.pop1941*frac);
+   let rem=Math.round(d[field]*frac);
    const parts=ratios.filter(([id])=>!absorbed.has(id)).sort((a,b)=>a[1]-b[1]);
    if(!parts.length&&rem&&d.city)throw Error('City coverage is incomplete. Check the district map.');
    parts.forEach(([id,ratio],i)=>{
-     let n=i===parts.length-1?rem:Math.min(rem,Math.round(d.pop1941*ratio));rem-=n;
+     let n=i===parts.length-1?rem:Math.min(rem,Math.round(d[field]*ratio));rem-=n;
      pop[id]=(pop[id]||0)+n;
-     if(n>(best[id]||0)){best[id]=n;sample[id]=sampleFrom[d.id]||d.id}
+     if(n>(best[id]||0)){best[id]=n;sample[id]=d.sample||sampleFrom[d.id]||d.id}
    });
  }
- for(const a of rest){a.pop1941=pop[a.id]||0;a.sample=sample[a.id]}
+ for(const a of rest){a[field]=pop[a.id]||0;a.sample=sample[a.id]}
  // The district editor's modern Kolkata also contains territory outside the census city.
  // Keep one Calcutta constituency and return the outlying piece to its 24 Parganas host.
  const outer=rest.find(d=>(d.id==='map_569'||/^(kolkata|calcutta)$/i.test(d.name))&&rawDistance(d.g,6240,3704)>=0);
  const host=rest.find(d=>d!==outer&&/^(South )?24 Parganas$/i.test(d.name))||rest.find(d=>d.id==='map_568'&&d!==outer);
  if(outer&&host&&!wide&&intersects(outer.g,host.g)){
    host.path+=outer.path;
-   host.pop1941+=outer.pop1941;
+   host[field]+=outer[field];
    rest.splice(rest.indexOf(outer),1);
  }
  for(const a of rest)if(active.some(c=>c.name.toLowerCase()===a.name.toLowerCase()))a.name+=' District';
@@ -531,12 +541,13 @@ function custom(rows,wide){
 }
 let cached;
 function districts(state,data){
- const wide=!!state.urbanBelt,key=state.scope+':'+wide;
+ const year=state.year||1947,wide=year===1947&&!!state.urbanBelt,key=year+':'+state.scope+':'+wide;
+ if(state.scope==='modern')return modern();
  if(cached&&cached.key===key&&cached.rows===state.mapRows)return cached.list;
  const isLegacy=/^extended3[89]$/.test(state.scope);
  const src=isLegacy?legacyRows(data,state.scope):defaults.filter(d=>state.scope==='princely30'?['core','princely'].includes(d.group):state.scope==='bengal29'?['core','sylhet'].includes(d.group):true);
  const cal=wide?metro:isLegacy?cityDistrict(src.find(d=>d.id==='calcutta')):city;
- const list=state.scope==='custom'?custom(state.mapRows,wide):historical(src,[cal]);
+ const list=state.scope==='custom'?custom(state.mapRows,wide,year):historical(src,[cal]);
  cached={key,rows:state.mapRows,list};
  return list;
 }
