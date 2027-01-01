@@ -478,7 +478,7 @@ function readMap(rows,wide=false,year=1947){
  });
  const cal=year===2026?modern().find(d=>d.city):wide?metro:city;
  if(!drawn.some(d=>intersects(d.g,cal.g)&&rawDistance(d.g,6240,3704)>=0))throw Error('Choose a Bengal district map that includes Calcutta.');
- const base=year===2026?modern():historical(defaults,[cal]), counts=base.map(()=>({total:0,parts:new Map()}));
+ const base=year===2026?modern():historical(defaults,[cal]).map(d=>year===2027?{...d,pop2027:window.Bengal2027[d.id]}:d), counts=base.map(()=>({total:0,parts:new Map()}));
  for(let y=2450.5;y<4350;y+=1){
    const targets=drawn.map(d=>[d,strips(d.g,y)]).filter(([,s])=>s.length);
    const masks=strips(cal.g,y);
@@ -504,7 +504,8 @@ function custom(rows,wide,year){
  if(!customCache||customCache.rows!==rows||customCache.wide!==wide||customCache.year!==year)customCache=readMap(rows,wide,year);
  const {drawn,shares}=customCache;
  const active=[{...customCache.cal,underlay:[]}];
- const field=year===2026?'pop2026':'pop1941';
+ if(year===2027)active[0].pop2027=window.Bengal2027.calcutta;
+ const field=year===2026?'pop2026':year===2027?'pop2027':'pop1941';
  const pop={},best={},sample={},rest=[],absorbed=new Set();
  for(const d of drawn){
    const a=place({...d},active);
@@ -547,7 +548,8 @@ function districts(state,data){
  const isLegacy=/^extended3[89]$/.test(state.scope);
  const src=isLegacy?legacyRows(data,state.scope):defaults.filter(d=>state.scope==='princely30'?['core','princely'].includes(d.group):state.scope==='bengal29'?['core','sylhet'].includes(d.group):true);
  const cal=wide?metro:isLegacy?cityDistrict(src.find(d=>d.id==='calcutta')):city;
- const list=state.scope==='custom'?custom(state.mapRows,wide,year):historical(src,[cal]);
+ let list=state.scope==='custom'?custom(state.mapRows,wide,year):historical(src,[cal]);
+ if(year===2027)list=list.map(d=>({...d,estimated:true,pop2027:state.scope==='united'?window.Bengal2027[d.id]:d.pop2027}));
  cached={key,rows:state.mapRows,list};
  return list;
 }
