@@ -294,7 +294,7 @@ function drawing(atlas,model,selected,semi=[],light=[]) {
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="4096" viewBox="0 0 2000 2000" role="img">'+
     '<title>'+esc(title)+'</title>'+
-    '<desc>Orthographic projection. '+(isCountry&&!model.neighbours?'Country outlines from Natural Earth.':'Scenario boundaries from Indian Map Studio. World map from Natural Earth.')+
+    '<desc>Orthographic projection. '+(isCountry&&!model.neighbours?'Country outlines from Natural Earth.':'Scenario boundaries from Geostrat Map Studio. World map from Natural Earth.')+
     (model.neighbours?' Tibet follows the Tibet Autonomous Region outline.':'')+
     (model.world?' Studio regions are hypothetical overlays.':'')+
     (light.length?' Light highlights include '+esc(areaLabel(model,light))+'.':'')+
