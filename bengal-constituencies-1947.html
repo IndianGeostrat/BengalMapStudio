@@ -1,0 +1,1478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>United Bengal · 1947 Constituency Map | Geostrat Map Studio</title>
+<style>
+:root{
+  --green:#00674f;
+  --green-dark:#00503d;
+  --ink:#172f2c;
+  --muted:#5a706c;
+  --border:#d8e3df;
+  --wash:#edf6f2;
+  --panel:#ffffff;
+  --bg:#eef2f1;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:14px/1.45 "Segoe UI","Nirmala UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+header{
+  height:62px;flex:none;background:#fff;border-bottom:1px solid var(--border);
+  padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:5
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{
+  width:34px;height:34px;border-radius:9px;background:var(--green);color:#fff;
+  display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:-.5px;flex:none
+}
+.brand h1{margin:0;font-size:17px;letter-spacing:-.4px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.35px;margin-top:-1px}
+.top-actions{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+button,select,input,textarea,.btn-link{font:inherit;color:inherit}
+button,.btn-link{
+  border:1px solid var(--border);background:#fff;border-radius:8px;min-height:34px;padding:0 11px;
+  font-size:12.5px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  text-decoration:none;white-space:nowrap;transition:background .12s,border-color .12s
+}
+button:hover,.btn-link:hover{background:#eff6f3;border-color:#b3ccc2}
+button:focus-visible,select:focus-visible,input:focus-visible,.btn-link:focus-visible{outline:2px solid #0c8569;outline-offset:1px}
+.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.primary:hover{background:var(--green-dark);border-color:var(--green-dark)}
+.warn-pill{
+  font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+  background:#fff4d8;color:#875309;padding:4px 8px;border-radius:999px;border:1px solid #f0d79a;white-space:nowrap
+}
+main{flex:1;min-height:0;display:grid;grid-template-columns:360px minmax(0,1fr)}
+aside{
+  background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0;min-width:0;z-index:2
+}
+nav.tabs{display:flex;border-bottom:1px solid var(--border);padding:0 10px;gap:2px;flex:none;background:#fafcfb}
+nav.tabs button{
+  flex:1;min-height:44px;border:0;border-radius:0;background:none;border-bottom:2.5px solid transparent;
+  color:var(--muted);font-size:12.5px;font-weight:650;padding:0 4px
+}
+nav.tabs button[aria-selected=true]{color:var(--green);border-bottom-color:var(--green);background:transparent}
+#sidePanel{flex:1;overflow:auto;padding:0;scrollbar-width:thin}
+.sec{padding:14px 16px;border-bottom:1px solid var(--border)}
+.sec:last-child{border-bottom:0}
+.sec h2{margin:0 0 8px;font-size:13.5px;font-weight:750;color:#11322e;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sec p.note{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+.field{display:block;font-size:12px;font-weight:650;color:#35524e;margin-top:10px}
+.field:first-child{margin-top:0}
+.field select,.field input[type=text],.field input[type=number],.field textarea{
+  width:100%;margin-top:4px;padding:7px 9px;border:1px solid #cfdbd7;border-radius:7px;background:#fff;font-size:13px;font-weight:400
+}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.check-row{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:7px;cursor:pointer;font-weight:500}
+.check-row input{accent-color:var(--green);width:15px;height:15px;margin:0}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.preset-grid button{font-size:12px;min-height:33px;padding:4px 6px;white-space:normal;line-height:1.2}
+.preset-grid button.active{background:var(--wash);border-color:var(--green);color:var(--green)}
+.summary-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px
+}
+.kpi{background:#f3f7f6;border:1px solid #e1eae6;border-radius:8px;padding:7px 8px;text-align:center}
+.kpi b{display:block;font-size:16px;font-weight:800;line-height:1.15;color:#11322e}
+.kpi span{display:block;font-size:10.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.dist-search{margin-bottom:8px}
+.dist-search input{width:100%;padding:7px 9px;border:1px solid #cfdbd7;border-radius:7px;font-size:12.5px}
+.dist-list{max-height:310px;overflow:auto;border:1px solid var(--border);border-radius:8px}
+.dist-item{
+  width:100%;border:0;border-bottom:1px solid #edf2f0;border-radius:0;min-height:36px;padding:5px 9px;
+  display:flex;align-items:center;gap:8px;text-align:left;background:#fff;font-size:12.5px;font-weight:550
+}
+.dist-item:last-child{border-bottom:0}
+.dist-item:hover{background:#f2f8f5}
+.dist-item.active{background:#e3f3ec;box-shadow:inset 3px 0 var(--green)}
+.dist-item .sw{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid #0002}
+.dist-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dist-item .meta{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+.dist-item .st{font-size:11px;font-weight:750;background:#eef3f2;padding:1px 6px;border-radius:999px;flex:none;min-width:24px;text-align:center}
+.swing-row{display:grid;grid-template-columns:56px 1fr 44px;align-items:center;gap:6px;margin-top:6px;font-size:12px}
+.swing-row .tag{font-weight:750;display:flex;align-items:center;gap:4px}
+.swing-row .tag i{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
+.swing-row input[type=range]{width:100%;accent-color:var(--green)}
+.swing-row output{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:#274440}
+.vote-row{
+  display:grid;grid-template-columns:14px 1fr 64px 36px;align-items:center;gap:7px;
+  padding:5px 0;border-bottom:1px solid #eef2f1;font-size:12.5px
+}
+.vote-row:last-child{border-bottom:0}
+.vote-row .sw{width:12px;height:12px;border-radius:3px;border:1px solid #0002}
+.vote-row .pname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.vote-row input{padding:4px 6px;border:1px solid #cddad5;border-radius:6px;text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px}
+.vote-row .sbadge{text-align:center;font-weight:800;font-size:12px;background:#f0f5f4;border-radius:5px;padding:2px 0;font-variant-numeric:tabular-nums}
+.party-card{
+  border:1px solid var(--border);border-radius:9px;padding:9px;margin-bottom:8px;background:#fbfdfc
+}
+.party-card-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.party-card-head input[type=color]{width:32px;height:28px;padding:2px;border:1px solid #c7d5d0;border-radius:6px;flex:none;cursor:pointer}
+.party-card-head input[type=text]{padding:4px 7px;border:1px solid #cfdbd7;border-radius:6px;font-size:12.5px;min-width:0}
+.party-card-head .abbr{width:64px;font-weight:750}
+.party-card-head .full{flex:1}
+.party-card-sub{display:flex;align-items:center;gap:6px}
+.party-card-sub input[type=text]{flex:1;padding:4px 7px;border:1px solid #cfdbd7;border-radius:6px;font-size:12px}
+.ramp-mini{display:flex;height:8px;border-radius:3px;overflow:hidden;margin-top:6px}
+.ramp-mini i{flex:1}
+#stage{
+  display:flex;flex-direction:column;min-width:0;min-height:0;
+  background:radial-gradient(#c6d3cf66 .9px,transparent 1px) 0 0/16px 16px,#eaefee
+}
+.stage-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 16px;flex:none;border-bottom:1px solid #d9e3e0;background:#f4f7f6
+}
+.stage-info{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage-info i{width:7px;height:7px;border-radius:50%;background:#139b6e;flex:none}
+.zoom-tools{display:flex;align-items:center;gap:3px;flex:none}
+.zoom-tools button{min-height:29px;padding:0 8px;font-size:12.5px;background:#fff}
+.zoom-tools output{min-width:46px;text-align:center;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+#viewport{flex:1;min-height:0;overflow:auto;position:relative;display:flex;align-items:center;justify-content:center;padding:16px}
+#paper{
+  background:#fff;box-shadow:0 8px 30px #122f291c,0 0 0 1px #19383214;border-radius:4px;
+  flex:none;transform-origin:center center
+}
+#paper svg{display:block;width:100%;height:auto}
+#paper .dist-shape{cursor:pointer;transition:filter .1s}
+#paper .dist-shape:hover{filter:brightness(.93)}
+#paper .dist-shape.selected{stroke:#111827!important;stroke-width:2.6px!important}
+#paper .dist-shape.dimmed{opacity:.24}
+#tooltip{
+  position:fixed;z-index:30;pointer-events:none;background:#102524f5;color:#fff;
+  padding:10px 12px;border-radius:9px;box-shadow:0 12px 30px #06181642;font-size:12px;min-width:215px;max-width:280px
+}
+#tooltip h3{margin:0;font-size:13.5px;font-weight:750;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+#tooltip .tsub{font-size:11px;color:#b2cbc6;margin-bottom:6px}
+#tooltip table{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+#tooltip td{padding:2px 0;border-bottom:1px solid #ffffff14}
+#tooltip tr:last-child td{border-bottom:0}
+#tooltip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+#tooltip td.r{text-align:right;font-weight:700}
+#toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:40;
+  background:#12332e;color:#fff;padding:9px 15px;border-radius:9px;font-size:12.5px;font-weight:600;
+  box-shadow:0 10px 28px #0a201c40
+}
+.small-btn{min-height:27px;padding:0 8px;font-size:11.5px}
+.danger{color:#a12626;border-color:#e8c5c5}
+.danger:hover{background:#fdf2f2;border-color:#dca4a4}
+.total-bar{height:6px;border-radius:4px;overflow:hidden;display:flex;background:#e8efed;margin:6px 0}
+.total-bar i{display:block;height:100%}
+[hidden]{display:none!important}
+@media(max-width:900px){
+  main{grid-template-columns:1fr;grid-template-rows:minmax(360px,54dvh) 1fr}
+  aside{order:2;border-right:0;border-top:1px solid var(--border)}
+  #stage{order:1}
+  header{height:auto;min-height:54px;flex-wrap:wrap;padding:8px 12px}
+  .warn-pill{display:none}
+  .top-actions button span,.top-actions .btn-link span{display:none}
+  .brand h1{font-size:15px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-mark">UB</div>
+    <div>
+      <h1>United Bengal · 1947 Constituencies</h1>
+      <small>Geostrat Map Studio · Extended 1947 Districts</small>
+    </div>
+    <span class="warn-pill">Hypothetical Simulation</span>
+  </div>
+  <div class="top-actions">
+    <a class="btn-link" href="./index.html" title="Back to Geostrat Map Studio">← <span>Map Studio</span></a>
+    <a class="btn-link" href="./bengal-1947.html" title="1947 historical reference"><span>1947 Atlas</span></a>
+    <button id="btnReset" title="Reset to default hypothetical scenario">↺ <span>Reset</span></button>
+    <button id="btnExportSvg"><span>Export SVG</span></button>
+    <button id="btnExportPng" class="primary">↓ <span>Export PNG</span></button>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <nav class="tabs" role="tablist" aria-label="Editor sections">
+      <button role="tab" data-tab="results" aria-selected="true">Results</button>
+      <button role="tab" data-tab="district" aria-selected="false">District</button>
+      <button role="tab" data-tab="parties" aria-selected="false">Parties</button>
+      <button role="tab" data-tab="display" aria-selected="false">Display</button>
+    </nav>
+    <div id="sidePanel"></div>
+  </aside>
+
+  <section id="stage" aria-label="Map preview">
+    <div class="stage-bar">
+      <div class="stage-info"><i></i><span id="stageSummary">Extended United Bengal · 39 districts · 350 seats (D'Hondt PR)</span></div>
+      <div class="zoom-tools">
+        <button id="zoomOut" aria-label="Zoom out">−</button>
+        <output id="zoomVal">100%</output>
+        <button id="zoomIn" aria-label="Zoom in">+</button>
+        <button id="zoomFit">Fit</button>
+      </div>
+    </div>
+    <div id="viewport">
+      <div id="paper"></div>
+    </div>
+  </section>
+</main>
+
+<div id="tooltip" hidden></div>
+<div id="toast" hidden></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script src="bengal-constituencies-data.js"></script>
+<script>
+(() => {
+'use strict';
+
+const DATA = window.BENGAL_CONST_DATA;
+if (!DATA || !Array.isArray(DATA.districts)) {
+  document.getElementById('paper').innerHTML = '<div style="padding:36px;color:#922">Could not load bengal-constituencies-data.js</div>';
+  return;
+}
+
+const SVG_W = 1600;
+const SVG_H = 1140;
+const MAP_SCALE = 0.548;
+const MAP_TX = 358;
+const MAP_TY = 48;
+const DRAFT_KEY = 'geostrat.bengal.constituencies.v1';
+
+const SCOPES = {
+  extended39: { label: 'Extended · 39 districts (with Purnea)', test: () => true },
+  extended38: { label: 'Extended · 38 districts (ex-Purnea)', test: d => d.group !== 'purnea' },
+  princely30: { label: 'Core + Princely · 30 districts', test: d => d.group === 'core' || d.group === 'princely' },
+  bengal29:   { label: '1947 Bengal + Sylhet · 29 districts', test: d => d.group === 'core' || d.group === 'sylhet' }
+};
+
+// Default 9-party hypothetical 1947 Sovereign United Bengal scenario
+// 7-stop ramps correspond to: <25%, 25-30%, 30-35%, 35-40%, 40-45%, 45-50%, 50%+
+const DEFAULT_PARTIES = [
+  { id:'bnc', abbr:'BNC', name:'Bengal National Congress', leader:'Sarat Chandra Bose', color:'#0d8cd4',
+    ramp:['#b7dff6','#87c6ee','#56ade6','#2392dc','#0b74ba','#06558d','#04355a'] },
+  { id:'ml',  abbr:'ML',  name:'Bengal Muslim League',     leader:'H. S. Suhrawardy',   color:'#169873',
+    ramp:['#b5e8d9','#80d5bc','#4bc09e','#1da680','#0e8262','#085e46','#053b2c'] },
+  { id:'blf', abbr:'BLF', name:'Bengal Left Front',        leader:'Muzaffar Ahmad',     color:'#e32628',
+    ramp:['#f9b6b6','#f58586','#ef5456','#e32628','#bd1618','#8c0c0e','#5e0608'] },
+  { id:'kpp', abbr:'KPP', name:'Krishak Praja Party',      leader:'A. K. Fazlul Huq',   color:'#6ab41a',
+    ramp:['#cfeaa8','#b0dd72','#8fcd3e','#6ab41a','#4f8f10','#376909','#224404'] },
+  { id:'bhm', abbr:'BHM', name:'Hindu Mahasabha',          leader:'Syama Prasad Mookerjee', color:'#f07716',
+    ramp:['#fcd4b0','#fab77d','#f79948','#f07716','#c95c09','#984204','#682b02'] },
+  { id:'jap', abbr:'JAP', name:'Jharkhand–Santal Party',   leader:'Jaipal Singh Munda', color:'#e6b40c',
+    ramp:['#fcefa6','#fae26f','#f5d038','#e6b40c','#bc9006','#8d6903','#5c4301'] },
+  { id:'ukf', abbr:'UKF', name:'Uttarbanga–Kamtapur',      leader:'Upendra Nath Barman', color:'#6f94d9',
+    ramp:['#d7e2f7','#b7caf0','#93b0e6','#6f94d9','#4f73b8','#38538a','#23355a'] },
+  { id:'bsl', abbr:'BSL', name:'Barak–Sylhet League',      leader:'A. M. Mazumdar',     color:'#7e4fd1',
+    ramp:['#dcccf5','#bfa3ed','#9f77e2','#7e4fd1','#6034aa','#45227e','#2b1452'] },
+  { id:'pta', abbr:'PTA', name:'Purbanchal Tribal Alliance', leader:'Sneha Kumar Chakma', color:'#c83e85',
+    ramp:['#f4c2dc','#ea96c2','#de68a5','#c83e85','#9e2966','#741b49','#4b0f2f'] }
+];
+
+// Carefully handcrafted baseline vote shares (%) per 1947 district so East/West/North/Rarh/Hills
+// reflect distinct regional political dynamics while staying balanced and competitive.
+const BASE_VOTES = {
+  // West Bengal core
+  calcutta:        { bnc:30, ml:20, blf:24, kpp:5,  bhm:17, jap:0,  ukf:1,  bsl:1,  pta:2 },
+  howrah:          { bnc:33, ml:18, blf:26, kpp:6,  bhm:15, jap:0,  ukf:1,  bsl:0,  pta:1 },
+  hooghly:         { bnc:35, ml:16, blf:25, kpp:7,  bhm:15, jap:1,  ukf:1,  bsl:0,  pta:0 },
+  '24_parganas':   { bnc:31, ml:25, blf:22, kpp:8,  bhm:12, jap:1,  ukf:1,  bsl:0,  pta:0 },
+  midnapore:       { bnc:44, ml:8,  blf:23, kpp:5,  bhm:16, jap:4,  ukf:0,  bsl:0,  pta:0 },
+  bankura:         { bnc:42, ml:6,  blf:17, kpp:4,  bhm:20, jap:11, ukf:0,  bsl:0,  pta:0 },
+  birbhum:         { bnc:36, ml:21, blf:18, kpp:7,  bhm:13, jap:5,  ukf:0,  bsl:0,  pta:0 },
+  burdwan:         { bnc:37, ml:17, blf:24, kpp:5,  bhm:14, jap:3,  ukf:0,  bsl:0,  pta:0 },
+  murshidabad:     { bnc:29, ml:38, blf:13, kpp:12, bhm:7,  jap:1,  ukf:0,  bsl:0,  pta:0 },
+  nadia:           { bnc:24, ml:34, blf:15, kpp:15, bhm:11, jap:1,  ukf:0,  bsl:0,  pta:0 },
+  malda:           { bnc:27, ml:35, blf:14, kpp:11, bhm:8,  jap:2,  ukf:3,  bsl:0,  pta:0 },
+  // Central & East Bengal core
+  jessore:         { bnc:25, ml:33, blf:11, kpp:22, bhm:9,  jap:0,  ukf:0,  bsl:0,  pta:0 },
+  khulna:          { bnc:28, ml:24, blf:14, kpp:21, bhm:13, jap:0,  ukf:0,  bsl:0,  pta:0 },
+  faridpur:        { bnc:24, ml:28, blf:9,  kpp:31, bhm:8,  jap:0,  ukf:0,  bsl:0,  pta:0 },
+  bakarganj:       { bnc:16, ml:29, blf:6,  kpp:44, bhm:5,  jap:0,  ukf:0,  bsl:0,  pta:0 },
+  dacca:           { bnc:23, ml:39, blf:11, kpp:20, bhm:6,  jap:0,  ukf:0,  bsl:1,  pta:0 },
+  mymensingh:      { bnc:18, ml:36, blf:12, kpp:28, bhm:4,  jap:0,  ukf:2,  bsl:0,  pta:0 },
+  tippera:         { bnc:19, ml:42, blf:8,  kpp:24, bhm:4,  jap:0,  ukf:0,  bsl:1,  pta:2 },
+  noakhali:        { bnc:14, ml:52, blf:6,  kpp:23, bhm:3,  jap:0,  ukf:0,  bsl:2,  pta:0 },
+  chittagong:      { bnc:18, ml:47, blf:10, kpp:15, bhm:5,  jap:0,  ukf:0,  bsl:1,  pta:4 },
+  cht:             { bnc:17, ml:10, blf:5,  kpp:6,  bhm:3,  jap:0,  ukf:0,  bsl:0,  pta:59 },
+  pabna:           { bnc:19, ml:35, blf:11, kpp:29, bhm:5,  jap:0,  ukf:1,  bsl:0,  pta:0 },
+  bogra:           { bnc:15, ml:39, blf:9,  kpp:33, bhm:3,  jap:0,  ukf:1,  bsl:0,  pta:0 },
+  rajshahi:        { bnc:20, ml:29, blf:24, kpp:20, bhm:4,  jap:2,  ukf:1,  bsl:0,  pta:0 },
+  // North Bengal & Princely
+  dinajpur:        { bnc:20, ml:25, blf:27, kpp:14, bhm:4,  jap:2,  ukf:8,  bsl:0,  pta:0 },
+  rangpur:         { bnc:16, ml:31, blf:10, kpp:26, bhm:3,  jap:0,  ukf:14, bsl:0,  pta:0 },
+  jalpaiguri:      { bnc:22, ml:14, blf:25, kpp:6,  bhm:6,  jap:2,  ukf:25, bsl:0,  pta:0 },
+  darjeeling:      { bnc:26, ml:5,  blf:22, kpp:2,  bhm:7,  jap:0,  ukf:36, bsl:0,  pta:2 },
+  cooch_behar:     { bnc:23, ml:15, blf:8,  kpp:6,  bhm:5,  jap:0,  ukf:43, bsl:0,  pta:0 },
+  tripura:         { bnc:28, ml:16, blf:13, kpp:5,  bhm:7,  jap:0,  ukf:0,  bsl:2,  pta:29 },
+  // Assam extended
+  sylhet:          { bnc:21, ml:30, blf:7,  kpp:8,  bhm:4,  jap:0,  ukf:0,  bsl:29, pta:1 },
+  cachar:          { bnc:27, ml:19, blf:9,  kpp:3,  bhm:9,  jap:0,  ukf:0,  bsl:31, pta:2 },
+  goalpara:        { bnc:21, ml:28, blf:7,  kpp:12, bhm:4,  jap:0,  ukf:28, bsl:0,  pta:0 },
+  // Bihar & Eastern States extended
+  manbhum:         { bnc:30, ml:8,  blf:15, kpp:3,  bhm:10, jap:34, ukf:0,  bsl:0,  pta:0 },
+  singhbhum:       { bnc:26, ml:6,  blf:11, kpp:2,  bhm:11, jap:44, ukf:0,  bsl:0,  pta:0 },
+  santal_parganas: { bnc:24, ml:13, blf:9,  kpp:5,  bhm:9,  jap:40, ukf:0,  bsl:0,  pta:0 },
+  saraikela:       { bnc:20, ml:4,  blf:6,  kpp:1,  bhm:11, jap:58, ukf:0,  bsl:0,  pta:0 },
+  kharsawan:       { bnc:18, ml:3,  blf:5,  kpp:1,  bhm:9,  jap:64, ukf:0,  bsl:0,  pta:0 },
+  purnea:          { bnc:31, ml:34, blf:10, kpp:11, bhm:6,  jap:5,  ukf:3,  bsl:0,  pta:0 }
+};
+
+// Visual placement tuning in raw data coordinates (relative to district pole px,py)
+// "inset" pulls district into the left inset column (Madrid/Ceuta/Melilla style)
+// "callout" pulls label + seat dots outside with a crisp leader line (Biscay/Barcelona style)
+const LAYOUT = {
+  calcutta:        { inset: 'calcutta', marker: 'star' },
+  howrah:          { inset: 'howrah',   marker: 'none' },
+  saraikela:       { inset: 'saraikela', marker: 'none' },
+  kharsawan:       { inset: 'kharsawan', marker: 'none' },
+  chittagong:      { callout: [1342, 1280, 3], labelTop: true },
+  cooch_behar:     { callout: [1028, 32, 3],   labelTop: true },
+  darjeeling:      { callout: [615, 22, 2],    labelTop: true, short: true },
+  hooghly:         { callout: [620, 1418, 3],  labelTop: true },
+  cht:             { dx: 12, dy: 0, cols: 2, short: true },
+  '24_parganas':   { dx: 6,  dy: 30, cols: 4 },
+  bakarganj:       { dx: -4, dy: -12, cols: 4 },
+  khulna:          { dx: 0,  dy: -16, cols: 3 },
+  noakhali:        { dx: -2, dy: 4, cols: 3 },
+  tippera:         { dx: 4,  dy: 4, cols: 4 },
+  faridpur:        { dx: 2,  dy: 4, cols: 4 },
+  dacca:           { dx: 0,  dy: 0, cols: 5 },
+  mymensingh:      { dx: 0,  dy: -4, cols: 6 },
+  sylhet:          { dx: 4,  dy: 0, cols: 4 },
+  tripura:         { dx: 6,  dy: -10, cols: 2 },
+  cachar:          { dx: -4, dy: -4, cols: 2 },
+  goalpara:        { dx: 0,  dy: -6, cols: 3 },
+  rangpur:         { dx: 2,  dy: 10, cols: 4 },
+  jalpaiguri:      { dx: -24, dy: 6, cols: 3 },
+  dinajpur:        { dx: 0,  dy: 4, cols: 3 },
+  purnea:          { dx: 0,  dy: 4, cols: 4 },
+  santal_parganas: { dx: 0,  dy: 6, cols: 4 },
+  manbhum:         { dx: -4, dy: 6, cols: 3 },
+  singhbhum:       { dx: -16, dy: -4, cols: 3 },
+  midnapore:       { dx: -12, dy: 0, cols: 4 },
+  bankura:         { dx: -4, dy: 0, cols: 3 },
+  burdwan:         { dx: -6, dy: -8, cols: 3 },
+  birbhum:         { dx: -4, dy: 2, cols: 3 },
+  murshidabad:     { dx: 0,  dy: 0, cols: 3 },
+  nadia:           { dx: 4,  dy: 0, cols: 3 },
+  malda:           { dx: 0,  dy: 0, cols: 3 },
+  rajshahi:        { dx: -4, dy: 0, cols: 3 },
+  bogra:           { dx: 0,  dy: 0, cols: 3 },
+  pabna:           { dx: 0,  dy: 0, cols: 3 },
+  jessore:         { dx: 0,  dy: 2, cols: 3 }
+};
+
+// --- Color ramp helpers ---
+function hexToRgb(hex) {
+  const h = (hex || '#666666').replace('#', '');
+  const v = h.length === 3 ? h.split('').map(c => c + c).join('') : h.padEnd(6, '0').slice(0, 6);
+  const n = parseInt(v, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0, s = 0, l = (max + min) / 2;
+  if (d) {
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+      case g: h = ((b - r) / d + 2) / 6; break;
+      case b: h = ((r - g) / d + 4) / 6; break;
+    }
+  }
+  return [h, s, l];
+}
+function hslToHex(h, s, l) {
+  const hue2rgb = (p, q, t) => {
+    if (t < 0) t += 1; if (t > 1) t -= 1;
+    if (t < 1/6) return p + (q - p) * 6 * t;
+    if (t < 1/2) return q;
+    if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+    return p;
+  };
+  let r, g, b;
+  if (!s) { r = g = b = l; }
+  else {
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    r = hue2rgb(p, q, h + 1/3); g = hue2rgb(p, q, h); b = hue2rgb(p, q, h - 1/3);
+  }
+  return '#' + [r, g, b].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
+}
+function buildRamp(color) {
+  const [r, g, b] = hexToRgb(color);
+  const [h, s] = rgbToHsl(r, g, b);
+  const ls = [0.85, 0.74, 0.62, 0.49, 0.39, 0.29, 0.19];
+  const ss = [0.68, 0.76, 0.80, Math.min(0.95, s * 1.05), Math.min(0.95, s * 1.05), Math.min(0.95, s * 1.05), Math.min(0.95, s * 1.02)];
+  return ls.map((l, i) => hslToHex(h, Math.max(0.18, s > 0.08 ? ss[i] : 0.12), l));
+}
+function textColorFor(hex) {
+  const [r, g, b] = hexToRgb(hex);
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return lum > 0.56 ? '#142026' : '#ffffff';
+}
+function rampIndex(pct) {
+  if (pct < 25) return 0;
+  if (pct < 30) return 1;
+  if (pct < 35) return 2;
+  if (pct < 40) return 3;
+  if (pct < 45) return 4;
+  if (pct < 50) return 5;
+  return 6;
+}
+function partyRamp(p) {
+  return (p.ramp && p.ramp.length === 7) ? p.ramp : buildRamp(p.color);
+}
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtNum(n) { return Math.round(n).toLocaleString('en-US'); }
+function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+// --- Apportionment ---
+function apportionDistrictSeats(scopeDistricts, totalSeats) {
+  const seats = {};
+  const minSeat = 1;
+  const remaining = Math.max(0, totalSeats - scopeDistricts.length * minSeat);
+  const totalPop = scopeDistricts.reduce((a, d) => a + d.pop1941, 0) || 1;
+  const fracs = [];
+  let used = 0;
+  for (const d of scopeDistricts) {
+    const exact = (d.pop1941 / totalPop) * remaining;
+    const base = Math.floor(exact);
+    seats[d.id] = minSeat + base;
+    used += base;
+    fracs.push({ id: d.id, f: exact - base });
+  }
+  fracs.sort((a, b) => b.f - a.f);
+  for (let i = 0; i < remaining - used; i++) {
+    seats[fracs[i % fracs.length].id]++;
+  }
+  return seats;
+}
+
+function allocateSeats(voteMap, seatCount, method, thresholdPct, partyIds) {
+  const res = {};
+  for (const id of partyIds) res[id] = 0;
+  if (seatCount <= 0) return res;
+  const total = partyIds.reduce((a, id) => a + Math.max(0, Number(voteMap[id]) || 0), 0);
+  if (total <= 0) return res;
+
+  if (method === 'fptp') {
+    let best = partyIds[0], bestV = -1;
+    for (const id of partyIds) {
+      const v = Number(voteMap[id]) || 0;
+      if (v > bestV) { bestV = v; best = id; }
+    }
+    res[best] = seatCount;
+    return res;
+  }
+
+  let eligible = partyIds.filter(id => ((Number(voteMap[id]) || 0) / total * 100) >= thresholdPct);
+  if (!eligible.length) eligible = partyIds.filter(id => (Number(voteMap[id]) || 0) > 0);
+  if (!eligible.length) return res;
+
+  if (method === 'hare') {
+    const elTotal = eligible.reduce((a, id) => a + (Number(voteMap[id]) || 0), 0);
+    const quota = elTotal / seatCount;
+    let given = 0;
+    const rems = [];
+    for (const id of eligible) {
+      const v = Number(voteMap[id]) || 0;
+      const q = Math.floor(v / quota);
+      res[id] = q;
+      given += q;
+      rems.push({ id, r: v - q * quota, v });
+    }
+    rems.sort((a, b) => b.r - a.r || b.v - a.v);
+    for (let i = 0; i < seatCount - given; i++) res[rems[i % rems.length].id]++;
+    return res;
+  }
+
+  // D'Hondt (1,2,3...) or Sainte-Laguë (1,3,5...)
+  for (let s = 0; s < seatCount; s++) {
+    let bestId = eligible[0], bestQ = -1;
+    for (const id of eligible) {
+      const v = Number(voteMap[id]) || 0;
+      const div = method === 'sainte' ? (2 * res[id] + 1) : (res[id] + 1);
+      const q = v / div;
+      if (q > bestQ) { bestQ = q; bestId = id; }
+    }
+    res[bestId]++;
+  }
+  return res;
+}
+
+// --- Application State ---
+function defaultState() {
+  return {
+    preset: 'balanced',
+    scope: 'extended39',
+    method: 'dhondt',
+    threshold: 3,
+    totalSeats: 350,
+    title: 'United Bengal · 1947 General Election',
+    subtitle: 'Hypothetical PR Assembly · Extended 1947 Districts · 1941 Census Apportionment',
+    parties: clone(DEFAULT_PARTIES),
+    votes: clone(BASE_VOTES),
+    seatOverrides: {},
+    manualSeats: {},
+    swings: {},
+    showDonut: true,
+    showInsets: true,
+    showLabels: true,
+    showDots: true,
+    showLegend: true,
+    showCallouts: true,
+    borderWidth: 1.35,
+    dotSize: 5.0
+  };
+}
+
+let state = defaultState();
+let activeTab = 'results';
+let selectedDistId = null;
+let highlightPartyId = null;
+let zoom = 1;
+let searchTerm = '';
+
+// Restore draft if available
+try {
+  const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+  if (saved && saved.parties && saved.votes) {
+    state = Object.assign(defaultState(), saved);
+  }
+} catch {}
+
+function saveDraft() {
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); } catch {}
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.hidden = true; }, 2400);
+}
+
+// --- Scenario Generators ---
+function applyPreset(name) {
+  state.preset = name;
+  state.swings = {};
+  state.manualSeats = {};
+  state.seatOverrides = {};
+  if (name === 'balanced') {
+    state.parties = clone(DEFAULT_PARTIES);
+    state.votes = clone(BASE_VOTES);
+    state.method = 'dhondt';
+    state.threshold = 3;
+  } else if (name === 'bipolar') {
+    state.parties = clone(DEFAULT_PARTIES);
+    const v = {};
+    for (const d of DATA.districts) {
+      const b = BASE_VOTES[d.id] || {};
+      v[d.id] = {};
+      for (const p of state.parties) {
+        let val = b[p.id] || 0;
+        if (p.id === 'bnc') val = Math.round(val * 1.45 + 6);
+        else if (p.id === 'ml') val = Math.round(val * 1.45 + 5);
+        else if (p.id === 'blf') val = Math.round(val * 0.5);
+        else if (p.id === 'kpp') val = Math.round(val * 0.45);
+        else val = Math.round(val * 0.55);
+        v[d.id][p.id] = val;
+      }
+    }
+    state.votes = normalizeAll(v);
+  } else if (name === 'leftsurge') {
+    state.parties = clone(DEFAULT_PARTIES);
+    const v = {};
+    for (const d of DATA.districts) {
+      const b = BASE_VOTES[d.id] || {};
+      v[d.id] = {};
+      for (const p of state.parties) {
+        let val = b[p.id] || 0;
+        if (p.id === 'blf') val = Math.round(val * 2.0 + 10);
+        else if (p.id === 'kpp') val = Math.round(val * 1.15);
+        else if (p.id === 'bhm') val = Math.round(val * 0.72);
+        else val = Math.round(val * 0.78);
+        v[d.id][p.id] = val;
+      }
+    }
+    state.votes = normalizeAll(v);
+  } else if (name === 'random') {
+    const v = {};
+    const partyIds = state.parties.map(p => p.id);
+    for (const d of DATA.districts) {
+      const b = BASE_VOTES[d.id] || {};
+      v[d.id] = {};
+      for (const id of partyIds) {
+        const base = b[id] !== undefined ? b[id] : 8;
+        v[d.id][id] = Math.max(0, Math.round((base + (Math.random() - 0.5) * 20) * 10) / 10);
+      }
+    }
+    state.votes = normalizeAll(v);
+  }
+  saveDraft();
+  renderAll();
+}
+
+function normalizeAll(votesObj) {
+  const out = {};
+  for (const d of DATA.districts) {
+    const m = votesObj[d.id] || {};
+    const tot = Object.values(m).reduce((a, b) => a + (Number(b) || 0), 0) || 1;
+    out[d.id] = {};
+    for (const p of state.parties) {
+      out[d.id][p.id] = Math.round(((Number(m[p.id]) || 0) / tot) * 1000) / 10;
+    }
+  }
+  return out;
+}
+
+// --- Compute Election Results ---
+function computeResults() {
+  const scopeFn = (SCOPES[state.scope] || SCOPES.extended39).test;
+  const activeDistricts = DATA.districts.filter(scopeFn);
+  const autoSeats = apportionDistrictSeats(activeDistricts, state.totalSeats);
+  const partyIds = state.parties.map(p => p.id);
+  const partyById = Object.fromEntries(state.parties.map(p => [p.id, p]));
+
+  const distResults = {};
+  const natVotes = {};
+  const natSeats = {};
+  let totalPop = 0;
+  let actualTotalSeats = 0;
+  for (const id of partyIds) { natVotes[id] = 0; natSeats[id] = 0; }
+
+  for (const d of activeDistricts) {
+    totalPop += d.pop1941;
+    const rawV = state.votes[d.id] || {};
+    const swung = {};
+    let sSum = 0;
+    for (const id of partyIds) {
+      const val = Math.max(0, (Number(rawV[id]) || 0) + (Number(state.swings[id]) || 0));
+      swung[id] = val;
+      sSum += val;
+    }
+    const pcts = {};
+    for (const id of partyIds) {
+      pcts[id] = sSum > 0 ? (swung[id] / sSum) * 100 : 0;
+      natVotes[id] += (pcts[id] / 100) * d.pop1941;
+    }
+
+    const seatCount = state.seatOverrides[d.id] !== undefined ? Math.max(1, Math.min(40, Math.round(state.seatOverrides[d.id]))) : (autoSeats[d.id] || 1);
+    actualTotalSeats += seatCount;
+
+    let seats;
+    if (state.manualSeats[d.id]) {
+      seats = {};
+      for (const id of partyIds) seats[id] = Math.max(0, Math.round(state.manualSeats[d.id][id] || 0));
+    } else {
+      seats = allocateSeats(pcts, seatCount, state.method, state.threshold, partyIds);
+    }
+    const sumSeats = Object.values(seats).reduce((a, b) => a + b, 0);
+    for (const id of partyIds) natSeats[id] += seats[id] || 0;
+
+    // Leader / plurality winner
+    let winId = partyIds[0], winPct = -1;
+    for (const id of partyIds) {
+      if (pcts[id] > winPct) { winPct = pcts[id]; winId = id; }
+    }
+    const sorted = partyIds.map(id => ({ id, pct: pcts[id], seats: seats[id] || 0 })).sort((a, b) => b.pct - a.pct);
+
+    distResults[d.id] = {
+      district: d,
+      seatCount: state.manualSeats[d.id] ? sumSeats : seatCount,
+      pcts,
+      seats,
+      winner: partyById[winId] || state.parties[0],
+      winPct,
+      sorted
+    };
+  }
+
+  const natSummary = partyIds.map(id => ({
+    party: partyById[id],
+    votePct: totalPop > 0 ? (natVotes[id] / totalPop) * 100 : 0,
+    seats: natSeats[id]
+  })).sort((a, b) => b.seats - a.seats || b.votePct - a.votePct);
+
+  return { activeDistricts, distResults, natSummary, totalSeats: actualTotalSeats, totalPop, partyById };
+}
+
+// --- SVG Poster Builder (matches Spain PR reference style!) ---
+function seatDotOrder(res) {
+  // Sort parties with seats: winner first, then descending seats, then vote %
+  return res.sorted.filter(x => x.seats > 0).sort((a, b) => b.seats - a.seats || b.pct - a.pct);
+}
+
+function drawDotGrid(cx, cy, seatList, r, gap, maxCols, partyById) {
+  const dots = [];
+  for (const item of seatList) {
+    for (let i = 0; i < item.seats; i++) dots.push(partyById[item.id].color);
+  }
+  const n = dots.length;
+  if (!n) return '';
+  const cols = Math.max(1, Math.min(maxCols, n));
+  const rows = Math.ceil(n / cols);
+  const step = r * 2 + gap;
+  const totalH = (rows - 1) * step;
+  const yStart = cy - totalH / 2;
+  let svg = '';
+  let idx = 0;
+  for (let row = 0; row < rows; row++) {
+    const count = Math.min(cols, n - idx);
+    const rowW = (count - 1) * step;
+    const xStart = cx - rowW / 2;
+    const y = yStart + row * step;
+    for (let col = 0; col < count; col++) {
+      const fill = dots[idx++];
+      svg += `<circle cx="${xStart + col * step}" cy="${y}" r="${r}" fill="${fill}" stroke="#111827" stroke-width="${Math.max(0.7, r * 0.16).toFixed(2)}"/>`;
+    }
+  }
+  return svg;
+}
+
+function arcPath(cx, cy, rOuter, rInner, a0, a1) {
+  // Avoid exact 2pi degenerate arc
+  if (a1 - a0 >= Math.PI * 2 - 0.0001) a1 = a0 + Math.PI * 2 - 0.0005;
+  const large = (a1 - a0) > Math.PI ? 1 : 0;
+  const ox0 = cx + rOuter * Math.sin(a0), oy0 = cy - rOuter * Math.cos(a0);
+  const ox1 = cx + rOuter * Math.sin(a1), oy1 = cy - rOuter * Math.cos(a1);
+  const ix1 = cx + rInner * Math.sin(a1), iy1 = cy - rInner * Math.cos(a1);
+  const ix0 = cx + rInner * Math.sin(a0), iy0 = cy - rInner * Math.cos(a0);
+  return `M${ox0.toFixed(2)},${oy0.toFixed(2)}A${rOuter},${rOuter} 0 ${large} 1 ${ox1.toFixed(2)},${oy1.toFixed(2)}L${ix1.toFixed(2)},${iy1.toFixed(2)}A${rInner},${rInner} 0 ${large} 0 ${ix0.toFixed(2)},${iy0.toFixed(2)}Z`;
+}
+
+function renderDonut(natSummary, totalSeats) {
+  const cx = 148, cy = 146;
+  const totalVotes = natSummary.reduce((a, x) => a + x.votePct, 0) || 1;
+  const totalS = totalSeats || 1;
+  let svg = `<g id="donutChart">`;
+  // Outer Votes ring (thin, bordered like reference image)
+  let aV = -Math.PI * 0.1;
+  for (const x of natSummary) {
+    if (x.votePct <= 0.01) continue;
+    const da = (x.votePct / totalVotes) * Math.PI * 2;
+    const fill = partyRamp(x.party)[1];
+    svg += `<path d="${arcPath(cx, cy, 102, 86, aV, aV + da)}" fill="${fill}" stroke="#1f2933" stroke-width="1"/>`;
+    aV += da;
+  }
+  // Inner Seats ring (thick solid party color)
+  let aS = -Math.PI * 0.1;
+  for (const x of natSummary) {
+    if (x.seats <= 0) continue;
+    const da = (x.seats / totalS) * Math.PI * 2;
+    svg += `<path d="${arcPath(cx, cy, 84, 48, aS, aS + da)}" fill="${x.party.color}" stroke="#ffffff" stroke-width="0.9"/>`;
+    aS += da;
+  }
+  // Crisp outer & inner ring borders
+  svg += `<circle cx="${cx}" cy="${cy}" r="102" fill="none" stroke="#111827" stroke-width="1.2"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="85" fill="none" stroke="#111827" stroke-width="0.9"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="48" fill="#ffffff" stroke="#111827" stroke-width="1"/>`;
+  svg += `<text x="${cx}" y="${cy - 1}" text-anchor="middle" font-size="24" font-weight="800" fill="#172f2c" font-family="Segoe UI,Arial,sans-serif">${totalS}</text>`;
+  svg += `<text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="11" font-weight="700" fill="#5a706c" letter-spacing=".8" font-family="Segoe UI,Arial,sans-serif">SEATS</text>`;
+  // Labels on right of donut (exact Spain reference placement)
+  svg += `<text x="${cx + 114}" y="${cy - 3}" font-size="14" font-weight="800" fill="#111827" font-family="Segoe UI,Arial,sans-serif">Seats</text>`;
+  svg += `<text x="${cx + 114}" y="${cy + 14}" font-size="13.5" font-weight="500" fill="#4b5563" font-family="Segoe UI,Arial,sans-serif">Votes</text>`;
+  svg += `</g>`;
+  return svg;
+}
+
+function renderInsetBox(distRes, boxX, boxY, boxW, boxH, partyById, labelOverride, colsOverride, dotR, dividerBelow) {
+  const d = distRes.district;
+  const ramp = partyRamp(distRes.winner);
+  const fill = ramp[rampIndex(distRes.winPct)];
+  const [x0, y0, x1, y1] = d.mainBbox;
+  const dw = x1 - x0 || 1, dh = y1 - y0 || 1;
+  const pad = 16;
+  const topSpace = 32;
+  const sc = Math.min((boxW - pad * 2) / dw, (boxH - topSpace - 10) / dh);
+  const tx = boxX + (boxW - dw * sc) / 2 - x0 * sc;
+  const ty = boxY + topSpace + (boxH - topSpace - 10 - dh * sc) / 2 - y0 * sc;
+  const cls = `dist-shape${selectedDistId === d.id ? ' selected' : ''}${highlightPartyId && distRes.winner.id !== highlightPartyId ? ' dimmed' : ''}`;
+  const name = labelOverride || d.name;
+
+  let svg = `<g>`;
+  svg += `<g transform="translate(${tx.toFixed(2)},${ty.toFixed(2)}) scale(${sc.toFixed(4)})">`;
+  svg += `<path class="${cls}" data-dist="${d.id}" d="${d.path}" fill="${fill}" fill-rule="evenodd" stroke="#ffffff" stroke-width="${(1.4 / sc).toFixed(2)}"/>`;
+  svg += `</g>`;
+  svg += `<text x="${boxX + boxW / 2}" y="${boxY + 18}" text-anchor="middle" font-size="14" font-weight="800" fill="#111827" font-family="Segoe UI,Arial,sans-serif">${esc(name)} <tspan font-weight="600" fill="#4b5563">(${distRes.seatCount})</tspan></text>`;
+  if (state.showDots) {
+    const seats = seatDotOrder(distRes);
+    const cols = colsOverride || Math.min(8, Math.max(2, Math.ceil(Math.sqrt(distRes.seatCount * 2.2))));
+    const cy = boxY + topSpace + (boxH - topSpace - 10) / 2 + 2;
+    svg += drawDotGrid(boxX + boxW / 2, cy, seats, dotR, 2.2, cols, partyById);
+  }
+  if (dividerBelow) {
+    svg += `<line x1="${boxX}" y1="${boxY + boxH + 10}" x2="${boxX + boxW}" y2="${boxY + boxH + 10}" stroke="#374151" stroke-width="1.3"/>`;
+  }
+  svg += `</g>`;
+  return svg;
+}
+
+function renderLegend(natSummary) {
+  const bands = ['-25%', '25%', '30%', '35%', '40%', '45%', '50%+'];
+  const colCount = natSummary.length > 5 ? 2 : 1;
+  const col1Count = colCount === 2 ? Math.ceil(natSummary.length / 2) : natSummary.length;
+  const leftCol = natSummary.slice(0, col1Count);
+  const rightCol = natSummary.slice(col1Count);
+
+  const barW = 286;
+  const voteX = barW + 46;
+  const seatX = barW + 96;
+  const rowH = 38;
+  const startY = 935;
+  const col1X = colCount === 2 ? 688 : 1130;
+  const col2X = 1140;
+
+  let svg = `<g id="legendTable" font-family="Segoe UI,Arial,sans-serif">`;
+  // Header above Col 1
+  svg += `<g transform="translate(${col1X},${startY - 22})">`;
+  for (let i = 0; i < 7; i++) {
+    svg += `<text x="${(i + 0.5) * (barW / 7)}" y="0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1f2937">${bands[i]}</text>`;
+  }
+  svg += `<text x="${voteX}" y="0" text-anchor="middle" font-size="12" font-weight="750" fill="#111827">Vote %</text>`;
+  svg += `<text x="${seatX}" y="0" text-anchor="middle" font-size="12" font-weight="750" fill="#111827">Seats</text>`;
+  svg += `</g>`;
+
+  function drawCol(items, x) {
+    let g = '';
+    items.forEach((item, idx) => {
+      const y = startY + idx * rowH;
+      const p = item.party;
+      const ramp = partyRamp(p);
+      const tInk = textColorFor(p.color);
+      // 7-stop mini ramp strip right above party bar (exact Spain reference signature!)
+      for (let i = 0; i < 7; i++) {
+        g += `<rect x="${x + i * (barW / 7)}" y="${y - 9}" width="${barW / 7 + 0.3}" height="8" fill="${ramp[i]}" stroke="#ffffff" stroke-width="0.6"/>`;
+      }
+      // Party bar
+      g += `<rect x="${x}" y="${y}" width="${barW}" height="24" fill="${p.color}" rx="1"/>`;
+      g += `<text x="${x + 7}" y="${y + 16.5}" font-size="13.5" font-weight="800" fill="${tInk}">${esc(p.abbr)}</text>`;
+      if (p.leader) {
+        g += `<text x="${x + barW - 7}" y="${y + 16.5}" text-anchor="end" font-size="12" font-style="italic" font-weight="500" fill="${tInk}">${esc(p.leader)}</text>`;
+      }
+      g += `<text x="${x + voteX}" y="${y + 17.5}" text-anchor="middle" font-size="15.5" font-weight="750" fill="${p.color}">${item.votePct.toFixed(2)}</text>`;
+      g += `<text x="${x + seatX}" y="${y + 17.5}" text-anchor="middle" font-size="16" font-weight="800" fill="${p.color}">${item.seats}</text>`;
+    });
+    return g;
+  }
+
+  svg += drawCol(leftCol, col1X);
+  if (rightCol.length) svg += drawCol(rightCol, col2X);
+  svg += `</g>`;
+  return svg;
+}
+
+function buildPosterSVG(res) {
+  const { activeDistricts, distResults, natSummary, totalSeats, partyById } = res;
+  const activeSet = new Set(activeDistricts.map(d => d.id));
+  const dotR = state.dotSize;
+
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" id="posterSvg" viewBox="0 0 ${SVG_W} ${SVG_H}" width="${SVG_W}" height="${SVG_H}" font-family="Segoe UI,Arial,sans-serif">`;
+  svg += `<rect width="${SVG_W}" height="${SVG_H}" fill="#ffffff"/>`;
+
+  // --- Main Map Polygons ---
+  svg += `<g id="mainMap" transform="translate(${MAP_TX},${MAP_TY}) scale(${MAP_SCALE})">`;
+  // Draw slightly larger outer shadow/border silhouette first for crisp edges
+  for (const d of activeDistricts) {
+    const r = distResults[d.id];
+    const ramp = partyRamp(r.winner);
+    const fill = ramp[rampIndex(r.winPct)];
+    const cls = `dist-shape${selectedDistId === d.id ? ' selected' : ''}${highlightPartyId && r.winner.id !== highlightPartyId ? ' dimmed' : ''}`;
+    svg += `<path class="${cls}" data-dist="${d.id}" d="${d.path}" fill="${fill}" fill-rule="evenodd" stroke="#ffffff" stroke-width="${(state.borderWidth / MAP_SCALE).toFixed(2)}" stroke-linejoin="round"/>`;
+  }
+  svg += `</g>`;
+
+  // --- District Labels, Star Marker, Seat Dots & Callout Lines ---
+  svg += `<g id="mainAnnotations">`;
+  for (const d of activeDistricts) {
+    const r = distResults[d.id];
+    const lay = LAYOUT[d.id] || {};
+    const ramp = partyRamp(r.winner);
+    const fill = ramp[rampIndex(r.winPct)];
+    const ink = textColorFor(fill);
+    const px = MAP_TX + (d.px + (lay.dx || 0)) * MAP_SCALE;
+    const py = MAP_TY + (d.py + (lay.dy || 0)) * MAP_SCALE;
+
+    // Tiny inset districts get a crisp marker on the main map (Madrid * style!)
+    if (lay.inset && state.showInsets) {
+      if (lay.marker === 'star') {
+        svg += `<text x="${px}" y="${py + 8}" text-anchor="middle" font-size="28" font-weight="900" fill="#ffffff" stroke="#111827" stroke-width="1" paint-order="stroke" pointer-events="none">*</text>`;
+      }
+      continue;
+    }
+
+    // Callout districts pull label + dot cluster into open space with hairline leader
+    if (lay.callout && state.showCallouts) {
+      const [rawCx, rawCy, cols] = lay.callout;
+      const cx = MAP_TX + rawCx * MAP_SCALE;
+      const cy = MAP_TY + rawCy * MAP_SCALE;
+      const seatList = seatDotOrder(r);
+      const rows = Math.ceil(r.seatCount / cols);
+      const step = dotR * 2 + 2.0;
+      const anchorX = MAP_TX + d.px * MAP_SCALE;
+      const anchorY = MAP_TY + d.py * MAP_SCALE;
+      svg += `<line x1="${anchorX.toFixed(1)}" y1="${anchorY.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy + (cy > anchorY ? -14 : 18)).toFixed(1)}" stroke="#1f2937" stroke-width="1.35" pointer-events="none"/>`;
+      if (state.showLabels) {
+        const lbl = lay.short ? d.short : d.name;
+        svg += `<text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#111827" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" pointer-events="none">${esc(lbl)}</text>`;
+      }
+      if (state.showDots) {
+        svg += drawDotGrid(cx, cy + ((rows - 1) * step) / 2 + 4, seatList, dotR, 2.0, cols, partyById);
+      }
+      continue;
+    }
+
+    // Standard in-polygon label + seat dots
+    const seatList = seatDotOrder(r);
+    const autoCols = r.seatCount >= 18 ? 6 : r.seatCount >= 12 ? 4 : r.seatCount >= 7 ? 3 : Math.min(3, r.seatCount);
+    const cols = lay.cols || autoCols;
+    const rows = Math.ceil(r.seatCount / cols);
+    const step = dotR * 2 + 1.8;
+    const gridH = rows * step;
+    const lblText = lay.short ? d.short : d.name;
+    const lblY = state.showDots ? py - gridH / 2 + 1 : py + 4;
+    const dotsCy = state.showLabels ? py + 5 : py;
+    const haloAttr = ink === '#ffffff' ? 'stroke="#0b1514" stroke-opacity="0.32" stroke-width="1.6" paint-order="stroke"' : '';
+
+    if (state.showLabels) {
+      svg += `<text x="${px.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" font-size="${d.area < 20000 ? 10.5 : 12}" font-weight="750" fill="${ink}" ${haloAttr} pointer-events="none">${esc(lblText)}</text>`;
+    }
+    if (state.showDots) {
+      svg += drawDotGrid(px, dotsCy, seatList, dotR, 1.8, cols, partyById);
+    }
+  }
+  svg += `</g>`;
+
+  // --- Concentric Donut Chart (Top-Left) ---
+  if (state.showDonut) {
+    svg += renderDonut(natSummary, totalSeats);
+  }
+
+  // --- Left Column Zoomed Insets (Madrid / Ceuta / Melilla style!) ---
+  if (state.showInsets) {
+    svg += `<g id="leftInsets">`;
+    if (activeSet.has('calcutta')) {
+      svg += renderInsetBox(distResults.calcutta, 28, 288, 282, 232, partyById, 'Calcutta', 5, Math.max(5.8, dotR + 0.8), true);
+    }
+    if (activeSet.has('howrah')) {
+      svg += renderInsetBox(distResults.howrah, 28, 544, 282, 188, partyById, 'Howrah', 4, Math.max(5.6, dotR + 0.6), true);
+    }
+    const hasS = activeSet.has('saraikela'), hasK = activeSet.has('kharsawan');
+    if (hasS || hasK) {
+      if (hasS && hasK) {
+        svg += renderInsetBox(distResults.saraikela, 28, 756, 134, 152, partyById, 'Saraikela', 2, Math.max(5.5, dotR + 0.5), false);
+        svg += renderInsetBox(distResults.kharsawan, 176, 756, 134, 152, partyById, 'Kharsawan', 2, Math.max(5.5, dotR + 0.5), false);
+        svg += `<line x1="169" y1="774" x2="169" y2="894" stroke="#374151" stroke-width="1.2"/>`;
+      } else {
+        const only = hasS ? distResults.saraikela : distResults.kharsawan;
+        svg += renderInsetBox(only, 28, 756, 282, 152, partyById, only.district.name, 3, Math.max(5.6, dotR + 0.6), false);
+      }
+    }
+    svg += `</g>`;
+  }
+
+  // --- Poster Title & Attribution (Bottom-Left clean editorial block) ---
+  svg += `<g id="posterMeta" transform="translate(28,966)">`;
+  svg += `<text x="0" y="20" font-size="23" font-weight="800" fill="#102825" letter-spacing="-0.4">${esc(state.title)}</text>`;
+  svg += `<text x="0" y="42" font-size="13" font-weight="600" fill="#4b635e">${esc(state.subtitle)}</text>`;
+  const methodLabel = { dhondt: "D'Hondt PR", sainte: 'Sainte-Laguë PR', hare: 'Hare Quota PR', fptp: 'First-Past-the-Post' }[state.method];
+  const threshLabel = state.method === 'fptp' ? 'Winner-take-all' : `${state.threshold}% district threshold`;
+  svg += `<text x="0" y="66" font-size="11.5" font-weight="600" fill="#64748b">System: ${esc(methodLabel)} · ${esc(threshLabel)} · ${activeDistricts.length} constituencies · ${totalSeats} seats</text>`;
+  svg += `<text x="0" y="88" font-size="11" font-weight="700" fill="#00674f">HYPOTHETICAL SCENARIO · Not an actual election result</text>`;
+  svg += `<text x="0" y="109" font-size="10.5" fill="#6b7280">Boundaries: Geostrat Map Studio (1947 districts) · Weights: 1941 Census of India · @IndianGeostrat</text>`;
+  svg += `</g>`;
+
+  // --- Bottom-Right Legend & Results Table ---
+  if (state.showLegend) {
+    svg += renderLegend(natSummary);
+  }
+
+  svg += `</svg>`;
+  return svg;
+}
+
+// --- Render Map & Bind Interactive Events ---
+let lastRes = null;
+function renderMap() {
+  lastRes = computeResults();
+  const paper = document.getElementById('paper');
+  paper.innerHTML = buildPosterSVG(lastRes);
+  applyZoom();
+
+  const methodLabel = { dhondt: "D'Hondt PR", sainte: 'Sainte-Laguë PR', hare: 'Hare PR', fptp: 'FPTP' }[state.method];
+  document.getElementById('stageSummary').textContent =
+    `${lastRes.activeDistricts.length} districts · ${lastRes.totalSeats} seats · ${methodLabel}`;
+
+  // Attach hover & click handlers to every district path
+  paper.querySelectorAll('[data-dist]').forEach(el => {
+    const id = el.getAttribute('data-dist');
+    el.addEventListener('pointerenter', e => showTooltip(e, id));
+    el.addEventListener('pointermove', e => moveTooltip(e));
+    el.addEventListener('pointerleave', hideTooltip);
+    el.addEventListener('click', () => {
+      selectedDistId = id;
+      activeTab = 'district';
+      renderAll();
+    });
+  });
+}
+
+function applyZoom() {
+  const vp = document.getElementById('viewport');
+  const paper = document.getElementById('paper');
+  const fitW = Math.max(320, vp.clientWidth - 32);
+  const baseW = Math.min(fitW, (vp.clientHeight - 32) * (SVG_W / SVG_H));
+  paper.style.width = Math.max(260, Math.round(baseW * zoom)) + 'px';
+  document.getElementById('zoomVal').textContent = Math.round(zoom * 100) + '%';
+}
+
+function showTooltip(e, distId) {
+  if (!lastRes || !lastRes.distResults[distId]) return;
+  const r = lastRes.distResults[distId];
+  const tip = document.getElementById('tooltip');
+  const rows = r.sorted.filter(x => x.pct >= 0.5 || x.seats > 0).slice(0, 7).map(x => {
+    const p = lastRes.partyById[x.id];
+    return `<tr><td><span class="dot" style="background:${p.color}"></span>${esc(p.abbr)}</td><td class="r">${x.pct.toFixed(1)}%</td><td class="r" style="width:42px;color:${x.seats ? '#fde047' : '#9ab0ac'}">${x.seats ? x.seats + ' st' : '—'}</td></tr>`;
+  }).join('');
+  tip.innerHTML = `<h3><span>${esc(r.district.name)}</span><span style="color:#a7f3d0">${r.seatCount} seats</span></h3>
+    <div class="tsub">${esc(r.district.province)} · 1941 pop. ${fmtNum(r.district.pop1941)}</div>
+    <table>${rows}</table>`;
+  tip.hidden = false;
+  moveTooltip(e);
+}
+function moveTooltip(e) {
+  const tip = document.getElementById('tooltip');
+  if (tip.hidden) return;
+  const x = Math.min(window.innerWidth - tip.offsetWidth - 12, e.clientX + 14);
+  const y = Math.min(window.innerHeight - tip.offsetHeight - 12, e.clientY + 14);
+  tip.style.left = Math.max(8, x) + 'px';
+  tip.style.top = Math.max(8, y) + 'px';
+}
+function hideTooltip() {
+  document.getElementById('tooltip').hidden = true;
+}
+
+// --- Render Sidebar Panels ---
+function renderSidebar() {
+  document.querySelectorAll('nav.tabs button').forEach(b => {
+    b.setAttribute('aria-selected', String(b.dataset.tab === activeTab));
+  });
+  const panel = document.getElementById('sidePanel');
+  if (!lastRes) lastRes = computeResults();
+
+  if (activeTab === 'results') {
+    const winner = lastRes.natSummary[0];
+    const q = searchTerm.trim().toLowerCase();
+    const list = lastRes.activeDistricts
+      .filter(d => !q || d.name.toLowerCase().includes(q) || d.province.toLowerCase().includes(q))
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    panel.innerHTML = `
+      <div class="sec">
+        <h2>Scenario Presets</h2>
+        <div class="preset-grid">
+          <button data-preset="balanced" class="${state.preset === 'balanced' ? 'active' : ''}">Balanced 1947</button>
+          <button data-preset="bipolar" class="${state.preset === 'bipolar' ? 'active' : ''}">Congress vs League</button>
+          <button data-preset="leftsurge" class="${state.preset === 'leftsurge' ? 'active' : ''}">Left Surge</button>
+          <button data-preset="random" class="${state.preset === 'random' ? 'active' : ''}">↻ Randomize</button>
+        </div>
+        <div class="summary-strip">
+          <div class="kpi"><b>${lastRes.totalSeats}</b><span>Total Seats</span></div>
+          <div class="kpi"><b>${lastRes.activeDistricts.length}</b><span>Districts</span></div>
+          <div class="kpi"><b style="color:${winner.party.color}">${esc(winner.party.abbr)} ${winner.seats}</b><span>Leading</span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>Boundaries &amp; Voting System</h2>
+        <label class="field">Extent (1947 districts)
+          <select id="selScope">
+            ${Object.entries(SCOPES).map(([k, v]) => `<option value="${k}" ${state.scope === k ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}
+          </select>
+        </label>
+        <div class="row2">
+          <label class="field">PR Formula
+            <select id="selMethod">
+              <option value="dhondt" ${state.method === 'dhondt' ? 'selected' : ''}>D'Hondt (Spain)</option>
+              <option value="sainte" ${state.method === 'sainte' ? 'selected' : ''}>Sainte-Laguë</option>
+              <option value="hare" ${state.method === 'hare' ? 'selected' : ''}>Hare Quota</option>
+              <option value="fptp" ${state.method === 'fptp' ? 'selected' : ''}>FPTP (all to 1st)</option>
+            </select>
+          </label>
+          <label class="field">Threshold (%)
+            <select id="selThresh" ${state.method === 'fptp' ? 'disabled' : ''}>
+              ${[0, 2, 3, 5, 7].map(t => `<option value="${t}" ${state.threshold === t ? 'selected' : ''}>${t}%</option>`).join('')}
+            </select>
+          </label>
+        </div>
+        <label class="field">Assembly Size (1941 Census apportionment)
+          <select id="selTotal">
+            ${[200, 250, 300, 350, 400].map(n => `<option value="${n}" ${state.totalSeats === n ? 'selected' : ''}>${n} seats</option>`).join('')}
+          </select>
+        </label>
+      </div>
+
+      <div class="sec">
+        <h2>National Swing <button class="small-btn" id="clearSwing">Zero</button></h2>
+        ${state.parties.slice(0, 6).map(p => {
+          const val = Number(state.swings[p.id] || 0);
+          return `<div class="swing-row">
+            <span class="tag"><i style="background:${p.color}"></i>${esc(p.abbr)}</span>
+            <input type="range" min="-15" max="15" step="0.5" value="${val}" data-swing="${p.id}">
+            <output>${val > 0 ? '+' : ''}${val.toFixed(1)}</output>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="sec">
+        <h2>Highlight Party</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:5px">
+          <button class="small-btn ${!highlightPartyId ? 'primary' : ''}" data-hl="">All</button>
+          ${lastRes.natSummary.map(x => `<button class="small-btn ${highlightPartyId === x.party.id ? 'primary' : ''}" data-hl="${x.party.id}"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${x.party.color}"></span>${esc(x.party.abbr)} ${x.seats}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>Constituencies (${list.length})</h2>
+        <div class="dist-search"><input type="search" id="distFind" placeholder="Filter districts…" value="${esc(searchTerm)}"></div>
+        <div class="dist-list">
+          ${list.map(d => {
+            const r = lastRes.distResults[d.id];
+            return `<button class="dist-item ${selectedDistId === d.id ? 'active' : ''}" data-pick="${d.id}">
+              <span class="sw" style="background:${r.winner.color}"></span>
+              <span class="nm">${esc(d.name)}</span>
+              <span class="meta">${r.winPct.toFixed(0)}%</span>
+              <span class="st">${r.seatCount}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    panel.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => applyPreset(b.dataset.preset));
+    document.getElementById('selScope').onchange = e => {
+      state.scope = e.target.value;
+      saveDraft(); renderAll();
+    };
+    document.getElementById('selMethod').onchange = e => { state.method = e.target.value; saveDraft(); renderAll(); };
+    document.getElementById('selThresh').onchange = e => { state.threshold = Number(e.target.value); saveDraft(); renderAll(); };
+    document.getElementById('selTotal').onchange = e => { state.totalSeats = Number(e.target.value); state.seatOverrides = {}; saveDraft(); renderAll(); };
+    document.getElementById('clearSwing').onclick = () => { state.swings = {}; saveDraft(); renderAll(); };
+    panel.querySelectorAll('[data-swing]').forEach(inp => {
+      inp.oninput = () => {
+        const pid = inp.dataset.swing;
+        state.swings[pid] = Number(inp.value);
+        inp.nextElementSibling.textContent = (state.swings[pid] > 0 ? '+' : '') + state.swings[pid].toFixed(1);
+        saveDraft();
+        renderMap();
+      };
+    });
+    panel.querySelectorAll('[data-hl]').forEach(b => b.onclick = () => { highlightPartyId = b.dataset.hl || null; renderAll(); });
+    const df = document.getElementById('distFind');
+    df.oninput = () => { searchTerm = df.value; const pos = df.selectionStart; renderSidebar(); const nf = document.getElementById('distFind'); nf.focus(); nf.setSelectionRange(pos, pos); };
+    panel.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { selectedDistId = b.dataset.pick; activeTab = 'district'; renderAll(); });
+  }
+
+  else if (activeTab === 'district') {
+    const r = lastRes.distResults[selectedDistId] || lastRes.distResults[lastRes.activeDistricts[0].id];
+    if (!r) { panel.innerHTML = '<div class="sec"><p class="note">No district selected.</p></div>'; return; }
+    selectedDistId = r.district.id;
+    const isManual = !!state.manualSeats[r.district.id];
+    const sumPct = Object.values(state.votes[r.district.id] || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+
+    panel.innerHTML = `
+      <div class="sec">
+        <label class="field">Selected Constituency
+          <select id="distSelect">
+            ${lastRes.activeDistricts.slice().sort((a,b) => a.name.localeCompare(b.name)).map(d => `<option value="${d.id}" ${d.id === r.district.id ? 'selected' : ''}>${esc(d.name)} (${esc(d.province)})</option>`).join('')}
+          </select>
+        </label>
+        <p class="note">1941 Census population: <b>${fmtNum(r.district.pop1941)}</b> · Winner: <b style="color:${r.winner.color}">${esc(r.winner.name)}</b> (${r.winPct.toFixed(1)}%)</p>
+        <div class="row2" style="margin-top:10px">
+          <label class="field">District Seats
+            <input type="number" id="distSeats" min="1" max="40" value="${r.seatCount}" ${isManual ? 'disabled' : ''}>
+          </label>
+          <label class="field">Seat Mode
+            <select id="distMode">
+              <option value="auto" ${!isManual ? 'selected' : ''}>Auto PR</option>
+              <option value="manual" ${isManual ? 'selected' : ''}>Manual seats</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>${isManual ? 'Manual Seat Allocation' : 'Vote Share (%) &amp; Resulting Seats'}
+          ${!isManual ? `<button class="small-btn" id="btnNorm">Normalize</button>` : ''}
+        </h2>
+        <div class="total-bar">
+          ${r.sorted.map(x => `<i style="width:${x.pct}%;background:${lastRes.partyById[x.id].color}"></i>`).join('')}
+        </div>
+        ${state.parties.map(p => {
+          const val = isManual ? (r.seats[p.id] || 0) : (state.votes[r.district.id]?.[p.id] ?? 0);
+          return `<div class="vote-row">
+            <span class="sw" style="background:${p.color}"></span>
+            <span class="pname" title="${esc(p.name)}">${esc(p.abbr)} · ${esc(p.name)}</span>
+            <input type="number" step="${isManual ? 1 : 0.5}" min="0" max="${isManual ? 40 : 100}" value="${val}" data-vparty="${p.id}">
+            <span class="sbadge" style="color:${r.seats[p.id] ? p.color : '#879693'}">${r.seats[p.id] || 0}</span>
+          </div>`;
+        }).join('')}
+        ${!isManual ? `<p class="note">Raw total: <b>${sumPct.toFixed(1)}%</b> (automatically scaled to 100% when allocating seats).</p>` : `<p class="note">Manual total: <b>${r.seatCount}</b> seats.</p>`}
+      </div>
+    `;
+
+    document.getElementById('distSelect').onchange = e => { selectedDistId = e.target.value; renderAll(); };
+    document.getElementById('distSeats').onchange = e => {
+      state.seatOverrides[r.district.id] = Math.max(1, Math.min(40, Number(e.target.value) || 1));
+      saveDraft(); renderAll();
+    };
+    document.getElementById('distMode').onchange = e => {
+      if (e.target.value === 'manual') {
+        state.manualSeats[r.district.id] = clone(r.seats);
+      } else {
+        delete state.manualSeats[r.district.id];
+      }
+      saveDraft(); renderAll();
+    };
+    const bn = document.getElementById('btnNorm');
+    if (bn) bn.onclick = () => {
+      const m = state.votes[r.district.id] || {};
+      const t = state.parties.reduce((a, p) => a + (Number(m[p.id]) || 0), 0) || 1;
+      for (const p of state.parties) m[p.id] = Math.round(((Number(m[p.id]) || 0) / t) * 1000) / 10;
+      saveDraft(); renderAll();
+    };
+    panel.querySelectorAll('[data-vparty]').forEach(inp => {
+      inp.oninput = () => {
+        const pid = inp.dataset.vparty;
+        const v = Math.max(0, Number(inp.value) || 0);
+        if (isManual) {
+          state.manualSeats[r.district.id][pid] = Math.round(v);
+        } else {
+          if (!state.votes[r.district.id]) state.votes[r.district.id] = {};
+          state.votes[r.district.id][pid] = v;
+        }
+        saveDraft();
+        renderMap();
+        // Refresh badges inside district panel without losing focus
+        const updated = lastRes.distResults[r.district.id];
+        panel.querySelectorAll('[data-vparty]').forEach(other => {
+          const id = other.dataset.vparty;
+          const badge = other.nextElementSibling;
+          badge.textContent = updated.seats[id] || 0;
+          badge.style.color = updated.seats[id] ? lastRes.partyById[id].color : '#879693';
+        });
+      };
+    });
+  }
+
+  else if (activeTab === 'parties') {
+    panel.innerHTML = `
+      <div class="sec">
+        <h2>Parties (${state.parties.length}) <button class="small-btn primary" id="addParty">+ Add</button></h2>
+        ${state.parties.map((p, idx) => {
+          const ramp = partyRamp(p);
+          return `<div class="party-card" data-pidx="${idx}">
+            <div class="party-card-head">
+              <input type="color" value="${p.color}" data-pf="color" aria-label="${esc(p.abbr)} colour">
+              <input type="text" class="abbr" value="${esc(p.abbr)}" maxlength="10" data-pf="abbr" placeholder="Abbr">
+              <input type="text" class="full" value="${esc(p.name)}" maxlength="40" data-pf="name" placeholder="Party name">
+              ${state.parties.length > 2 ? `<button class="small-btn danger" data-pdel="${idx}" title="Remove party">✕</button>` : ''}
+            </div>
+            <div class="party-card-sub">
+              <input type="text" value="${esc(p.leader || '')}" maxlength="38" data-pf="leader" placeholder="Leader name (optional)">
+            </div>
+            <div class="ramp-mini">${ramp.map(c => `<i style="background:${c}"></i>`).join('')}</div>
+          </div>`;
+        }).join('')}
+        <p class="note">Changing a party's base color regenerates its 7-step choropleth vote-share ramp automatically.</p>
+      </div>
+    `;
+    document.getElementById('addParty').onclick = () => {
+      const id = 'p_' + Date.now().toString(36);
+      state.parties.push({ id, abbr: 'NEW', name: 'New Party', leader: '', color: '#0d9488', ramp: null });
+      for (const d of DATA.districts) {
+        if (!state.votes[d.id]) state.votes[d.id] = {};
+        state.votes[d.id][id] = 0;
+      }
+      saveDraft(); renderAll();
+    };
+    panel.querySelectorAll('.party-card').forEach(card => {
+      const idx = Number(card.dataset.pidx);
+      const p = state.parties[idx];
+      card.querySelectorAll('[data-pf]').forEach(inp => {
+        inp.oninput = () => {
+          const f = inp.dataset.pf;
+          p[f] = inp.value;
+          if (f === 'color') {
+            p.ramp = buildRamp(inp.value);
+            card.querySelector('.ramp-mini').innerHTML = p.ramp.map(c => `<i style="background:${c}"></i>`).join('');
+          }
+          saveDraft(); renderMap();
+        };
+      });
+    });
+    panel.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => {
+      const idx = Number(b.dataset.pdel);
+      state.parties.splice(idx, 1);
+      saveDraft(); renderAll();
+    });
+  }
+
+  else if (activeTab === 'display') {
+    panel.innerHTML = `
+      <div class="sec">
+        <h2>Poster Titles</h2>
+        <label class="field">Title
+          <input type="text" id="optTitle" value="${esc(state.title)}" maxlength="70">
+        </label>
+        <label class="field">Subtitle
+          <input type="text" id="optSubtitle" value="${esc(state.subtitle)}" maxlength="110">
+        </label>
+      </div>
+      <div class="sec">
+        <h2>Layers</h2>
+        <label class="check-row"><input type="checkbox" id="optDonut" ${state.showDonut ? 'checked' : ''}>Concentric donut chart (Seats / Votes)</label>
+        <label class="check-row"><input type="checkbox" id="optInsets" ${state.showInsets ? 'checked' : ''}>Left zoomed insets (Calcutta, Howrah, Saraikela &amp; Kharsawan)</label>
+        <label class="check-row"><input type="checkbox" id="optCallouts" ${state.showCallouts ? 'checked' : ''}>Leader-line callouts (Chittagong, Cooch Behar, Darjeeling, Hooghly)</label>
+        <label class="check-row"><input type="checkbox" id="optLabels" ${state.showLabels ? 'checked' : ''}>District names</label>
+        <label class="check-row"><input type="checkbox" id="optDots" ${state.showDots ? 'checked' : ''}>Seat dots</label>
+        <label class="check-row"><input type="checkbox" id="optLegend" ${state.showLegend ? 'checked' : ''}>Bottom legend &amp; results table</label>
+      </div>
+      <div class="sec">
+        <h2>Styling</h2>
+        <div class="swing-row" style="grid-template-columns:86px 1fr 40px">
+          <span>Dot radius</span>
+          <input type="range" id="optDotSize" min="3.4" max="7.0" step="0.2" value="${state.dotSize}">
+          <output>${state.dotSize.toFixed(1)}</output>
+        </div>
+        <div class="swing-row" style="grid-template-columns:86px 1fr 40px">
+          <span>Border</span>
+          <input type="range" id="optBorder" min="0.5" max="2.8" step="0.1" value="${state.borderWidth}">
+          <output>${state.borderWidth.toFixed(1)}</output>
+        </div>
+      </div>
+      <div class="sec">
+        <h2>Save / Import JSON</h2>
+        <div class="row2">
+          <button id="btnExportJson">Export JSON</button>
+          <button id="btnImportJson">Import JSON</button>
+        </div>
+        <p class="note">Changes are automatically saved in this browser. Export JSON to share or back up a scenario.</p>
+      </div>
+    `;
+    document.getElementById('optTitle').oninput = e => { state.title = e.target.value; saveDraft(); renderMap(); };
+    document.getElementById('optSubtitle').oninput = e => { state.subtitle = e.target.value; saveDraft(); renderMap(); };
+    [['optDonut','showDonut'],['optInsets','showInsets'],['optCallouts','showCallouts'],['optLabels','showLabels'],['optDots','showDots'],['optLegend','showLegend']].forEach(([id, key]) => {
+      document.getElementById(id).onchange = e => { state[key] = e.target.checked; saveDraft(); renderMap(); };
+    });
+    document.getElementById('optDotSize').oninput = e => {
+      state.dotSize = Number(e.target.value);
+      e.target.nextElementSibling.textContent = state.dotSize.toFixed(1);
+      saveDraft(); renderMap();
+    };
+    document.getElementById('optBorder').oninput = e => {
+      state.borderWidth = Number(e.target.value);
+      e.target.nextElementSibling.textContent = state.borderWidth.toFixed(1);
+      saveDraft(); renderMap();
+    };
+    document.getElementById('btnExportJson').onclick = () => {
+      downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), 'united-bengal-1947-constituencies.json');
+      toast('Scenario JSON exported');
+    };
+    document.getElementById('btnImportJson').onclick = () => document.getElementById('importFile').click();
+  }
+}
+
+function renderAll() {
+  renderMap();
+  renderSidebar();
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// --- Exports ---
+document.getElementById('btnExportSvg').onclick = () => {
+  const svgEl = document.getElementById('posterSvg');
+  if (!svgEl) return;
+  const cloneSvg = svgEl.cloneNode(true);
+  cloneSvg.querySelectorAll('.selected,.dimmed').forEach(el => { el.classList.remove('selected', 'dimmed'); });
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(cloneSvg);
+  downloadBlob(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }), 'united-bengal-1947-constituencies.svg');
+  toast('SVG exported');
+};
+
+document.getElementById('btnExportPng').onclick = () => {
+  const svgEl = document.getElementById('posterSvg');
+  if (!svgEl) return;
+  const cloneSvg = svgEl.cloneNode(true);
+  cloneSvg.querySelectorAll('.selected,.dimmed').forEach(el => { el.classList.remove('selected', 'dimmed'); });
+  const xml = new XMLSerializer().serializeToString(cloneSvg);
+  const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = () => {
+    const scale = 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = SVG_W * scale;
+    canvas.height = SVG_H * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(url);
+    canvas.toBlob(png => {
+      if (png) { downloadBlob(png, 'united-bengal-1947-constituencies.png'); toast('High-res PNG (3200×2280) exported'); }
+    }, 'image/png');
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('PNG export failed'); };
+  img.src = url;
+};
+
+document.getElementById('btnReset').onclick = () => {
+  state = defaultState();
+  highlightPartyId = null;
+  selectedDistId = null;
+  try { localStorage.removeItem(DRAFT_KEY); } catch {}
+  renderAll();
+  toast('Reset to default 1947 scenario');
+};
+
+document.getElementById('importFile').onchange = async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const obj = JSON.parse(await file.text());
+    if (!Array.isArray(obj.parties) || !obj.votes) throw Error('Invalid format');
+    state = Object.assign(defaultState(), obj);
+    saveDraft(); renderAll(); toast('Scenario imported');
+  } catch { toast('Could not read scenario JSON'); }
+  e.target.value = '';
+};
+
+document.querySelectorAll('nav.tabs button').forEach(b => {
+  b.onclick = () => { activeTab = b.dataset.tab; renderSidebar(); };
+});
+document.getElementById('zoomOut').onclick = () => { zoom = Math.max(0.5, Math.round((zoom - 0.15) * 100) / 100); applyZoom(); };
+document.getElementById('zoomIn').onclick = () => { zoom = Math.min(3.0, Math.round((zoom + 0.15) * 100) / 100); applyZoom(); };
+document.getElementById('zoomFit').onclick = () => { zoom = 1; applyZoom(); };
+window.addEventListener('resize', applyZoom);
+
+renderAll();
+})();
+</script>
+</body>
+</html>
