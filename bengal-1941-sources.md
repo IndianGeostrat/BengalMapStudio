@@ -51,22 +51,25 @@ The 28 districts of Bengal sum to 60,306,525 before metro separation. The table 
 
 Rohang uses an editable proxy of approximately 230,000 for Maungdaw and Buthidaung together. The available township figures are about 140,000 and 90,000 in **1931**. This estimate is separate from Census of India 1941. [J. P. Leider, The Chittagonians in Colonial Arakan, pp. 43–45 of the PDF](https://www.networkmyanmar.org/ESW/Files/PS_40%2C_Chapter_6%2C_Leider_Chittagonians.pdf#page=43).
 
-## Metro constituencies
+## Calcutta city district
 
-These are modelled groups of census units. The 1941 census counted the original units separately. The default district map retains the supplied exterior. Only the following cities get enlargements. All city weights are deducted from their original districts.
+Calcutta is the only city shown separately. Its default outline is the Calcutta district on the supplied map, weighted at 2,108,891. The inset enlarges the same constituency. Dacca and Chittagong retain their cities. Jamshedpur stays with Dhalbhum (Singhbhum on the legacy maps). On the standard 110-district import, the portion of modern Kolkata outside the census city votes with South 24 Parganas. This avoids a second city seat.
 
-- **Calcutta** is always separate. Its 3,265,595 weight combines the district (2,108,891), Howrah city and Bally (429,689), and 727,015 from the 24 Parganas urban belt. The latter combines Tollygunge, South Suburban, Garden Reach, Baranagar, Kamarhati, Barrackpore town and cantonment, Titagarh, Garulia, North Barrackpore, Panihati, Khardah, South Dum-Dum, Dum-Dum, North Dum-Dum, Naihati, Halisahar, Bhatpara and Kanchrapara. Howrah's remaining population is represented on the main map.
-- **Dacca** uses Dacca city, Teggaon and Narayanganj town (213,218 + 134,205 + 56,007).
-- **Chittagong** uses Chittagong police station, Double Moorings and Pachlaish (87,820 + 74,076 + 58,355). The overlapping municipal total is excluded.
-- **Jamshedpur** uses Jamshedpur and Jugsalai (148,711 + 16,684) in Dhalbhum.
+The optional **Include Calcutta’s urban belt** setting uses a weight of 3,265,595. It combines Calcutta district, Howrah city and Bally (429,689) and 727,015 from 24 Parganas. The latter combines Tollygunge, South Suburban, Garden Reach, Baranagar, Kamarhati, Barrackpore town and cantonment, Titagarh, Garulia, North Barrackpore, Panihati, Khardah, South Dum-Dum, Dum-Dum, North Dum-Dum, Naihati, Halisahar, Bhatpara and Kanchrapara. The corresponding weights are deducted from Howrah and 24 Parganas.
 
-**Boundary limitations.** The historical entries identify the places and populations. The metro boundaries are approximate unions of the closest local polygons available in the district editor. They use Kolkata, Howrah, Bally Jagachha and Barrackpur I–II, Dhaka North and South plus Narayanganj city, Chattogram city, and Golmuri-cum-Jugsalai respectively. These modern proxies can include rural fringes or omit historical neighbourhoods. The main map clips them to the selected extent. Inset shapes show the full proxy. The hypothetical regions do not establish official constituency or municipal limits.
+The wider footprint combines approximate local boundaries for Kolkata, Howrah, Bally Jagachha and Barrackpur I–II. The main map clips it to the selected territory. The inset shows the full outline. These hypothetical seats do not establish official constituency or municipal limits.
+
+## Parties and results
+
+New maps start with a blank result and 20 editable entries, including Independents. The party names, affiliations and leaders belong to an alternative history. CPI and CPB have separate entries. BLP is Bengal Labour Party and BLPB is the Bolshevik–Leninist Party of Bengal. Additional choices, including older regional lists, are available under **Parties → More parties**.
+
+The sample presets divide the earlier fictional group totals between individual parties. They do not use the census to predict votes. The 1941 figures weight constituencies only. The original browser draft remains in its previous storage slot. When loading an old map with separate cities on a built-in geography, the editor combines reported vote shares using population weights. Keep the original JSON for the old city breakdown or any custom city results.
 
 ## Changing the map
 
 Choose a province containing Calcutta in the district editor, make your edits and select **Use these districts for elections**. This transfers the current outlines and names locally to the election tab. Send again after a change. Alternatively import a labelled Geostrat square district SVG. Switching back to **United Bengal** restores the supplied geometry. Imported map shapes are saved with scenario JSON.
 
-For changed boundaries, the editor estimates population by area overlap with the reference districts, using horizontal strips in studio coordinates. It separates the metro weights before redistributing the remaining population. It assigns each optional city either to the active city constituency or to the overlapping districts. It treats near-complete coverage as complete to handle small coastline and boundary differences. Very narrow city-edge remnants are folded into the city display. This assumes uniform population within each source area. Check estimates in the District tab and enter better weights when available. Areas outside the crosswalk may have no weight and receive only the one-seat minimum.
+For changed boundaries, the editor estimates population by area overlap with the reference districts, using horizontal strips in studio coordinates. It sets aside Calcutta’s population before redistributing the remaining district weights. It treats near-complete coverage as complete to handle small coastline and boundary differences. Very narrow city-edge remnants are folded into the city display. This assumes uniform population within each source area. Check estimates in the District tab and enter better weights when available. Areas outside the crosswalk may have no weight and receive only the one-seat minimum.
 
 The automatic allocation protects one seat for each constituency below quota, then distributes remaining seats proportionally using the largest remainders. The selected party formula operates inside each constituency. Manual inputs can change the assembly total. Vote shares are weighted by the population of reporting constituencies. Open dots indicate seats without a result. All preset votes, including those inherited from a parent district, are hypothetical.
 

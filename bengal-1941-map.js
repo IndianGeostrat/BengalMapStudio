@@ -355,19 +355,8 @@ const source = [
   "pop1941": 2153296
  }
 ];
-const masks = {
- "calcutta": "M6211.33 3708.33L6212.33 3705.67L6214.67 3705L6220 3706.33L6221 3704L6219.33 3702.33L6222.33 3697L6222.67 3696.67L6223.67 3692.67L6223.67 3690.33L6221.67 3688.33L6221.33 3684.33L6221 3682L6221.33 3680.67L6223.67 3680.33L6227.67 3681.33L6228 3680.33L6234 3681L6235.67 3682.67L6237.67 3682.67L6238.33 3679.33L6240 3675.33L6240 3672.67L6239 3669L6239.33 3660L6235.67 3657.33L6233.67 3655L6233 3653.33L6233.33 3651.67L6235 3650.67L6237.33 3649L6238.33 3642.33L6239.67 3641.33L6242 3641L6242.67 3640.33L6242.33 3638L6241.33 3635.67L6241.67 3633.67L6244.33 3631.33L6247.33 3630.67L6249 3629.33L6249.67 3627.33L6249.67 3625L6248.33 3620.33L6250.67 3615L6250.67 3613L6252 3610.33L6254 3610.67L6259.67 3612.33L6262 3611.67L6263.67 3615.33L6268 3615L6271.67 3613L6273 3614L6272.67 3615.67L6269.67 3617.33L6271.67 3619.67L6270.33 3620.67L6271 3623.33L6272.67 3623.33L6273 3624.67L6271 3628.67L6266 3628.33L6263 3629.33L6259.67 3632.67L6260.67 3637L6260 3638L6257 3641L6256.33 3643L6256.33 3644.67L6255.67 3646.33L6254 3646.33L6254 3648.67L6252.67 3649.67L6251 3650L6253.33 3653.67L6254.67 3657L6254.33 3658.33L6252.67 3660L6253 3662.67L6254.33 3664L6255.67 3668.67L6257.67 3673.67L6259.33 3674L6261 3677.33L6261 3679.67L6259.33 3682L6260.67 3682.67L6259.33 3686L6254.67 3688L6253 3690L6253.33 3692.33L6250.67 3691.67L6249.33 3692.67L6246.33 3693L6246.33 3697L6248 3700L6249 3702.33L6251 3707L6255.33 3711.33L6257.33 3713.67L6261.33 3714.67L6260 3717.67L6256.67 3717.67L6255.33 3715.67L6253 3714.33L6251.67 3716.67L6251.33 3719L6250.33 3719.67L6250.67 3722L6251.67 3723.67L6251 3725.33L6249.67 3725L6246 3727.67L6243.67 3728.67L6242 3731.67L6239.67 3730.67L6239 3729.33L6237 3730.33L6235.67 3729.67L6233.33 3729.33L6232.33 3727.67L6230.67 3728.33L6230 3730.33L6226.67 3730.67L6223.33 3730.67L6223.67 3727L6221.67 3725L6220.67 3723L6224.67 3724.33L6226.67 3722.33L6228.33 3722.33L6227.33 3718L6226 3716L6224 3716L6223.67 3713.67L6224 3710.67L6221 3709.67L6217.33 3711.67L6216 3709.67L6212.67 3708L6211.33 3708.33Z",
- "dacca_city": "M6703.67 3411.67L6704.67 3411L6706 3409.67L6706 3408.33L6706.67 3406.67L6706.67 3406L6707.33 3402L6707 3400.33L6706 3400.67L6705.33 3400L6705 3399L6704 3398L6704 3396.33L6704.33 3394L6704 3394L6704 3392L6703.67 3391.33L6702 3389.33L6701.33 3389.33L6701.67 3388.33L6701.33 3387.67L6701.67 3385.67L6701 3385L6699 3385L6697.67 3384.33L6696.33 3383.67L6695.33 3384.67L6693.67 3386L6693 3387L6691.33 3387.33L6690.67 3388L6688.67 3388.33L6686.67 3388.67L6686.33 3388L6686.33 3386.33L6685 3384.33L6683.67 3384L6682.67 3384.67L6681.67 3385L6679 3385.67L6678.67 3386.67L6679 3388L6678.67 3388.33L6677.67 3389.33L6677.33 3389.67L6677.33 3391.33L6677 3392.33L6676.33 3394L6677 3394.67L6676.67 3395.33L6675.67 3395L6674.33 3396.33L6675 3397.67L6674.33 3399L6674.33 3401L6675.33 3401.33L6674 3403L6675 3403.67L6674.33 3405.33L6675.33 3407.33L6675.33 3408.33L6674.67 3408.33L6674.67 3410.33L6673.67 3412L6674.33 3413L6673.33 3413.67L6673.67 3414.33L6675.33 3415L6675.67 3415.33L6674.67 3416L6674 3417.67L6672.67 3419L6672.67 3420.33L6674.67 3420.33L6675.67 3421L6677.33 3422.33L6678.33 3424L6678.67 3425L6679.33 3429L6680 3430L6681 3430.33L6684 3430.33L6685.67 3430L6686.67 3429.33L6688 3429.33L6690.33 3430.67L6691.33 3431.33L6695 3435.67L6696.33 3436.67L6698.67 3439.33L6701.33 3437L6701 3436.33L6702 3435.33L6702.33 3435L6704 3435L6704.67 3434.67L6705.33 3433.67L6706.33 3434.67L6707 3434.33L6708 3435L6707.67 3436L6708 3437.33L6707.33 3438L6706.67 3438L6706 3440L6705.67 3440.33L6705.67 3441.67L6706.33 3442L6707 3443L6707 3443.33L6709.33 3443.33L6709.33 3444L6710.33 3444.67L6711.33 3444.67L6710.67 3445.67L6711 3446.33L6712.33 3446.67L6712 3447.67L6710.33 3448.33L6710 3448.67L6708.33 3448.67L6708 3451L6708.33 3452.67L6708.67 3455L6709 3456L6708.33 3456.33L6709.33 3457.67L6710.33 3457.33L6711.33 3458L6712 3458L6713.33 3460.67L6715 3462L6716.33 3463L6716.67 3462.33L6717 3460.67L6715.33 3459.67L6713.67 3456.67L6714.33 3456L6714 3454.33L6716.33 3445.67L6717.33 3440L6720.33 3434.33L6718.33 3433.67L6718.33 3434L6717.33 3434L6717 3434.33L6715.67 3435L6714.67 3432.67L6712.67 3429.33L6710.67 3428L6710.33 3427.67L6710 3426.33L6710 3425L6709.33 3424.33L6708.33 3424L6708.33 3422.67L6708.67 3421.33L6707.67 3421.33L6707 3420.33L6707.33 3418.67L6706.67 3418L6706 3416.33L6706.33 3415L6705 3413.33L6704.33 3413.33L6703.67 3412L6703.67 3411.67Z",
- "chittagong_city": "M7004.33 3779.33L7004.33 3778.33L7004.67 3777.67L7005 3776.67L7004.33 3775.33L7002.67 3774.33L6999 3774L6997 3773L6996 3771.67L6995.67 3770.67L6995.67 3769L6997 3767.33L7001 3764.33L7002.33 3763.33L7004 3763.33L7005.33 3762.67L7006.67 3762L7007.33 3761.67L7009.33 3760.33L7009.67 3760.67L7010.67 3760L7011.33 3758.33L7011.67 3758L7012.33 3756.67L7012.67 3752.33L7013.33 3752L7013.67 3750.33L7013.67 3748.33L7014.67 3746.67L7016.33 3743.33L7016.67 3742.67L7016 3742L7015 3740.67L7015.33 3740.33L7014.67 3739.67L7014.67 3737.67L7014.33 3736.67L7013.67 3736.33L7012.67 3736.67L7013.67 3737.67L7013 3738L7013 3739.33L7012.33 3740.33L7012.33 3741.33L7013 3742.67L7012.67 3743L7010 3743.67L7009 3743.33L7008.33 3743.33L7007.33 3743.67L7006 3743.67L7006 3741.67L7003.33 3741.67L7002.67 3740.67L7001 3740.67L7000.33 3740.33L7000.33 3739L7000.33 3737.67L7000.67 3734.67L7000 3731.67L6999.67 3728.33L6998 3728L6996 3728.67L6995.33 3729.67L6992.67 3730L6992 3729.67L6990 3730.33L6990.67 3732L6990.33 3732.67L6990.67 3734.67L6992.33 3737.33L6992.33 3739.33L6992.67 3740.33L6994 3743L6994.67 3745.33L6993.67 3746.67L6992.67 3747.33L6992.67 3748.33L6992 3748.33L6991.33 3749L6990.33 3749.67L6989.33 3749.67L6988.67 3750.33L6987.67 3750.67L6987.67 3751.33L6985 3752.33L6983.67 3752.67L6984 3754L6985.33 3766.67L6986 3771.67L6987 3773.33L6987.67 3774L6990 3777L6991 3779.33L6990.67 3780L6991.33 3781.33L6991 3781.67L6991.33 3784.33L6993 3786L6995.67 3787.33L6997.33 3787L6999.33 3785L7002.67 3782.33L7003.67 3781L7004.33 3779.33Z",
- "jamshedpur": "M5786.33 3639.67L5788.67 3641.33L5797 3644L5798 3644.67L5800.33 3644.67L5806.67 3647L5809 3649.33L5811.67 3650.33L5812 3652L5818.67 3657.33L5820 3657L5819.67 3658.67L5816.33 3660L5815.67 3662.67L5812.67 3664.67L5810.67 3665.67L5808.67 3665L5806 3663L5804.67 3663.33L5804 3666.33L5801.67 3668L5798.67 3665.67L5798.33 3663.67L5797 3663L5794.33 3664.67L5791 3665L5788 3663.33L5785.67 3664L5783.67 3665.33L5782.33 3667L5779.67 3665.33L5777.67 3666.67L5779 3669L5776 3672L5775 3672L5772 3673.33L5770.67 3672L5767.67 3672.67L5767.33 3676.33L5765.67 3675.67L5762.67 3676.33L5762 3678.67L5759.67 3676.67L5758 3678.67L5756.33 3678.33L5756 3674L5756.33 3670.67L5755.67 3669.33L5756.67 3665L5755.33 3662L5755 3659.33L5758 3656.67L5758.67 3651L5755 3647.67L5753 3648.33L5752 3647.67L5752.33 3645.33L5754.67 3643L5755.33 3639.33L5758.67 3640.33L5760.67 3642.67L5763.67 3644L5763 3641.67L5764.33 3638.67L5764 3635L5765.33 3633.33L5766.67 3633.67L5772 3636.67L5773.67 3637L5777.67 3638.67L5782.67 3638.33L5786.33 3639.67Z"
-};
-const cities = [
- {id:'calcutta',name:'Calcutta',from:{calcutta:2108891,howrah:429689,'24_parganas':727015},parent:'calcutta'},
- {id:'dacca_city',name:'Dacca',from:{dacca:213218+134205+56007},parent:'dacca'},
- {id:'chittagong_city',name:'Chittagong',from:{chittagong:87820+74076+58355},parent:'chittagong'},
- {id:'jamshedpur',name:'Jamshedpur',from:{dhalbhum:148711+16684},parent:'dhalbhum'}
-];
-const sampleFrom = {pakur:'santal_parganas',jamtara:'santal_parganas',purulia:'manbhum',dhalbhum:'singhbhum',cachar_plains:'cachar',dhubri:'goalpara',rohang:'chittagong',dacca_city:'dacca',chittagong_city:'chittagong',jamshedpur:'singhbhum'};
+const urbanBelt = "M6211.33 3708.33L6212.33 3705.67L6214.67 3705L6220 3706.33L6221 3704L6219.33 3702.33L6222.33 3697L6222.67 3696.67L6223.67 3692.67L6223.67 3690.33L6221.67 3688.33L6221.33 3684.33L6221 3682L6221.33 3680.67L6223.67 3680.33L6227.67 3681.33L6228 3680.33L6234 3681L6235.67 3682.67L6237.67 3682.67L6238.33 3679.33L6240 3675.33L6240 3672.67L6239 3669L6239.33 3660L6235.67 3657.33L6233.67 3655L6233 3653.33L6233.33 3651.67L6235 3650.67L6237.33 3649L6238.33 3642.33L6239.67 3641.33L6242 3641L6242.67 3640.33L6242.33 3638L6241.33 3635.67L6241.67 3633.67L6244.33 3631.33L6247.33 3630.67L6249 3629.33L6249.67 3627.33L6249.67 3625L6248.33 3620.33L6250.67 3615L6250.67 3613L6252 3610.33L6254 3610.67L6259.67 3612.33L6262 3611.67L6263.67 3615.33L6268 3615L6271.67 3613L6273 3614L6272.67 3615.67L6269.67 3617.33L6271.67 3619.67L6270.33 3620.67L6271 3623.33L6272.67 3623.33L6273 3624.67L6271 3628.67L6266 3628.33L6263 3629.33L6259.67 3632.67L6260.67 3637L6260 3638L6257 3641L6256.33 3643L6256.33 3644.67L6255.67 3646.33L6254 3646.33L6254 3648.67L6252.67 3649.67L6251 3650L6253.33 3653.67L6254.67 3657L6254.33 3658.33L6252.67 3660L6253 3662.67L6254.33 3664L6255.67 3668.67L6257.67 3673.67L6259.33 3674L6261 3677.33L6261 3679.67L6259.33 3682L6260.67 3682.67L6259.33 3686L6254.67 3688L6253 3690L6253.33 3692.33L6250.67 3691.67L6249.33 3692.67L6246.33 3693L6246.33 3697L6248 3700L6249 3702.33L6251 3707L6255.33 3711.33L6257.33 3713.67L6261.33 3714.67L6260 3717.67L6256.67 3717.67L6255.33 3715.67L6253 3714.33L6251.67 3716.67L6251.33 3719L6250.33 3719.67L6250.67 3722L6251.67 3723.67L6251 3725.33L6249.67 3725L6246 3727.67L6243.67 3728.67L6242 3731.67L6239.67 3730.67L6239 3729.33L6237 3730.33L6235.67 3729.67L6233.33 3729.33L6232.33 3727.67L6230.67 3728.33L6230 3730.33L6226.67 3730.67L6223.33 3730.67L6223.67 3727L6221.67 3725L6220.67 3723L6224.67 3724.33L6226.67 3722.33L6228.33 3722.33L6227.33 3718L6226 3716L6224 3716L6223.67 3713.67L6224 3710.67L6221 3709.67L6217.33 3711.67L6216 3709.67L6212.67 3708L6211.33 3708.33Z";
+const sampleFrom = {pakur:'santal_parganas',jamtara:'santal_parganas',purulia:'manbhum',dhalbhum:'singhbhum',cachar_plains:'cachar',dhubri:'goalpara',rohang:'chittagong'};
 const sum = a => a.reduce((x,y)=>x+y,0);
 function shape(d){
   const g={x0:Infinity,y0:Infinity,x1:-Infinity,y1:-Infinity,segs:[]};
@@ -423,14 +412,18 @@ function place(d,cityList=[]){
   const p=pole(g);return {...d,px:p.x,py:p.y,pr:p.d};
 }
 const defaults=source.map(shape);
-const metros=cities.map(c=>place(shape({...c,city:true,group:'city',province:'Metro · approximate',path:masks[c.id],pop1941:sum(Object.values(c.from))})));
+const calcutta=defaults.find(d=>d.id==='calcutta');
+function cityDistrict(d){
+ return place(shape({...d,city:true,group:'city',province:'City district',from:{calcutta:d.pop1941}}));
+}
+const city=cityDistrict(calcutta);
+const from={calcutta:2108891,howrah:429689,'24_parganas':727015};
+const metro=place(shape({...calcutta,city:true,group:'city',province:'Calcutta urban belt · approximate',path:urbanBelt,from,pop1941:sum(Object.values(from))}));
 function historical(rows,active){
  const rest=rows.filter(d=>d.id!=='calcutta').map(d=>{
    let pop=d.pop1941;
    for(const c of active)pop-=c.from[d.id]||0;
-   let name=d.name;
-   if(active.some(c=>c.parent===d.id))name+=' District';
-   return place({...d,name,pop1941:pop,estimated:d.id==='rohang'},active);
+   return place({...d,pop1941:pop,estimated:d.id==='rohang'},active);
  });
  return [...rest,...active];
 }
@@ -446,7 +439,7 @@ function legacyRows(data,scope){
  });
 }
 // Integrate the overlap of district strips in studio space. One unit is roughly half a kilometre.
-// Exclude all four urban footprints first, then allocate their weights once to a city or its hosts.
+// Deduct Calcutta once, then distribute the remaining district weights.
 function strips(g,y){
  if(y<g.y0||y>=g.y1)return [];
  const xs=[];for(const [a,b,c,d] of g.segs)if((b>y)!==(d>y))xs.push(a+(y-b)*(c-a)/(d-b));
@@ -466,7 +459,7 @@ function overlap(a,b){
  }return total;
 }
 let customCache;
-function readMap(rows){
+function readMap(rows,wide=false){
  if(!Array.isArray(rows)||rows.length<2||rows.length>190||JSON.stringify(rows).length>1600000)throw Error('Choose a Bengal map with 2–190 districts.');
  let seen=new Set();
  const drawn=rows.map(r=>{
@@ -474,12 +467,12 @@ function readMap(rows){
    seen.add(String(r.studio));
    return shape({id:'map_'+r.studio,name:r.name,province:'District editor',path:r.path,group:'custom',estimated:true});
  });
- const cal=metros[0];
+ const cal=wide?metro:city;
  if(!drawn.some(d=>intersects(d.g,cal.g)&&rawDistance(d.g,6240,3704)>=0))throw Error('Choose a Bengal district map that includes Calcutta.');
- const base=historical(defaults,metros), counts=base.map(()=>({total:0,parts:new Map()}));
+ const base=historical(defaults,[cal]), counts=base.map(()=>({total:0,parts:new Map()}));
  for(let y=2450.5;y<4350;y+=1){
    const targets=drawn.map(d=>[d,strips(d.g,y)]).filter(([,s])=>s.length);
-   const masks=metros.flatMap(d=>strips(d.g,y));
+   const masks=strips(cal.g,y);
    base.forEach((d,i)=>{
      if(y<d.g.y0||y>d.g.y1)return;
      const s=strips(d.g,y),spans=d.city?s:cut(s,masks),o=counts[i];
@@ -491,23 +484,23 @@ function readMap(rows){
    });
  }
  const shares=base.map((d,i)=>{
-   const {total,parts}=counts[i],covered=sum([...parts.values()]),denom=covered>total*(d.id==="chittagong_city" ? .88 : .985)?covered:total;
+   const {total,parts}=counts[i],covered=sum([...parts.values()]),denom=covered>total*.985?covered:total;
    const ratios=[...parts].map(([id,n])=>[id,n/(denom||1)]);
    return {d,ratios,frac:Math.min(1,covered/(denom||1))};
  });
- if(shares.find(o=>o.d.id==='calcutta').frac<.95)throw Error('The selected region must include the Calcutta metro area.');
- return customCache={rows,drawn,shares};
+ if(shares.find(o=>o.d.id==='calcutta').frac<.95)throw Error('The selected region must cover the selected Calcutta boundary.');
+ return customCache={rows,drawn,shares,wide};
 }
-function custom(rows,flags){
- if(!customCache||customCache.rows!==rows)customCache=readMap(rows);
+function custom(rows,wide){
+ if(!customCache||customCache.rows!==rows||customCache.wide!==wide)customCache=readMap(rows,wide);
  const {drawn,shares}=customCache;
- const active=shares.filter(o=>o.d.city&&(o.d.id==='calcutta'||flags[o.d.id]&&o.frac>.95)).map(o=>({...o.d,underlay:[]}));
+ const active=[{...(wide?metro:city),underlay:[]}];
  const pop={},best={},sample={},rest=[],absorbed=new Set();
  for(const d of drawn){
    const a=place({...d},active);
    // Ward or city polygons can leave narrow seams where two source meshes differ.
    const owner=active.find(c=>intersects(d.g,c.g)&&rawDistance(c.g,(d.g.x0+d.g.x1)/2,(d.g.y0+d.g.y1)/2)>-2);
-   if(owner&&(a.pr<=.001||(a.pr<1.5&&/^(kolkata|calcutta|dhaka|dacca|chittagong|chattogram|jamshedpur)$/i.test(a.name)))){
+   if(owner&&(a.pr<=.001||(a.pr<1.5&&/^(kolkata|calcutta)$/i.test(a.name)))){
      absorbed.add(d.id);owner.underlay.push(a.path);
    }else rest.push(a);
  }
@@ -524,23 +517,28 @@ function custom(rows,flags){
    });
  }
  for(const a of rest){a.pop1941=pop[a.id]||0;a.sample=sample[a.id]}
+ // The district editor's modern Kolkata also contains territory outside the census city.
+ // Keep one Calcutta constituency and return the outlying piece to its 24 Parganas host.
+ const outer=rest.find(d=>(d.id==='map_569'||/^(kolkata|calcutta)$/i.test(d.name))&&rawDistance(d.g,6240,3704)>=0);
+ const host=rest.find(d=>d!==outer&&/^(South )?24 Parganas$/i.test(d.name))||rest.find(d=>d.id==='map_568'&&d!==outer);
+ if(outer&&host&&!wide&&intersects(outer.g,host.g)){
+   host.path+=outer.path;
+   host.pop1941+=outer.pop1941;
+   rest.splice(rest.indexOf(outer),1);
+ }
  for(const a of rest)if(active.some(c=>c.name.toLowerCase()===a.name.toLowerCase()))a.name+=' District';
  return rest.concat(active);
 }
 let cached;
 function districts(state,data){
- const flags=state.metros||{},key=state.scope+':'+JSON.stringify(flags);
+ const wide=!!state.urbanBelt,key=state.scope+':'+wide;
  if(cached&&cached.key===key&&cached.rows===state.mapRows)return cached.list;
  const isLegacy=/^extended3[89]$/.test(state.scope);
  const src=isLegacy?legacyRows(data,state.scope):defaults.filter(d=>state.scope==='princely30'?['core','princely'].includes(d.group):state.scope==='bengal29'?['core','sylhet'].includes(d.group):true);
- const enabled=metros.filter(c=>c.id==='calcutta'||(flags[c.id]&&(c.id!=='jamshedpur'||isLegacy||src.some(d=>d.id==='dhalbhum')))).map(c=>isLegacy&&c.id==='jamshedpur'?{...c,from:{singhbhum:c.pop1941}}:c);
- const list=state.scope==='custom'?custom(state.mapRows,flags):historical(src,enabled);
+ const cal=wide?metro:isLegacy?cityDistrict(src.find(d=>d.id==='calcutta')):city;
+ const list=state.scope==='custom'?custom(state.mapRows,wide):historical(src,[cal]);
  cached={key,rows:state.mapRows,list};
  return list;
 }
-function available(state,id){
- if(state.scope==='custom')return customCache?.shares.some(o=>o.d.id===id&&o.frac>.95);
- return id!=='jamshedpur'||!['princely30','bengal29'].includes(state.scope);
-}
-return {districts,metros,defaults,readMap,sampleFrom,available};
+return {districts,metros:[city],defaults,readMap,sampleFrom};
 })();

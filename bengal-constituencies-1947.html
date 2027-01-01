@@ -91,7 +91,7 @@ nav.tabs button[aria-selected=true]{color:var(--green);border-bottom-color:var(-
 .dist-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dist-item .meta{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
 .dist-item .st{font-size:11px;font-weight:750;background:#eef3f2;padding:1px 6px;border-radius:999px;flex:none;min-width:24px;text-align:center}
-.swing-row{display:grid;grid-template-columns:56px 1fr 44px;align-items:center;gap:6px;margin-top:6px;font-size:12px}
+.swing-row{display:grid;grid-template-columns:68px 1fr 44px;align-items:center;gap:6px;margin-top:6px;font-size:12px}
 .swing-row .tag{font-weight:750;display:flex;align-items:center;gap:4px}
 .swing-row .tag i{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
 .swing-row input[type=range]{width:100%;accent-color:var(--green)}
@@ -179,7 +179,18 @@ nav.tabs button[aria-selected=true]{color:var(--green);border-bottom-color:var(-
 
 .maps h2{margin-top:0}.maps a{color:#066756;font-weight:650}.maps button,.maps .btn-link{justify-content:center;font-size:12px;min-width:0;padding:6px}
 .maps .row2{margin:9px 0}.maps summary{cursor:pointer;color:#086957;font-size:12px;font-weight:650}.maps details{margin-top:12px}
-.metrogrid{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px}.metrogrid label{font-size:12px}
+.city-note{margin:12px 0 0;background:#edf6f2;border-radius:7px;padding:9px 10px;color:#24594e;font-size:12px;line-height:1.45}
+.swing-list{max-height:180px;overflow-y:auto;padding-right:6px;scrollbar-width:thin}
+.party-tools{position:sticky;top:0;background:white;z-index:1;padding:12px 0 9px;border-bottom:1px solid #dce7e3;margin-bottom:9px}
+.party-tools select{min-width:0;flex:1;font-family:inherit;font-size:12px;padding:6px;border:1px solid #ccdcd6;background:white;border-radius:7px;color:#214e43}
+.party-tools .actions{display:flex;gap:6px}
+.party-card-head .leader{flex:1}
+.party-card-sub input.full{min-width:0;width:100%;font-size:12.5px;font-weight:650}
+.party-card .note{font-size:11.5px}
+.vote-row .pname{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.vote-row input{width:100%}
+.swing-row .tag{overflow-wrap:anywhere}
+[hidden]{display:none!important}
 .maps select{width:100%}.maps .check-row:has(input:disabled){cursor:default}
 #sidePanel{scrollbar-gutter:stable}
 @media(max-width:900px){.top-actions button span,.top-actions .btn-link span{display:inline}.top-actions{flex-wrap:wrap}.top-actions button,.top-actions a{font-size:11px;padding:4px 6px;min-height:28px}main{grid-template-rows:minmax(230px,47dvh) minmax(145px,1fr)}}
@@ -236,7 +247,7 @@ nav.tabs button[aria-selected=true]{color:var(--green);border-bottom-color:var(-
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
 <script src="bengal-constituencies-data.js"></script>
-<script src="bengal-1941-map.js?v=1"></script>
+<script src="bengal-1941-map.js?v=city3"></script>
 <script>
 (() => {
 'use strict';
@@ -248,8 +259,9 @@ if (!DATA || !Array.isArray(DATA.districts)) {
 }
 
 const SVG_W = 1600;
-const SVG_H = 1140;
-const DRAFT_KEY='geostrat.bengal.constituencies.v2';
+let SVG_H = 1140;
+const DRAFT_KEY='geostrat.bengal.constituencies.v3';
+const PREVIOUS_DRAFT='geostrat.bengal.constituencies.v2';
 const SCOPES={
  united:'United Bengal · 39 areas (default)',
  custom:'From district editor',
@@ -258,31 +270,63 @@ const SCOPES={
  extended39:'Legacy · with Purnea',
  extended38:'Legacy · without Purnea'
 };
-// Default 9-party hypothetical 1947 Sovereign United Bengal scenario
-// 7-stop ramps correspond to: <25%, 25-30%, 30-35%, 35-40%, 40-45%, 45-50%, 50%+
+// Editable alternate-history roster. Party names and leaders are scenario choices.
 const DEFAULT_PARTIES = [
-  { id:'bnc', abbr:'BNC', name:'Bengal National Congress', leader:'Sarat Chandra Bose', color:'#0d8cd4',
-    ramp:['#b7dff6','#87c6ee','#56ade6','#2392dc','#0b74ba','#06558d','#04355a'] },
-  { id:'ml',  abbr:'ML',  name:'Bengal Muslim League',     leader:'H. S. Suhrawardy',   color:'#169873',
-    ramp:['#b5e8d9','#80d5bc','#4bc09e','#1da680','#0e8262','#085e46','#053b2c'] },
-  { id:'blf', abbr:'BLF', name:'Bengal Left Front',        leader:'Muzaffar Ahmad',     color:'#e32628',
-    ramp:['#f9b6b6','#f58586','#ef5456','#e32628','#bd1618','#8c0c0e','#5e0608'] },
-  { id:'kpp', abbr:'KPP', name:'Krishak Praja Party',      leader:'A. K. Fazlul Huq',   color:'#6ab41a',
-    ramp:['#cfeaa8','#b0dd72','#8fcd3e','#6ab41a','#4f8f10','#376909','#224404'] },
-  { id:'bhm', abbr:'BHM', name:'Hindu Mahasabha',          leader:'Syama Prasad Mookerjee', color:'#f07716',
-    ramp:['#fcd4b0','#fab77d','#f79948','#f07716','#c95c09','#984204','#682b02'] },
-  { id:'jap', abbr:'JAP', name:'Jharkhand–Santal Party',   leader:'Jaipal Singh Munda', color:'#e6b40c',
-    ramp:['#fcefa6','#fae26f','#f5d038','#e6b40c','#bc9006','#8d6903','#5c4301'] },
-  { id:'ukf', abbr:'UKF', name:'Uttarbanga–Kamtapur',      leader:'Upendra Nath Barman', color:'#6f94d9',
-    ramp:['#d7e2f7','#b7caf0','#93b0e6','#6f94d9','#4f73b8','#38538a','#23355a'] },
-  { id:'bsl', abbr:'BSL', name:'Barak–Sylhet League',      leader:'A. M. Mazumdar',     color:'#7e4fd1',
-    ramp:['#dcccf5','#bfa3ed','#9f77e2','#7e4fd1','#6034aa','#45227e','#2b1452'] },
-  { id:'pta', abbr:'PTA', name:'Purbanchal Tribal Alliance', leader:'Sneha Kumar Chakma', color:'#c83e85',
-    ramp:['#f4c2dc','#ea96c2','#de68a5','#c83e85','#9e2966','#741b49','#4b0f2f'] }
+  {"id":"bnc","abbr":"BNC","name":"Bengal National Congress","leader":"Bidhan Chandra Roy","color":"#0d8cd4"},
+  {"id":"ml","abbr":"BML","name":"Bengal Muslim League","leader":"Khawaja Nazimuddin","color":"#08795e"},
+  {"id":"cpi","abbr":"CPI","name":"Communist Party of India","leader":"Muzaffar Ahmad","color":"#de202c"},
+  {"id":"kpp","abbr":"KPP","name":"Krishak Praja Party","leader":"A. K. Fazlul Huq","color":"#73a914"},
+  {"id":"bpp","abbr":"BPP","name":"Bengal People's Party","leader":"H. S. Suhrawardy","color":"#0ca89a"},
+  {"id":"bhm","abbr":"BHM","name":"Bengal Hindu Mahasabha","leader":"Syama Prasad Mookerjee","color":"#ef7115"},
+  {"id":"bscf","abbr":"BSCF","name":"Bengal Scheduled Castes Federation","leader":"Jogendra Nath Mandal","color":"#2a4798"},
+  {"id":"bfb","abbr":"BFB","name":"Bengal Forward Bloc","leader":"Sarat Chandra Bose","color":"#9c1537"},
+  {"id":"bdsp","abbr":"BDSP","name":"Bengal Democratic Socialist Party","leader":"","color":"#dd4978"},
+  {"id":"bldp","abbr":"BLDP","name":"Bengal Liberal Democratic Party","leader":"","color":"#e9ae18"},
+  {"id":"rsp","abbr":"RSP","name":"Bengal Revolutionary Socialist Party","leader":"Tridib Chaudhuri","color":"#f15338"},
+  {"id":"rcpb","abbr":"RCPB","name":"Revolutionary Communist Party of Bengal","leader":"","color":"#83206e"},
+  {"id":"rdp","abbr":"RDP","name":"Radical Democratic Party","leader":"M. N. Roy","color":"#7c52c7"},
+  {"id":"bdv","abbr":"BDV","name":"Bengal Democratic Vanguard","leader":"","color":"#c35096"},
+  {"id":"cpb","abbr":"CPB","name":"Communist Party of Bengal","leader":"Jyoti Basu","color":"#be2919"},
+  {"id":"bpb","abbr":"BPB","name":"Bolshevik Party of Bengal","leader":"","color":"#712e40"},
+  {"id":"blpb","abbr":"BLPB","name":"Bolshevik–Leninist Party of Bengal","leader":"","color":"#ae4337"},
+  {"id":"blp","abbr":"BLP","name":"Bengal Labour Party","leader":"","color":"#ad6033"},
+  {"id":"gl","abbr":"GL","name":"Gorkha League","leader":"","color":"#167ba1"},
+  {"id":"ind","abbr":"IND","name":"Independents","leader":"","color":"#647683"}
 ];
-
-// Carefully handcrafted baseline vote shares (%) per 1947 district so East/West/North/Rarh/Hills
-// reflect distinct regional political dynamics while staying balanced and competitive.
+const MORE_PARTIES = [
+  {"id":"tkp","abbr":"TKP","name":"Tripura Krishak Party","color":"#57832b","leader":""},
+  {"id":"bam","abbr":"BAM","name":"Bengal Adivasi Mahasabha","color":"#bd850c","leader":""},
+  {"id":"rpp","abbr":"RPP","name":"Rajbanshi People's Party","color":"#4262ce","leader":""},
+  {"id":"dp","abbr":"DP","name":"Democratic Party","color":"#19678a","leader":""},
+  {"id":"wpb","abbr":"WPB","name":"Workers' Party of Bengal","color":"#aa154d","leader":""},
+  {"id":"sucb","abbr":"SUCB","name":"Socialist Unity Centre of Bengal","color":"#d74556","leader":""},
+  {"id":"mfb","abbr":"MFB","name":"Marxist Forward Bloc","color":"#99252a","leader":""},
+  {"id":"bcdp","abbr":"BCDP","name":"Bengal Christian Democratic Party","color":"#6047b4","leader":""},
+  {"id":"bbpp","abbr":"BBPP","name":"Bengal Buddhist People's Party","color":"#dd892f","leader":""},
+  {"id":"aia","abbr":"AIA","name":"Anglo-Indian Association Party","color":"#1b688e","leader":""},
+  {"id":"bsdp","abbr":"BSDP","name":"Bengal Sikh Democratic Party","color":"#de9520","leader":""},
+  {"id":"jda","abbr":"JDA","name":"Jain Democratic Association","color":"#b32772","leader":""},
+  {"id":"nip","abbr":"NIP","name":"Nizam-e-Islam Party","color":"#137947","leader":""},
+  {"id":"bji","abbr":"BJI","name":"Bengal Jamaat-e-Islami","color":"#0b5247","leader":""},
+  {"id":"bjs","abbr":"BJS","name":"Bengal Jana Sangh","color":"#da6816","leader":""},
+  {"id":"blf","abbr":"BLF","name":"Bengal Left Front","leader":"Muzaffar Ahmad","color":"#e32628","ramp":["#f9b6b6","#f58586","#ef5456","#e32628","#bd1618","#8c0c0e","#5e0608"]},
+  {"id":"jap","abbr":"JAP","name":"Jharkhand–Santal Party","leader":"Jaipal Singh Munda","color":"#e6b40c","ramp":["#fcefa6","#fae26f","#f5d038","#e6b40c","#bc9006","#8d6903","#5c4301"]},
+  {"id":"ukf","abbr":"UKF","name":"Uttarbanga–Kamtapur","leader":"Upendra Nath Barman","color":"#6f94d9","ramp":["#d7e2f7","#b7caf0","#93b0e6","#6f94d9","#4f73b8","#38538a","#23355a"]},
+  {"id":"bsl","abbr":"BSL","name":"Barak–Sylhet League","leader":"A. M. Mazumdar","color":"#7e4fd1","ramp":["#dcccf5","#bfa3ed","#9f77e2","#7e4fd1","#6034aa","#45227e","#2b1452"]},
+  {"id":"pta","abbr":"PTA","name":"Purbanchal Tribal Alliance","leader":"Sneha Kumar Chakma","color":"#c83e85","ramp":["#f4c2dc","#ea96c2","#de68a5","#c83e85","#9e2966","#741b49","#4b0f2f"]}
+];
+const PARTY_NOTES = {
+ bpp:"Muslim League breakaway led by Suhrawardy and Sheikh Mujibur Rahman, modelled on the Awami League.",
+ bdsp:"Formed by Congress Socialist factions.",
+ bldp:"Formed by breakaway Swatantra factions.",
+ rsp:"Bengal RSP · Anushilan tradition."
+};
+const LEFT_SHARE = {bfb:.32,cpb:.21,cpi:.16,bdsp:.1,rsp:.07,rdp:.04,rcpb:.03,bdv:.025,bpb:.015,blpb:.015,blp:.015};
+function missingParties(existing,source=DEFAULT_PARTIES){
+  const name=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+  return source.filter(p=>!existing.some(x=>x.id===p.id||name(x.name)===name(p.name)));
+}
+// Original nine-group district scenarios. Only used for simulated presets.
 const BASE_VOTES = {
   // West Bengal core
   calcutta:        { bnc:30, ml:20, blf:24, kpp:5,  bhm:17, jap:0,  ukf:1,  bsl:1,  pta:2 },
@@ -337,7 +381,16 @@ function activeMap(){
   return weight===undefined?d:{...d,pop1941:weight,edited:true};
  });
 }
-function scenarioBase(d){return BASE_VOTES[d.id]||BASE_VOTES[d.sample]||{}}
+function scenarioBase(d){
+ const base=BASE_VOTES[d.id]||BASE_VOTES[d.sample];
+ if(!base)return {};
+ const {bnc,ml,blf,kpp,bhm,jap,ukf,bsl,pta}=base;
+ const regional=jap+ukf+bsl+pta;
+ const gl=(d.id==='darjeeling'||d.sample==='darjeeling')?regional*.85:0;
+ const votes={bnc:bnc*.79,bldp:bnc*.1,bscf:bnc*.11,ml:ml*.58,bpp:ml*.42,kpp,bhm,gl,ind:regional-gl};
+ for(const [id,share] of Object.entries(LEFT_SHARE))votes[id]=blf*share;
+ return Object.fromEntries(Object.entries(votes).map(([id,v])=>[id,Math.round(v*1000)/1000]));
+}
 // --- Color ramp helpers ---
 function hexToRgb(hex) {
   const h = (hex || '#666666').replace('#', '');
@@ -480,7 +533,7 @@ function allocateSeats(voteMap, seatCount, method, thresholdPct, partyIds) {
 function defaultState() {
   return {
     preset: 'blank',
-    scope: 'united', metros:{}, mapRows:null, population:{},
+    scope: 'united', rosterVersion:3, urbanBelt:false, mapRows:null, population:{},
     method: 'dhondt',
     threshold: 3,
     totalSeats: 350,
@@ -509,7 +562,7 @@ let searchTerm = '';
 
 // Restore draft if available
 try {
-  const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+  const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || localStorage.getItem(PREVIOUS_DRAFT) || 'null');
   if (saved && saved.parties && saved.votes) {
     state = readScenario(saved);
   }
@@ -529,17 +582,16 @@ function toast(msg) {
 
 // --- Scenario Generators ---
 function applyPreset(name) {
+  highlightPartyId = null;
   state.preset = name;
   state.swings = {};
   state.manualSeats = {};
   state.seatOverrides = {};
   if(name==='blank'){state.votes={};} else if (name === 'balanced') {
-    state.parties = clone(DEFAULT_PARTIES);
-    state.votes = Object.fromEntries(activeMap().map(d=>[d.id,{...scenarioBase(d)}]));
+    state.votes = normalizeAll(Object.fromEntries(activeMap().map(d=>[d.id,scenarioBase(d)])));
     state.method = 'dhondt';
     state.threshold = 3;
   } else if (name === 'bipolar') {
-    state.parties = clone(DEFAULT_PARTIES);
     const v = {};
     for (const d of activeMap()) {
       const b = scenarioBase(d);
@@ -548,7 +600,7 @@ function applyPreset(name) {
         let val = b[p.id] || 0;
         if (p.id === 'bnc') val = Math.round(val * 1.45 + 6);
         else if (p.id === 'ml') val = Math.round(val * 1.45 + 5);
-        else if (p.id === 'blf') val = Math.round(val * 0.5);
+        else if (LEFT_SHARE[p.id]) val *= 0.5;
         else if (p.id === 'kpp') val = Math.round(val * 0.45);
         else val = Math.round(val * 0.55);
         v[d.id][p.id] = val;
@@ -556,14 +608,13 @@ function applyPreset(name) {
     }
     state.votes = normalizeAll(v);
   } else if (name === 'leftsurge') {
-    state.parties = clone(DEFAULT_PARTIES);
     const v = {};
     for (const d of activeMap()) {
       const b = scenarioBase(d);
       v[d.id] = {};
       for (const p of state.parties) {
         let val = b[p.id] || 0;
-        if (p.id === 'blf') val = Math.round(val * 2.0 + 10);
+        if (LEFT_SHARE[p.id]) val = val * 2 + 10 * LEFT_SHARE[p.id];
         else if (p.id === 'kpp') val = Math.round(val * 1.15);
         else if (p.id === 'bhm') val = Math.round(val * 0.72);
         else val = Math.round(val * 0.78);
@@ -592,7 +643,7 @@ function normalizeAll(votesObj) {
   const out = {};
   for (const d of activeMap()) {
     const m = votesObj[d.id] || {};
-    const tot = Object.values(m).reduce((a, b) => a + (Number(b) || 0), 0) || 1;
+    const tot = state.parties.reduce((a, p) => a + (Number(m[p.id]) || 0), 0) || 1;
     out[d.id] = {};
     for (const p of state.parties) {
       out[d.id][p.id] = Math.round(((Number(m[p.id]) || 0) / tot) * 1000) / 10;
@@ -755,58 +806,33 @@ function renderDonut(natSummary, totalSeats) {
   return svg;
 }
 
+function fitText(str,limit,size){
+  const width=Array.from(String(str)).reduce((n,c)=>n+(/[MW@]/.test(c) ? .97 : /[iIl .,'’]/.test(c) ? .3 : /[A-Z]/.test(c) ? .75 : .59)*size,0);
+  return width>limit?` textLength="${limit}" lengthAdjust="spacingAndGlyphs"`:'';
+}
 function renderLegend(natSummary) {
-  const bands = ['-25%', '25%', '30%', '35%', '40%', '45%', '50%+'];
-  const colCount = natSummary.length > 5 ? 2 : 1;
-  const col1Count = colCount === 2 ? Math.ceil(natSummary.length / 2) : natSummary.length;
-  const leftCol = natSummary.slice(0, col1Count);
-  const rightCol = natSummary.slice(col1Count);
-
-  const barW = 286;
-  const voteX = barW + 46;
-  const seatX = barW + 96;
-  const rowH = Math.min(38,188/Math.max(1,col1Count));
-  const startY = 935;
-  const col1X = colCount === 2 ? 688 : 1130;
-  const col2X = 1140;
-
-  let svg = `<g id="legendTable" font-family="Segoe UI,Arial,sans-serif">`;
-  // Header above Col 1
-  svg += `<g transform="translate(${col1X},${startY - 22})">`;
-  for (let i = 0; i < 7; i++) {
-    svg += `<text x="${(i + 0.5) * (barW / 7)}" y="0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1f2937">${bands[i]}</text>`;
-  }
-  svg += `<text x="${voteX}" y="0" text-anchor="middle" font-size="12" font-weight="750" fill="#111827">Vote %</text>`;
-  svg += `<text x="${seatX}" y="0" text-anchor="middle" font-size="12" font-weight="750" fill="#111827">Seats</text>`;
-  svg += `</g>`;
-
-  function drawCol(items, x) {
-    let g = '';
-    items.forEach((item, idx) => {
-      const y = startY + idx * rowH;
-      const p = item.party;
-      const ramp = partyRamp(p);
-      const tInk = textColorFor(p.color);
-      // 7-stop mini ramp strip right above party bar (exact Spain reference signature!)
-      for (let i = 0; i < 7; i++) {
-        g += `<rect x="${x + i * (barW / 7)}" y="${y - 9}" width="${barW / 7 + 0.3}" height="8" fill="${ramp[i]}" stroke="#ffffff" stroke-width="0.6"/>`;
-      }
-      // Party bar
-      g += `<rect x="${x}" y="${y}" width="${barW}" height="24" fill="${p.color}" rx="1"/>`;
-      g += `<text x="${x + 7}" y="${y + 16.5}" font-size="13.5" font-weight="800" fill="${tInk}">${esc(p.abbr)}</text>`;
-      if (p.leader) {
-        g += `<text x="${x + barW - 7}" y="${y + 16.5}" text-anchor="end" font-size="12" font-style="italic" font-weight="500" fill="${tInk}">${esc(p.leader)}</text>`;
-      }
-      g += `<text x="${x + voteX}" y="${y + 17.5}" text-anchor="middle" font-size="15.5" font-weight="750" fill="${p.color}">${item.votePct.toFixed(2)}</text>`;
-      g += `<text x="${x + seatX}" y="${y + 17.5}" text-anchor="middle" font-size="16" font-weight="800" fill="${p.color}">${item.seats}</text>`;
+  const bands = ['&lt;25%','25%','30%','35%','40%','45%','50%+'];
+  const nRows=Math.ceil(natSummary.length/3); // Every entry has a fixed-height row, including parties on zero seats.
+  let svg='<g id="legendTable" font-family="Segoe UI,Arial,sans-serif">';
+  for(let col=0;col<3;col++){
+    const items=natSummary.slice(col*nRows,(col+1)*nRows);
+    if(!items.length)break;
+    svg+=`<g transform="translate(${565+col*340} 919)">`;
+    bands.forEach((s,i)=>{svg+=`<text x="${16+i*32}" text-anchor="middle" font-size="11" font-weight="700" fill="#40584f">${s}</text>`});
+    svg+='<g font-size="12" font-weight="700" text-anchor="end" fill="#233f3a"><text x="282">Vote %</text><text x="324">Seats</text></g>';
+    items.forEach(({party:p,votePct,seats},idx)=>{
+      const ink=textColorFor(p.color),label=p.leader||p.name;
+      svg+=`<g transform="translate(0 ${9+idx*36})" data-key="${p.id}"><title>${esc(p.name)}${p.leader?' · '+esc(p.leader):''}</title>`;
+      partyRamp(p).forEach((c,i)=>{svg+=`<rect x="${i*32}" width="31.7" height="6" fill="${c}"/>`});
+      svg+=`<rect y="7" width="224" height="23" rx="2" fill="${p.color}"/>
+      <text x="6" y="23" font-size="14" font-weight="800" fill="${ink}"${fitText(p.abbr,55,14)}>${esc(p.abbr)}</text>
+      <text x="218" y="22.5" font-size="12" text-anchor="end" fill="${ink}"${fitText(label,149,12)}>${esc(label)}</text>
+      <text x="282" y="23" font-size="15" fill="#2b423d" text-anchor="end">${votePct.toFixed(2)}</text>
+      <text x="324" y="23" font-weight="800" font-size="15" fill="#102d26" text-anchor="end">${seats}</text></g>`;
     });
-    return g;
+    svg+='</g>';
   }
-
-  svg += drawCol(leftCol, col1X);
-  if (rightCol.length) svg += drawCol(rightCol, col2X);
-  svg += `</g>`;
-  return svg;
+  return svg+'</g>';
 }
 
 function mapFill(r){
@@ -814,6 +840,7 @@ function mapFill(r){
 }
 function buildPosterSVG(res){
  const {activeDistricts,distResults,natSummary,totalSeats,partyById}=res;
+ SVG_H=state.showLegend?Math.max(1140,944+36*Math.ceil(natSummary.length/3)):1140;
  const urban=activeDistricts.filter(d=>d.city),land=activeDistricts.filter(d=>!d.city);
  const minX=Math.min(...land.map(d=>d.g.x0)), minY=Math.min(...land.map(d=>d.g.y0));
  const dx=Math.max(...land.map(d=>d.g.x1))-minX,dy=Math.max(...land.map(d=>d.g.y1))-minY;
@@ -826,16 +853,16 @@ function buildPosterSVG(res){
  let svg=`<svg xmlns="http://www.w3.org/2000/svg" id="posterSvg" viewBox="0 0 ${SVG_W} ${SVG_H}" width="${SVG_W}" height="${SVG_H}" font-family="Segoe UI,Arial,sans-serif"><rect width="100%" height="100%" fill="#fff"/>`;
  // Metro paths sit above the district layer, clipped to the selected geography.
  // Calcutta's 1947 core is wholly inside its metro footprint.
- const outline=(state.scope==='custom'?state.mapRows:land).map(d=>'<path clip-rule="evenodd" d="'+d.path+'"/>').join('')+(state.scope==='custom'?'':'<path d="'+Bengal1941.defaults.find(d=>d.id==='calcutta').path+'"/>');
+ const outline=(state.scope==='custom'?state.mapRows:land).map(d=>'<path clip-rule="evenodd" d="'+d.path+'"/>').join('')+(state.scope==='custom'?'':'<path d="'+(state.urbanBelt?Bengal1941.defaults.find(d=>d.id==='calcutta'):urban[0]).path+'"/>');
  svg+='<defs><clipPath id="territory">'+outline+'</clipPath></defs><g id="mainMap" transform="'+frame+'">'+land.map(d=>path(d)).join('')+urban.map(d=>(d.underlay||[]).map(p=>'<path d="'+p+'" fill-rule="evenodd" fill="'+mapFill(distResults[d.id])+'"/>').join('')).join('')+'<g clip-path="url(#territory)">'+urban.map(d=>path(d)).join('')+'</g></g>';
  svg+='<g id="mainAnnotations" pointer-events="none">';
  for(const d of land){
    const r=distResults[d.id],x=tx+d.px*scale,y=ty+d.py*scale,R=d.pr*scale;
    const ink=r.blank?'#173933':textColorFor(mapFill(r)),seatList=seatDotOrder(r),n=r.seatCount;
    const cols=Math.max(1,Math.ceil(Math.sqrt(n*1.35))),lines=Math.ceil(n/cols);
-   const width=Math.max(18,R*2.22),name=d.id==='cht'?'C.H.T.':d.name.replace(/ District$/,'');
+   const width=Math.max(18,R*(d.id==='24_parganas'?1.68:2.22)),name=d.id==='cht'?'C.H.T.':d.name.replace(/ District$/,'');
    let texts=[name];
-   if(name.length*6.6>width&&name.includes(' ')){
+   if((name==='24 Parganas'||name.length*6.6>width)&&name.includes(' ')){
      let words=name.split(' '),cut=Math.ceil(words.length/2);texts=[words.slice(0,cut).join(' '),words.slice(cut).join(' ')];
    }
    const fs=Math.min(15,Math.max(9,width/(.53*Math.max(...texts.map(s=>s.length)))),Math.max(8,R*.65));
@@ -855,11 +882,11 @@ function buildPosterSVG(res){
  urban.forEach((d,i)=>{
    const r=distResults[d.id],y=top+h*i,n=r.seatCount;
    const x0=tx+d.px*scale,y0=ty+d.py*scale;
-   const [a,b,c,e]=d.mainBbox;
+   const [a,b,c,e]=d.mainBbox; // One Calcutta inset, shared by all map sources.
    const k=Math.min(128/(c-a),(h-26)/(e-b));
-   svg+=`<g data-dist="${d.id}" style="cursor:pointer"><circle cx="${x0}" cy="${y0}" r="6.6" fill="#163e37" stroke="#fff" stroke-width="1.3"/><text x="${x0}" y="${y0+3.1}" text-anchor="middle" font-size="9" fill="white" font-weight="800">${i+1}</text></g>`;
+   svg+=`<g data-dist="${d.id}" style="cursor:pointer"><circle cx="${x0}" cy="${y0}" r="6.6" fill="#163e37" stroke="#fff" stroke-width="1.3"/><circle cx="${x0}" cy="${y0}" r="2.6" fill="white"/></g>`;
    svg+=`<g transform="translate(30 ${y})"><path d="M0 0H279" stroke="#bfceca"/><g transform="translate(${67-k*(a+c)/2} ${h/2-k*(b+e)/2}) scale(${k})">${path(d,true,k)}</g>
-     <text x="142" y="${h/2-30}" font-size="16" font-weight="750" fill="#133b35">${i+1} · ${esc(d.name)}</text>
+     <text x="142" y="${h/2-30}" font-size="16" font-weight="750" fill="#133b35">${esc(d.name)}</text>
      <text x="142" y="${h/2-9}" font-size="13" font-weight="650" fill="#526963">${n} ${n===1?'seat':'seats'}</text>`;
    if(state.showDots){
      let cols=Math.min(9,Math.max(3,Math.ceil(Math.sqrt(n*1.7)))),step=Math.min(15,122/cols,(h/2-6)/Math.max(1,Math.ceil(n/cols)));
@@ -870,13 +897,13 @@ function buildPosterSVG(res){
  svg+='</g>';
   // --- Poster Title & Attribution (Bottom-Left clean editorial block) ---
   svg += `<g id="posterMeta" transform="translate(28,966)">`;
-  svg += `<text x="0" y="20" font-size="23" font-weight="800" fill="#102825" letter-spacing="-0.4">${esc(state.title)}</text>`;
-  svg += `<text x="0" y="42" font-size="13" font-weight="600" fill="#4b635e">${esc(state.subtitle)}</text>`;
+  svg += `<text x="0" y="20" font-size="23" font-weight="800" fill="#102825" letter-spacing="-0.4"${fitText(state.title,508,23)}>${esc(state.title)}</text>`;
+  svg += `<text x="0" y="42" font-size="13" font-weight="600" fill="#4b635e"${fitText(state.subtitle,510,13)}>${esc(state.subtitle)}</text>`;
   const methodLabel = { dhondt: "D'Hondt PR", sainte: 'Sainte-Laguë PR', hare: 'Hare Quota PR', fptp: 'First-Past-the-Post' }[state.method];
   const threshLabel = state.method === 'fptp' ? 'Winner-take-all' : `${state.threshold}% district threshold`;
   svg += `<text x="0" y="66" font-size="11.5" font-weight="600" fill="#64748b">System: ${esc(methodLabel)} · ${esc(threshLabel)} · ${activeDistricts.length} constituencies · ${totalSeats} seats</text>`;
   svg += `<text x="0" y="88" font-size="11" font-weight="700" fill="#00674f">HYPOTHETICAL SCENARIO · Not an actual election result</text>`;
-  svg += `<text x="0" y="109" font-size="10.5" fill="#6b7280">${state.scope==='custom'?'District editor · estimated weights':state.scope.startsWith('extended')?'Legacy districts':state.scope==='united'?'United Bengal · Rohang uses a 1931 proxy':'United Bengal'} · Approximate metro limits · @IndianGeostrat</text>`;
+  svg += `<text x="0" y="109" font-size="10.5" fill="#6b7280">${state.scope==='custom'?'District editor · estimated weights':state.scope.startsWith('extended')?'Legacy districts':state.scope==='united'?'United Bengal · Rohang uses a 1931 proxy':'United Bengal'} · ${state.urbanBelt?'Calcutta urban belt (est.)':'Calcutta city district'} · @IndianGeostrat</text>`;
   svg += `</g>`;
 
   svg+='<text x="28" y="1101" font-size="11.5" fill="#425c56">Vote % weighted by reporting population · '+activeDistricts.filter(d=>!distResults[d.id].blank).length+' of '+activeDistricts.length+' reporting · Open dots are unassigned seats</text>';
@@ -957,6 +984,7 @@ function renderSidebar() {
     b.setAttribute('aria-selected', String(b.dataset.tab === activeTab));
   });
   const panel = document.getElementById('sidePanel');
+  if(panel.dataset.tab!==activeTab){panel.scrollTop=0;panel.dataset.tab=activeTab;}
   if (!lastRes) lastRes = computeResults();
 
   if (activeTab === 'results') {
@@ -978,15 +1006,10 @@ function renderSidebar() {
       </div>
       <input type="file" id="outlineFile" accept=".svg,image/svg+xml" hidden>
       <p class="note">In the district editor, open Bengal and choose “Use these districts for elections”. Or import a labelled square SVG.</p>
-      <h2 style="margin:15px 0 2px">Metro constituencies</h2>
-      <div class="metrogrid">${Bengal1941.metros.map(c=>{
-       const fixed=c.id==='calcutta';
-       const possible=fixed||Bengal1941.available(state,c.id);
-       return `<label class="check-row"><input type="checkbox" data-metro="${c.id}" ${fixed||possible&&state.metros[c.id]?'checked':''} ${fixed||!possible?'disabled':''}>${c.name}${fixed?' · fixed':''}</label>`;
-      }).join('')}</div>
-      <p class="note">Each selected city gets its own seats. Its population is deducted from the surrounding districts.</p>
+      <div class="city-note"><b>Calcutta</b> is the only separate city district. All other cities vote with their districts.</div>
       <details><summary>1941 populations &amp; sources</summary>
-       <p class="note">Apportionment uses population quotas and largest remainders, with at least one seat per constituency. City limits are approximate. Calcutta includes urban Howrah and the Barrackpore belt. Dacca includes Tejgaon and Narayanganj, Chittagong includes Double Moorings and Panchlaish, and Jamshedpur includes Jugsalai.</p>
+       <p class="note">Apportionment uses population quotas and largest remainders, with at least one seat per constituency. Calcutta uses its 1941 city district population of 2,108,891. The wider option adds urban Howrah and the Barrackpore belt, transferring their weights from the surrounding districts.</p>
+       <label class="check-row"><input type="checkbox" id="includeBelt" ${state.urbanBelt?'checked':''}>Include Calcutta’s urban belt (approximate)</label>
        <p class="note">Rohang uses an approximate 1931 weight. District editor maps use area estimates from the reference map. Review unmatched areas in the District tab. Manual seat settings override automatic totals.</p>
        <a href="https://github.com/IndianGeostrat/IndianMapStudio/blob/main/bengal-1941-sources.md" target="_blank" rel="noopener" style="font-size:12px">Sources and boundary notes ↗</a>
       </details>
@@ -1000,6 +1023,7 @@ function renderSidebar() {
           <button data-preset="leftsurge" class="${state.preset === 'leftsurge' ? 'active' : ''}">Left Surge</button>
           <button data-preset="random" class="${state.preset === 'random' ? 'active' : ''}">↻ Randomize</button>
         </div>
+        <p class="note">All results are simulated. Open Parties to edit the list or add more.</p>
         <div class="summary-strip">
           <div class="kpi"><b>${lastRes.totalSeats}</b><span>Total Seats</span></div>
           <div class="kpi"><b>${lastRes.activeDistricts.length}</b><span>Constituencies</span></div>
@@ -1033,21 +1057,21 @@ function renderSidebar() {
 
       <div class="sec">
         <h2>National Swing <button class="small-btn" id="clearSwing">Zero</button></h2>
-        ${state.parties.slice(0, 6).map(p => {
+        <div class="swing-list">${state.parties.map(p => {
           const val = Number(state.swings[p.id] || 0);
           return `<div class="swing-row">
-            <span class="tag"><i style="background:${p.color}"></i>${esc(p.abbr)}</span>
-            <input type="range" min="-15" max="15" step="0.5" value="${val}" data-swing="${p.id}">
+            <span class="tag" title="${esc(p.name)}"><i style="background:${p.color}"></i>${esc(p.abbr)}</span>
+            <input type="range" min="-15" max="15" step="0.5" value="${val}" data-swing="${p.id}" aria-label="${esc(p.name)} swing">
             <output>${val > 0 ? '+' : ''}${val.toFixed(1)}</output>
           </div>`;
-        }).join('')}
+        }).join('')}</div>
       </div>
 
       <div class="sec">
         <h2>Highlight Party</h2>
         <div style="display:flex;flex-wrap:wrap;gap:5px">
           <button class="small-btn ${!highlightPartyId ? 'primary' : ''}" data-hl="">All</button>
-          ${lastRes.natSummary.map(x => `<button class="small-btn ${highlightPartyId === x.party.id ? 'primary' : ''}" data-hl="${x.party.id}"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${x.party.color}"></span>${esc(x.party.abbr)} ${x.seats}</button>`).join('')}
+          ${lastRes.natSummary.map(x => `<button class="small-btn ${highlightPartyId === x.party.id ? 'primary' : ''}" data-hl="${x.party.id}" title="${esc(x.party.name)}"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${x.party.color}"></span>${esc(x.party.abbr)} ${x.seats}</button>`).join('')}
         </div>
       </div>
 
@@ -1060,7 +1084,7 @@ function renderSidebar() {
             return `<button class="dist-item ${selectedDistId === d.id ? 'active' : ''}" data-pick="${d.id}">
               <span class="sw" style="background:${r.winner.color}"></span>
               <span class="nm">${esc(d.name)}</span>
-              <span class="meta">${r.winPct.toFixed(0)}%</span>
+              <span class="meta">${r.blank?'—':r.winPct.toFixed(0)+'%'}</span>
               <span class="st">${r.seatCount}</span>
             </button>`;
           }).join('')}
@@ -1069,10 +1093,13 @@ function renderSidebar() {
     `;
 
     panel.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => applyPreset(b.dataset.preset));
-    panel.querySelectorAll('[data-metro]:not(:disabled)').forEach(el=>el.onchange=()=>{
-      state.metros[el.dataset.metro]=el.checked;selectedDistId=null;
-      saveDraft();renderAll();
-    });
+    document.getElementById('includeBelt').onchange=e=>{
+      const wide=e.target.checked;
+      try{if(state.mapRows)Bengal1941.readMap(state.mapRows,wide)}
+      catch(err){e.target.checked=state.urbanBelt;toast(err.message);return}
+      state.urbanBelt=wide;
+      saveDraft();renderAll();panel.querySelector('.maps details').open=true;
+    };
     document.getElementById('importOutline').onclick=()=>document.getElementById('outlineFile').click();
     document.getElementById('outlineFile').onchange=async e=>{
       const f=e.target.files[0];if(!f)return;
@@ -1146,7 +1173,7 @@ function renderSidebar() {
           return `<div class="vote-row">
             <span class="sw" style="background:${p.color}"></span>
             <span class="pname" title="${esc(p.name)}">${esc(p.abbr)} · ${esc(p.name)}</span>
-            <input type="number" step="${isManual ? 1 : 0.5}" min="0" max="${isManual ? 40 : 100}" value="${esc(val)}" data-vparty="${p.id}">
+            <input type="number" step="${isManual ? 1 : 0.5}" min="0" max="${isManual ? 40 : 100}" value="${esc(val)}" data-vparty="${p.id}" aria-label="${esc(p.name)} ${isManual?'seats':'vote share'}">
             <span class="sbadge" style="color:${r.seats[p.id] ? p.color : '#879693'}">${r.seats[p.id] || 0}</span>
           </div>`;
         }).join('')}
@@ -1211,35 +1238,70 @@ function renderSidebar() {
   }
 
   else if (activeTab === 'parties') {
+    const missing=missingParties(state.parties);
+    const more=missingParties(state.parties,MORE_PARTIES).sort((a,b)=>a.name.localeCompare(b.name));
+    const options=list=>list.map(p=>`<option value="${p.id}">${esc(p.name)} (${esc(p.abbr)})</option>`).join('');
     panel.innerHTML = `
-      <div class="sec">
-        <h2>Parties (${state.parties.length}) <button class="small-btn primary" id="addParty">+ Add</button></h2>
-        ${state.parties.map((p, idx) => {
+      <div class="sec" style="padding-top:0">
+       <div class="party-tools">
+        <h2>Parties (${state.parties.length}) <button class="small-btn primary" id="addParty">+ New party</button></h2>
+        <div class="dist-search"><input id="partyFind" type="search" placeholder="Find a party, abbreviation or leader…" aria-label="Search parties"></div>
+        <div class="actions">
+          <select id="partyLibrary" aria-label="Choose another party">
+           <option value="">More parties…</option>
+           ${missing.length?'<optgroup label="Removed defaults">'+options(missing)+'</optgroup>':''}
+           ${more.length?'<optgroup label="Additional choices">'+options(more)+'</optgroup>':''}
+          </select>
+          <button class="small-btn" id="insertParty" disabled>Add</button>
+          ${missing.length?'<button class="small-btn" id="restoreParties">Restore defaults</button>':''}
+        </div>
+       </div>
+       <p class="note" id="noParties" hidden>No matching entries. Try another name or choose More parties.</p>
+       ${state.parties.map((p, idx) => {
           const ramp = partyRamp(p);
           return `<div class="party-card" data-pidx="${idx}">
             <div class="party-card-head">
               <input type="color" value="${p.color}" data-pf="color" aria-label="${esc(p.abbr)} colour">
-              <input type="text" class="abbr" value="${esc(p.abbr)}" maxlength="10" data-pf="abbr" placeholder="Abbr">
-              <input type="text" class="full" value="${esc(p.name)}" maxlength="40" data-pf="name" placeholder="Party name">
-              ${state.parties.length > 2 ? `<button class="small-btn danger" data-pdel="${idx}" title="Remove party">✕</button>` : ''}
+              <input type="text" class="abbr" value="${esc(p.abbr)}" maxlength="10" data-pf="abbr" placeholder="Abbr" aria-label="Abbreviation">
+              <input type="text" class="leader" value="${esc(p.leader || '')}" maxlength="38" data-pf="leader" placeholder="Leader (optional)" aria-label="Leader">
+              ${state.parties.length > 1 ? `<button class="small-btn danger" data-pdel="${idx}" aria-label="Remove ${esc(p.name)}" title="Remove party">✕</button>` : ''}
             </div>
             <div class="party-card-sub">
-              <input type="text" value="${esc(p.leader || '')}" maxlength="38" data-pf="leader" placeholder="Leader name (optional)">
+              <input type="text" class="full" value="${esc(p.name)}" maxlength="65" data-pf="name" placeholder="Party name" aria-label="Party name">
             </div>
+            ${PARTY_NOTES[p.id]&&DEFAULT_PARTIES.some(x=>x.id===p.id&&x.name===p.name)?'<p class="note">'+esc(PARTY_NOTES[p.id])+'</p>':''}
             <div class="ramp-mini">${ramp.map(c => `<i style="background:${c}"></i>`).join('')}</div>
           </div>`;
         }).join('')}
-        <p class="note">Changing a party's base color regenerates its 7-step choropleth vote-share ramp automatically.</p>
+        <p class="note">These parties and leaders belong to a hypothetical election. Change the colour to update all seven vote-share shades.</p>
       </div>
     `;
+    const find=panel.querySelector('#partyFind'),library=panel.querySelector('#partyLibrary'),insert=panel.querySelector('#insertParty');
+    find.oninput=()=>{
+      const q=find.value.trim().toLowerCase().replace(/[’]/g,"'");
+      let matches=0;
+      panel.querySelectorAll('.party-card').forEach(card=>{
+        const p=state.parties[card.dataset.pidx];
+        card.hidden=![p.abbr,p.leader,p.name,PARTY_NOTES[p.id]].join(' ').toLowerCase().replace(/[’]/g,"'").includes(q);
+        if(!card.hidden)matches++;
+      });
+      panel.querySelector('#noParties').hidden=!!matches;
+      panel.scrollTop=0;
+    };
+    function addParties(list){
+      if(state.parties.length+list.length>100){toast('Up to 100 parties per scenario.');return}
+      const start=state.parties.length;
+      state.parties.push(...clone(list));
+      saveDraft();renderAll();
+      const entry=panel.querySelector('[data-pidx="'+start+'"]');
+      entry.scrollIntoView({block:'center'});
+      entry.querySelector('.full').select();
+    }
+    library.onchange=()=>{insert.disabled=!library.value};
+    insert.onclick=()=>{const party=[...missing,...more].find(p=>p.id===library.value);if(party)addParties([party])};
+    if(missing.length)panel.querySelector('#restoreParties').onclick=()=>addParties(missing);
     document.getElementById('addParty').onclick = () => {
-      const id = 'p_' + Date.now().toString(36);
-      state.parties.push({ id, abbr: 'NEW', name: 'New Party', leader: '', color: '#0d9488', ramp: null });
-      for (const d of activeMap()) {
-        if (!state.votes[d.id]) state.votes[d.id] = {};
-        state.votes[d.id][id] = 0;
-      }
-      saveDraft(); renderAll();
+      addParties([{id:'p_'+Date.now().toString(36),abbr:'NEW',name:'New Party',leader:'',color:'#0d9488'}]);
     };
     panel.querySelectorAll('.party-card').forEach(card => {
       const idx = Number(card.dataset.pidx);
@@ -1258,6 +1320,7 @@ function renderSidebar() {
     });
     panel.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => {
       const idx = Number(b.dataset.pdel);
+      if(highlightPartyId===state.parties[idx].id)highlightPartyId=null;
       state.parties.splice(idx, 1);
       saveDraft(); renderAll();
     });
@@ -1365,14 +1428,14 @@ document.getElementById('btnExportPng').onclick = () => {
     const scale = 2;
     const canvas = document.createElement('canvas');
     canvas.width = SVG_W * scale;
-    canvas.height = SVG_H * scale;
+    canvas.height = img.naturalHeight * scale;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     URL.revokeObjectURL(url);
     canvas.toBlob(png => {
-      if (png) { downloadBlob(png, 'united-bengal-1947-constituencies.png'); toast('High-res PNG (3200×2280) exported'); }
+      if (png) { downloadBlob(png, 'united-bengal-1947-constituencies.png'); toast(`High-res PNG (${canvas.width}×${canvas.height}) exported`); }
     }, 'image/png');
   };
   img.onerror = () => { URL.revokeObjectURL(url); toast('PNG export failed'); };
@@ -1381,9 +1444,10 @@ document.getElementById('btnExportPng').onclick = () => {
 
 document.getElementById('btnReset').onclick = () => {
   state = defaultState();
+  searchTerm = '';
   highlightPartyId = null;
   selectedDistId = null;
-  try { localStorage.removeItem(DRAFT_KEY); } catch {}
+  saveDraft();
   renderAll();
   toast('Reset to the blank United Bengal map');
 };
@@ -1410,7 +1474,7 @@ window.addEventListener('resize', applyZoom);
 
 function acceptMap(rows){
  // Validate geometry before changing a working scenario. Never insert the input SVG as markup.
- Bengal1941.readMap(rows);
+ Bengal1941.readMap(rows,state.urbanBelt);
  for(const table of [state.population,state.votes,state.seatOverrides,state.manualSeats]){
    for(const id of Object.keys(table))if(id.startsWith('custom_')||id.startsWith('map_'))delete table[id];
  }
@@ -1432,18 +1496,61 @@ function fromSVG(source){
  if(rows.length<2||rows.some(r=>!r.name))throw Error('Export a square Bengal district SVG with district names on.');
  return rows;
 }
+function upgradeScenario(next){
+ // Preserve v2 drafts in their own key. Carry forward custom fields and all reported results.
+ const oldNames={bnc:'Bengal National Congress',ml:'Bengal Muslim League',bhm:'Hindu Mahasabha',kpp:'Krishak Praja Party'};
+ const oldLeaders={bnc:'Sarat Chandra Bose',ml:'H. S. Suhrawardy'};
+ const used=id=>next.swings[id]||[next.votes,next.manualSeats].some(t=>Object.values(t).some(row=>row?.[id]));
+ const kept=[];
+ for(const p of next.parties){
+   const replacement=DEFAULT_PARTIES.find(q=>q.id===p.id);
+   if(replacement&&oldNames[p.id]===p.name){
+     if(p.id==='ml'&&p.abbr==='ML')p.abbr=replacement.abbr;
+     if(oldLeaders[p.id]&&p.leader===oldLeaders[p.id])p.leader=replacement.leader;
+     p.name=replacement.name;
+   }
+   const legacy=MORE_PARTIES.find(x=>x.id===p.id&&x.name===p.name&&x.abbr===p.abbr&&x.color===p.color&&x.leader===p.leader);
+   if(!legacy||used(p.id))kept.push(p);
+ }
+ next.parties=kept.concat(clone(missingParties(kept))).slice(0,100);
+ next.rosterVersion=3;
+ // Fold old optional city results into their host. Historical percentage rows use census weights.
+ const legacy=/^extended/.test(next.scope);
+ for(const [city,parent,pop] of [['dacca_city','dacca',403430],['chittagong_city','chittagong',220251],['jamshedpur',legacy?'singhbhum':'dhalbhum',165395]]){
+   if(!next.metros?.[city]||next.scope==='custom' || !next.votes[city]&&!next.manualSeats[city]&&!next.seatOverrides[city])continue;
+   const district=Bengal1941.districts(next,DATA).find(d=>d.id===parent);
+   if(!district)continue;
+   const ids=next.parties.map(p=>p.id);
+   const total=row=>ids.reduce((n,id)=>n+(row?.[id]||0),0);
+   const a=next.votes[parent],b=next.votes[city],ta=total(a),tb=total(b);
+   if(tb)next.votes[parent]=ta?Object.fromEntries(ids.map(id=>[id,+(100*((a[id]||0)/ta*(district.pop1941-pop)+(b[id]||0)/tb*pop)/district.pop1941).toFixed(5)])):{...b};
+   if(next.manualSeats[city]||next.manualSeats[parent]||next.seatOverrides[city]||next.seatOverrides[parent]){
+     const merged=apportionDistrictSeats(Bengal1941.districts(next,DATA),next.totalSeats)[parent];
+     const portion=Math.max(1,Math.round(merged*pop/district.pop1941));
+     const nCity=next.seatOverrides[city]||portion,nHost=next.seatOverrides[parent]||Math.max(1,merged-portion);
+     if(next.manualSeats[city]||next.manualSeats[parent]){
+       const host=next.manualSeats[parent]||allocateSeats(a||{},nHost,next.method,next.threshold,ids);
+       const town=next.manualSeats[city]||allocateSeats(b||{},nCity,next.method,next.threshold,ids);
+       next.manualSeats[parent]=Object.fromEntries(ids.map(id=>[id,(host[id]||0)+(town[id]||0)]));
+     }else next.seatOverrides[parent]=nCity+nHost;
+   }
+ }
+}
 function readScenario(obj){
  if(!obj||!Array.isArray(obj.parties)||obj.parties.length<1||obj.parties.length>100||!obj.votes)throw Error('Invalid scenario');
  if(!obj.parties.every(p=>typeof p.id==='string'&&/^[a-z][a-z0-9_]{0,35}$/i.test(p.id)&&!Object.hasOwn(Object.prototype,p.id)&&/^#[a-f0-9]{6}$/i.test(p.color)&&(!p.ramp||Array.isArray(p.ramp)&&p.ramp.every(c=>/^#[a-f0-9]{6}$/i.test(c)))))throw Error('Invalid parties');
  const next={...defaultState(),...obj};
+ next.urbanBelt=next.urbanBelt===true;
  if(!Object.hasOwn(SCOPES,next.scope)||!['sainte','dhondt','hare','fptp'].includes(next.method)||!Number.isInteger(next.totalSeats)||next.totalSeats<1||next.totalSeats>3000||!Number.isFinite(next.dotSize)||!Number.isFinite(next.borderWidth))throw Error('Invalid settings');
- for(const key of ['votes','population','manualSeats','metros','swings','seatOverrides'])if(!next[key]||typeof next[key]!=='object'||Array.isArray(next[key]))throw Error('Invalid data');
+ for(const key of ['votes','population','manualSeats','swings','seatOverrides'])if(!next[key]||typeof next[key]!=='object'||Array.isArray(next[key]))throw Error('Invalid data');
  for(const v of Object.values(next.population))if(!Number.isInteger(v)||v<0||v>500000000)throw Error('Invalid weight');
  for(const row of Object.values(next.manualSeats))if(Object.values(row).some(n=>!Number.isSafeInteger(n)||n<0||n>1000)||Object.values(row).reduce((a,b)=>a+b,0)>1000)throw Error('Invalid seats');
  for(const row of Object.values(next.votes))if(!row||typeof row!=='object'||Object.values(row).some(n=>!Number.isFinite(n)||n<0||n>100000000))throw Error('Invalid votes');
  for(const n of Object.values(next.swings))if(!Number.isFinite(n)||Math.abs(n)>100)throw Error('Invalid swing');
- if(next.mapRows)Bengal1941.readMap(next.mapRows);
+ if(next.mapRows)Bengal1941.readMap(next.mapRows,next.urbanBelt);
  if(next.scope==='custom'&&!next.mapRows)throw Error('Map not found');
+ if(obj.rosterVersion!==3)upgradeScenario(next);
+ delete next.metros;
  return next;
 }
 function begin(){
